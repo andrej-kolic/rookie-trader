@@ -333,8 +333,8 @@ To change the Response Header Policy of the site:
 
 ## Contributing
 
-Contributions are welcome. Please read the [code of conduct](CODE_OF_CONDUCT.md) and the [contributing guidelines](CONTRIBUTING.md).
+Contributions are welcome. Please read the [code of conduct](../../CODE_OF_CONDUCT.md) and the [contributing guidelines](../../CONTRIBUTING.md).
 
 ## License Summary
 
-This project is licensed under the Apache-2.0 License.
+This folder is based on the AWS sample above and is licensed under [Apache-2.0](LICENSE); see also [NOTICE](NOTICE).

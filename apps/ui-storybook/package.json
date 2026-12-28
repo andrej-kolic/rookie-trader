@@ -14,7 +14,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
     "@repo/commons": "workspace:*",
     "@repo/ui": "workspace:*",

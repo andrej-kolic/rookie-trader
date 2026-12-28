@@ -1,0 +1,29 @@
+# Contributing
+
+Issues and pull requests are welcome. For a larger change, open an issue first so we can agree on the approach. By taking part you accept the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems as described in [`SECURITY.md`](SECURITY.md), not in an issue.
+
+## Set up
+
+You need Node 24 (see [`.nvmrc`](.nvmrc)) and the pnpm version pinned in [`package.json`](package.json).
+
+```bash
+nvm use
+pnpm install
+cp .env.example .env
+BUNDLER=app-vite pnpm dev:app
+```
+
+## Make a change
+
+1. Branch from `main`.
+2. Put the code in the package it belongs to: see [Project Structure](README.md#-project-structure) and [Architecture](docs/architecture.md).
+3. Add a test for new or changed behavior, and update the docs that describe it.
+4. Run `pnpm quality-checks` (dependency versions, types, lint and tests) and `pnpm check:format` (Prettier).
+
+## Open a pull request
+
+1. Write commit messages and the PR title as [Conventional Commits](https://www.conventionalcommits.org), for example `fix: keep the order book sorted`.
+2. Open the PR against `main`, and link its issue with `Closes #123`.
+3. Make sure the CI checks pass.
+
+By contributing, you agree that your work is released under the license of the folder you change: [MIT](LICENSE), or [Apache-2.0](infra/aws/LICENSE) in `infra/aws`.
