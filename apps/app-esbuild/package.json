@@ -5,7 +5,7 @@
   "keywords": [],
   "author": "",
   "type": "module",
-  "license": "ISC",
+  "license": "MIT",
   "main": "index.js",
   "scripts": {
     "_copy-html-dev": "mkdir -p dev && cp ./src/index.html ./dev",
