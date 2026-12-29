@@ -3,7 +3,10 @@ import { caption } from '@repo/ui';
 
 export const header = tv({
   slots: {
-    root: 'flex items-center justify-between gap-2.5',
+    root: 'flex items-center justify-between gap-2.5 max-md:flex-wrap',
+    // On phones the links do not fit next to the logo, so they get their own row
+    start: 'flex items-center gap-6 max-md:contents',
+    nav: 'flex items-center gap-4 max-md:order-last max-md:w-full',
     brand: 'flex cursor-pointer items-center justify-center gap-[4px]',
     logo: 'relative top-[2px] -left-[5px] w-[36px]',
     title: 'text-[28px] opacity-75',

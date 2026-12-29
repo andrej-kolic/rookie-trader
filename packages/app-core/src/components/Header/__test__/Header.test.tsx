@@ -12,7 +12,7 @@ jest.mock('../../../api/kraken-ws-api', () => ({
 function renderAuthenticatedHeader() {
   render(
     <div>
-      <Header title="Rookie" isAuthenticated />
+      <Header title="Rookie" page="trade" isAuthenticated />
       <p>Outside</p>
     </div>,
   );
@@ -63,7 +63,7 @@ describe('Header keyboard shortcuts popup', () => {
   function renderHeader() {
     render(
       <div>
-        <Header title="Rookie" />
+        <Header title="Rookie" page="trade" />
         <p>Outside</p>
       </div>,
     );
@@ -101,5 +101,17 @@ describe('Header keyboard shortcuts popup', () => {
     expect(
       screen.queryByRole('heading', { name: 'Keyboard shortcuts' }),
     ).toBeNull();
+  });
+});
+
+describe('Header page links', () => {
+  it('marksOnlyTheOpenPageAsCurrent_andLinksToBoth', () => {
+    render(<Header title="Rookie" page="history" />);
+
+    const link = (name: string) => screen.getByRole('link', { name });
+    expect(link('History').getAttribute('aria-current')).toBe('page');
+    expect(link('Trade').getAttribute('aria-current')).toBeNull();
+    expect(link('History').getAttribute('href')).toBe('#/history');
+    expect(link('Trade').getAttribute('href')).toBe('#/');
   });
 });

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useTradingStore } from '../../state/trading-store';
+import { parseRoute } from '../../hooks/use-route';
 import type { TradingPair } from '../../domain/TradingPair';
 
-const PAIR_PARAM = 'pair';
+export const PAIR_PARAM = 'pair';
 /** Selected when the URL names no pair, or one that doesn't exist */
 export const DEFAULT_PAIR_ID = 'BTC/USD';
 
@@ -97,6 +98,10 @@ export function useTradingPairUrlSync({
   // Listen for browser back/forward navigation
   useEffect(() => {
     const handlePopState = () => {
+      // Going back to History ends up here before the Trade page closes. Writing the
+      // default pair into the URL would then replace the History address.
+      if (parseRoute(window.location.hash).page !== 'trade') return;
+
       const urlParams = new URLSearchParams(window.location.search);
       const pairIdFromUrl = urlParams.get(PAIR_PARAM);
 

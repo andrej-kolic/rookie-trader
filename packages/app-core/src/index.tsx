@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
 import { debugLog } from './utils/debug';
-import { TradingHeader } from './components/TradingHeader';
-import { OrderBookDisplayContainer } from './containers/OrderBookDisplayContainer';
-import { PriceChartContainer } from './containers/PriceChartContainer';
-import { FooterContainer } from './containers/FooterContainer';
 import { useAuth } from './hooks/use-auth';
+import { useRoute } from './hooks/use-route';
 import * as authService from './services/auth-service';
 
 import '@repo/ui/fonts';
@@ -12,6 +9,8 @@ import './styles.css';
 import { appLayout } from './app.styles';
 import { Header } from './components/Header';
 import { LoginContainer } from './containers/LoginContainer';
+import { HistoryPage } from './pages/HistoryPage';
+import { TradePage } from './pages/TradePage';
 
 export function AppCore(_props: {
   className?: string;
@@ -23,7 +22,8 @@ export function AppCore(_props: {
 
   const { isAuthenticated, isLoading } = useAuth();
   const [isLoginOpen, setIsLoginOpen] = useState(false);
-  const s = appLayout();
+  const { page } = useRoute();
+  const s = appLayout({ page });
 
   const handleLogout = () => {
     void authService.logout();
@@ -33,6 +33,7 @@ export function AppCore(_props: {
     <div className={s.root()}>
       <Header
         title="Rookie"
+        page={page}
         isAuthenticated={isAuthenticated}
         isLoading={isLoading}
         onLogout={handleLogout}
@@ -48,20 +49,7 @@ export function AppCore(_props: {
         }}
       />
 
-      <header className={s.tradingHeader()}>
-        <TradingHeader />
-      </header>
-
-      <main className={s.main()}>
-        <div className={s.panel({ className: 'col-[1]' })}>
-          <OrderBookDisplayContainer />
-        </div>
-        <div className={s.panel({ className: 'col-[2]' })}>
-          <PriceChartContainer />
-        </div>
-      </main>
-
-      <FooterContainer />
+      {page === 'history' ? <HistoryPage /> : <TradePage />}
     </div>
   );
 }
