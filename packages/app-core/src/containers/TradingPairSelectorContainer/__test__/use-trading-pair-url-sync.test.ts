@@ -73,4 +73,13 @@ describe('useTradingPairUrlSync', () => {
     expect(selectedId()).toBe('BTC/USD');
     expect(urlPair()).toBe('BTC/USD');
   });
+
+  it('keepsHistoryAddress_whenGoingBackToItFromTrade', () => {
+    renderSync('/');
+
+    window.history.replaceState(null, '', '/#/history?market=ETH/USD');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+
+    expect(window.location.hash).toBe('#/history?market=ETH/USD');
+  });
 });

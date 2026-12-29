@@ -44,8 +44,12 @@ export function pageHref(
 
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange);
+  // Going back from `/?pair=BTC/USD` to `/#/history` fires no `hashchange` in Chrome,
+  // because the part before `#` differs too.
+  window.addEventListener('popstate', onChange);
   return () => {
     window.removeEventListener('hashchange', onChange);
+    window.removeEventListener('popstate', onChange);
   };
 }
 
