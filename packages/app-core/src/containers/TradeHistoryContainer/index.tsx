@@ -5,8 +5,9 @@ import {
   type TradeHistoryTableProps,
 } from '@repo/ui';
 import type { TradeHistoryFilter } from '../../domain/TradeHistoryFilter';
+import { useTradeCount } from '../../hooks/use-trade-count';
 import { MAX_TRADES, useTradeHistory } from '../../hooks/use-trade-history';
-import { formatTrade } from './format';
+import { formatSeconds, formatTrade } from './format';
 import { tradeHistory } from './styles';
 
 const SLOW_AFTER_MS = 3000;
@@ -29,9 +30,11 @@ export function TradeHistoryContainer({
     loading,
     error,
     hasMore,
+    firstTradeMs,
     loadMore,
     retry,
   } = useTradeHistory(filter);
+  const { total, retry: retryTotal } = useTradeCount(filter);
   const tradeCount = earlierCount + laterCount;
   const isLoading = loading.later || loading.earlier;
   const [wasTableShown, setWasTableShown] = useState(false);
@@ -75,7 +78,13 @@ export function TradeHistoryContainer({
   const isAll = !hasMore.later && !hasMore.earlier;
   // After a jump, the list no longer starts with the first trade of the period.
   const loaded = filter.at ? count : `First ${count}`;
-  let status = `${loaded}, scroll for more`;
+  let status = [
+    total !== null && `${total.toLocaleString()} trades in period`,
+    `${tradeCount.toLocaleString()} loaded`,
+    firstTradeMs !== null && `first in ${formatSeconds(firstTradeMs)}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   if (isLoading) status = `Loading… ${count}`;
   else if (error) status = count;
   else if (isAll) status = `All ${count}`;
@@ -92,7 +101,13 @@ export function TradeHistoryContainer({
             <span role="alert" className={s.error()}>
               {error.message}
             </span>
-            <Button size="sm" onClick={retry}>
+            <Button
+              size="sm"
+              onClick={() => {
+                retry();
+                retryTotal();
+              }}
+            >
               Retry
             </Button>
           </>

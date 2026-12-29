@@ -46,6 +46,11 @@ type TradeHistory = {
   error: Error | null;
   /** Whether the period has more trades after the last or before the first one. */
   hasMore: Record<Direction, boolean>;
+  /**
+   * Milliseconds from the request to the first trade received, or `null` before
+   * that. Loading more trades doesn't change it.
+   */
+  firstTradeMs: number | null;
 };
 
 const NOT_LOADED: TradeHistory = {
@@ -57,6 +62,7 @@ const NOT_LOADED: TradeHistory = {
   loading: { later: true, earlier: false },
   error: null,
   hasMore: { later: true, earlier: false },
+  firstTradeMs: null,
 };
 
 /** The trades on one side of the start time. */
@@ -90,7 +96,8 @@ const createSide = (hasMore: boolean): Side => ({
  * - `retry` requests the missing part of each failed piece. Trades that arrived
  *   before the error stay.
  *
- * A new filter stops the running requests and starts with an empty list.
+ * A new filter stops the running requests and starts with an empty list and a new
+ * `firstTradeMs`.
  */
 export function useTradeHistory({ market, from, to, at }: TradeHistoryFilter) {
   const filterId = [market, from, to, at].join();
@@ -107,6 +114,7 @@ export function useTradeHistory({ market, from, to, at }: TradeHistoryFilter) {
     const later = createSide(true);
     const earlier = createSide(jumpTime !== undefined);
     const sides = { later, earlier };
+    let firstTradeMs: number | null = null;
 
     const update = () => {
       if (signal.aborted) return;
@@ -120,6 +128,7 @@ export function useTradeHistory({ market, from, to, at }: TradeHistoryFilter) {
         loading: { later: later.loading, earlier: earlier.loading },
         error: later.error ?? earlier.error,
         hasMore: { later: later.hasMore, earlier: earlier.hasMore },
+        firstTradeMs,
       });
     };
 
@@ -148,12 +157,14 @@ export function useTradeHistory({ market, from, to, at }: TradeHistoryFilter) {
       side.loading = true;
       side.error = null;
       update();
+      const requestedAt = performance.now();
 
       try {
         for await (const rows of streamTrades(
           getQuery(direction, limit),
           signal,
         )) {
+          firstTradeMs ??= performance.now() - requestedAt;
           side.trades.push(...rows.map(mapHistoricalTrade));
           if (Date.now() - lastUpdate >= UPDATE_INTERVAL_MS) {
             lastUpdate = Date.now();
