@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import {
   getPeriodError,
+  isTimeInPeriod,
   HISTORY_FIRST_DAY,
   HISTORY_LAST_DAY,
   HISTORY_MARKETS,
   type HistoryPeriod,
   type TradeHistoryFilter,
 } from '../../domain/TradeHistoryFilter';
+import { Button } from '@repo/ui';
 import { historyFilters } from './styles';
 
 type HistoryFiltersProps = {
@@ -15,23 +17,30 @@ type HistoryFiltersProps = {
 };
 
 /**
- * Shows the market and period fields of the History page. `onChange` is called
- * only with a valid period. Until then the fields keep what was typed, and a
- * message says what is wrong.
+ * Shows the market, period and "Jump to" fields of the History page. `onChange` is
+ * called only with a valid period. Until then the fields keep what was typed, and
+ * a message says what is wrong. A jump starts with the button or Enter, and an
+ * empty time goes back to the start of the period.
  */
 export function HistoryFilters({
   value,
   onChange,
 }: HistoryFiltersProps): React.JSX.Element {
-  const { from, to } = value;
+  const { from, to, at = '' } = value;
   const [period, setPeriod] = useState<HistoryPeriod>({ from, to });
+  const [jumpTime, setJumpTime] = useState(at);
   const [shownValue, setShownValue] = useState(value);
   const s = historyFilters();
 
-  // The Back button changes the period from outside, so the fields must follow.
+  // The Back button changes the values from outside, so the fields must follow.
   if (shownValue.from !== from || shownValue.to !== to) {
     setShownValue(value);
     setPeriod({ from, to });
+  }
+
+  if (shownValue.at !== value.at) {
+    setShownValue(value);
+    setJumpTime(at);
   }
 
   const error = getPeriodError(period);
@@ -40,7 +49,11 @@ export function HistoryFilters({
     const next = { ...period, ...change };
     setPeriod(next);
     if (!getPeriodError(next)) {
-      onChange({ ...value, ...next });
+      onChange({
+        market: value.market,
+        ...next,
+        ...(isTimeInPeriod(at, next) && { at }),
+      });
     }
   };
 
@@ -89,6 +102,35 @@ export function HistoryFilters({
           }}
         />
       </label>
+      <form
+        className={s.jump()}
+        onSubmit={(event) => {
+          event.preventDefault();
+          onChange({
+            market: value.market,
+            from,
+            to,
+            ...(jumpTime && { at: jumpTime }),
+          });
+        }}
+      >
+        <label className={s.field()}>
+          <span className={s.label()}>Jump to (UTC)</span>
+          <input
+            type="datetime-local"
+            className={s.input()}
+            min={`${from}T00:00`}
+            max={`${to}T23:59`}
+            value={jumpTime}
+            onChange={(event) => {
+              setJumpTime(event.target.value);
+            }}
+          />
+        </label>
+        <Button type="submit" className="h-9">
+          Jump
+        </Button>
+      </form>
       {error && (
         <p role="alert" className={s.error()}>
           {error}

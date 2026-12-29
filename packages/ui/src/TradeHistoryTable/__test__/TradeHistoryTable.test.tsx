@@ -12,35 +12,51 @@ const getRow = (index: number): TradeHistoryRow => ({
   amount: '2.0',
 });
 
+// The test browser has no layout, so the sizes are given here. 300 pixels show 10
+// full rows of 29 pixels and part of row 11.
+const wrapper = ({ children }: React.PropsWithChildren) => (
+  <VirtuosoMockContext.Provider value={{ viewportHeight: 300, itemHeight: 29 }}>
+    {children}
+  </VirtuosoMockContext.Provider>
+);
+
+const numberOf = (time: string) =>
+  screen.getByText(time).closest('tr')?.cells[0]?.textContent;
+
 describe('TradeHistoryTable', () => {
   it('readsAndDrawsOnlyRowsOnScreen_whenThereAreThousands', () => {
     const read = jest.fn(getRow);
-    const onLastRowChange = jest.fn();
+    const onDrawnRowsChange = jest.fn();
     render(
       <TradeHistoryTable
+        firstRow={1}
         rowCount={10_000}
         getRow={read}
-        onLastRowChange={onLastRowChange}
+        onDrawnRowsChange={onDrawnRowsChange}
       />,
-      {
-        // The test browser has no layout, so the sizes are given here
-        wrapper: ({ children }) => (
-          <VirtuosoMockContext.Provider
-            value={{ viewportHeight: 300, itemHeight: 29 }}
-          >
-            {children}
-          </VirtuosoMockContext.Provider>
-        ),
-      },
+      { wrapper },
     );
 
-    const firstRow = screen.getByText('time 0').closest('tr');
-    expect(firstRow?.cells[0]?.textContent).toBe('1');
+    expect(numberOf('time 1')).toBe('1');
     expect(screen.queryByText('time 100')).toBeNull();
-    expect(Math.max(...read.mock.calls.map(([index]) => index))).toBeLessThan(
-      100,
+    expect(Math.max(...read.mock.calls.map(([row]) => row))).toBeLessThan(100);
+    expect(onDrawnRowsChange).toHaveBeenLastCalledWith(1, 11);
+  });
+
+  it('numbersRowsFromTheFirstOne_whenItIsNegative', () => {
+    const onDrawnRowsChange = jest.fn();
+    render(
+      <TradeHistoryTable
+        firstRow={-2}
+        rowCount={10_000}
+        getRow={getRow}
+        onDrawnRowsChange={onDrawnRowsChange}
+      />,
+      { wrapper },
     );
-    // 300 pixels show 10 full rows of 29 pixels and part of row 11
-    expect(onLastRowChange).toHaveBeenLastCalledWith(10);
+
+    expect(numberOf('time -2')).toBe('-2');
+    expect(numberOf('time 0')).toBe('0');
+    expect(onDrawnRowsChange).toHaveBeenLastCalledWith(-2, 8);
   });
 });

@@ -10,7 +10,11 @@ export const HISTORY_LAST_DAY = '2026-09-30';
 /** Both days are included, are in UTC and are written as `2026-03-31`. */
 export type HistoryPeriod = { from: string; to: string };
 
-export type TradeHistoryFilter = HistoryPeriod & { market: HistoryMarket };
+export type TradeHistoryFilter = HistoryPeriod & {
+  market: HistoryMarket;
+  /** The time in the period to start at, in UTC, such as `2026-03-15T14:00`. */
+  at?: string;
+};
 
 const DEFAULT_MARKET: HistoryMarket = 'BTC/USD';
 const DEFAULT_PERIOD: HistoryPeriod = {
@@ -52,9 +56,24 @@ export function getPeriodError({ from, to }: HistoryPeriod): string | null {
   return null;
 }
 
+/** Tells whether a time such as `2026-03-15T14:00` exists and is in the period. */
+export function isTimeInPeriod(
+  time: string,
+  { from, to }: HistoryPeriod,
+): boolean {
+  const [day = '', clock = ''] = time.split('T');
+  return (
+    isStoredDay(day) &&
+    /^([01]\d|2[0-3]):[0-5]\d$/.test(clock) &&
+    day >= from &&
+    day <= to
+  );
+}
+
 /**
- * Reads the market and period from the page address. A missing or invalid market
+ * Reads the market, period and start time from the page address. A missing or invalid market
  * becomes BTC/USD, and a missing or invalid period becomes September 2026.
+ * An invalid time to start at is left out.
  */
 export function parseTradeHistoryFilter(
   params: URLSearchParams,
@@ -64,8 +83,11 @@ export function parseTradeHistoryFilter(
     from: params.get('from') ?? '',
     to: params.get('to') ?? '',
   };
+  const validPeriod = getPeriodError(period) ? DEFAULT_PERIOD : period;
+  const at = params.get('at');
   return {
     market: isHistoryMarket(market) ? market : DEFAULT_MARKET,
-    ...(getPeriodError(period) ? DEFAULT_PERIOD : period),
+    ...validPeriod,
+    ...(at && isTimeInPeriod(at, validPeriod) && { at }),
   };
 }

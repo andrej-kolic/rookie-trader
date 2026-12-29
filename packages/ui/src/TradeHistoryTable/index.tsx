@@ -6,6 +6,8 @@ import { tradeHistoryTable } from './styles';
 // Many thousands of rows would then turn a small difference into a wrong scroll
 // position, and the last rows could not be reached.
 const ROW_HEIGHT = 29;
+// The list needs row positions above 0, but row numbers can be negative.
+const POSITION_OFFSET = 1_000_000;
 const rowStyle = { height: ROW_HEIGHT };
 
 export type TradeHistoryRow = {
@@ -18,11 +20,16 @@ export type TradeHistoryRow = {
 };
 
 export type TradeHistoryTableProps = {
+  /**
+   * The number of the first row, usually 1. Lower it by 50 when 50 rows are added
+   * at the start: the rows on the screen then keep their numbers and their place.
+   */
+  firstRow: number;
   rowCount: number;
   /** Called only for rows on the screen, so rows can be formatted here. */
-  getRow: (index: number) => TradeHistoryRow;
-  /** Called with the index of the last drawn row, also while scrolling. */
-  onLastRowChange?: (index: number) => void;
+  getRow: (rowNumber: number) => TradeHistoryRow;
+  /** Called with the numbers of the first and last drawn row, also while scrolling. */
+  onDrawnRowsChange?: (first: number, last: number) => void;
 };
 
 /**
@@ -30,19 +37,26 @@ export type TradeHistoryTableProps = {
  * thousands of them. It fills the height of its parent, which must have one.
  */
 export function TradeHistoryTable({
+  firstRow,
   rowCount,
   getRow,
-  onLastRowChange,
+  onDrawnRowsChange,
 }: TradeHistoryTableProps): React.JSX.Element {
   const s = tradeHistoryTable();
   return (
     <TableVirtuoso
       className="h-full"
+      firstItemIndex={POSITION_OFFSET + firstRow}
       totalCount={rowCount}
-      fixedItemHeight={ROW_HEIGHT}
+      // Not `fixedItemHeight`: with it, react-virtuoso 4.17.0 crashes when rows are
+      // added at the start.
+      defaultItemHeight={ROW_HEIGHT}
       components={{ Table }}
-      rangeChanged={({ endIndex }) => {
-        onLastRowChange?.(endIndex);
+      rangeChanged={({ startIndex, endIndex }) => {
+        onDrawnRowsChange?.(
+          startIndex - POSITION_OFFSET,
+          endIndex - POSITION_OFFSET,
+        );
       }}
       fixedHeaderContent={() => (
         <tr className={s.headRow()}>
@@ -56,15 +70,16 @@ export function TradeHistoryTable({
           <th className={s.headCell({ className: 'w-[230px]' })}>Time (UTC)</th>
         </tr>
       )}
-      itemContent={(index) => {
-        const row = getRow(index);
+      itemContent={(position) => {
+        const rowNumber = position - POSITION_OFFSET;
+        const row = getRow(rowNumber);
         return (
           <>
             <td
               style={rowStyle}
               className={s.cell({ numeric: true, className: 'text-dim' })}
             >
-              {(index + 1).toLocaleString()}
+              {rowNumber.toLocaleString()}
             </td>
             <td className={s.cell({ side: row.side })}>{row.side}</td>
             <td className={s.cell({ numeric: true })}>{row.price}</td>

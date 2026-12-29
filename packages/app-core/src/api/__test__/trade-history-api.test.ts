@@ -77,19 +77,20 @@ describe('streamTrades', () => {
     });
   });
 
-  it('requestsTradesAfterTheGivenOne_byTimeAndId', async () => {
-    respond([DONE]);
+  it.each(['after', 'before'])(
+    'requestsTrades_%s_givenTimeAndId',
+    async (side) => {
+      respond([DONE]);
 
-    await collect({
-      ...QUERY,
-      after: { time: '2026-03-01T00:00:00.037811Z', id: 42 },
-    });
+      await collect({
+        ...QUERY,
+        [side]: { time: '2026-03-01T00:00:00.037811Z', id: 42 },
+      });
 
-    const url = new URL(fetchMock.mock.calls[0]?.[0] as string);
-    expect(url.searchParams.get('after')).toBe(
-      '2026-03-01T00:00:00.037811Z,42',
-    );
-  });
+      const url = new URL(fetchMock.mock.calls[0]?.[0] as string);
+      expect(url.searchParams.get(side)).toBe('2026-03-01T00:00:00.037811Z,42');
+    },
+  );
 
   it('returnsTradesOfEachChunk_beforeTheResponseEnds', async () => {
     respond([line(trade(1)), line(trade(2)), DONE]);

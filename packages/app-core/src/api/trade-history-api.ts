@@ -12,16 +12,21 @@ export type TradeRow = {
 
 type LastLine = { done: true };
 
+// Several trades can have the same time, so the id is needed too.
+type TradePosition = { time: string; id: number };
+
 export type TradesQuery = {
   market: string;
-  /** First day to include, such as `2026-03-01`, in UTC. */
+  /** First day or time to include, such as `2026-03-01` or `2026-03-01T14:00:00Z`. */
   from: string;
   /** Day to stop before, such as `2026-04-01` to include all of March. */
   to: string;
   /** The most trades to return. */
   limit: number;
-  /** Return only the trades that follow this one. */
-  after?: { time: string; id: number };
+  /** Return the trades that follow this one. Never set together with `before`. */
+  after?: TradePosition;
+  /** Return the trades that lead up to this one. */
+  before?: TradePosition;
 };
 
 /** Returns the reason the server gave: `{"message":"Too many requests"}` → `Too many requests` */
@@ -43,12 +48,12 @@ async function readErrorMessage(response: Response): Promise<string> {
  * before all trades have arrived. Trades returned before that are valid.
  */
 export async function* streamTrades(
-  { market, from, to, limit, after }: TradesQuery,
+  { market, from, to, limit, after, before }: TradesQuery,
   signal: AbortSignal,
 ): AsyncGenerator<TradeRow[]> {
   const query = new URLSearchParams({ market, from, to, limit: String(limit) });
-  // Several trades can have the same time, so the id is needed too.
   if (after) query.set('after', `${after.time},${after.id}`);
+  if (before) query.set('before', `${before.time},${before.id}`);
   const url = `${getEnvironmentVariables().APP_REACT_KRAKEN_PROXY_URL}/trades?${query.toString()}`;
 
   let response: Response;

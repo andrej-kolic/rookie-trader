@@ -20,6 +20,7 @@ type Story = StoryObj<typeof meta>;
 
 export const TenThousandTrades: Story = {
   args: {
+    firstRow: 1,
     rowCount: 10_000,
     getRow: (index) => ({
       id: index,

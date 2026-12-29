@@ -108,4 +108,40 @@ describe('History page', () => {
 
     expect(shownFilter()).toEqual(['ETH/USD', '2026-03-01', '2026-03-31']);
   });
+
+  it('writesJumpTimeToAddress_andRemovesItWhenCleared', async () => {
+    openPage(MARCH);
+    const jump = () =>
+      userEvent.click(screen.getByRole('button', { name: 'Jump' }));
+
+    setDay('Jump to (UTC)', '2026-03-15T14:00');
+    await addressChange(jump);
+    expect(window.location.hash).toBe(`${MARCH.slice(1)}&at=2026-03-15T14:00`);
+
+    setDay('Jump to (UTC)', '');
+    await addressChange(jump);
+    expect(window.location.hash).toBe(MARCH.slice(1));
+  });
+
+  it.each([
+    ['still in the period', '2026-03-10', '&at=2026-03-15T14:00'],
+    ['outside the period', '2026-03-20', ''],
+  ])('whenFirstDayChanges_andJumpTimeIs: %s', async (_name, from, at) => {
+    openPage(`${MARCH}&at=2026-03-15T14:00`);
+
+    await addressChange(() => setDay('From (UTC)', from));
+
+    expect(window.location.hash).toBe(
+      `#/history?market=ETH/USD&from=${from}&to=2026-03-31${at}`,
+    );
+  });
+
+  it.each(['2026-04-01T00:00', '2026-03-15T24:00', '2026-03-15'])(
+    'ignoresInvalidJumpTimeInAddress: %s',
+    (at) => {
+      openPage(`${MARCH}&at=${at}`);
+
+      expect(field('Jump to (UTC)').value).toBe('');
+    },
+  );
 });

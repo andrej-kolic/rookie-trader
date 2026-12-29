@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { HistoryFilters } from '../components/HistoryFilters';
 import { TradeHistoryContainer } from '../containers/TradeHistoryContainer';
 import { parseTradeHistoryFilter } from '../domain/TradeHistoryFilter';
@@ -10,6 +10,7 @@ import { pageHref, useRoute } from '../hooks/use-route';
  */
 export function HistoryPage(): React.JSX.Element {
   const { params } = useRoute();
+  const [reloads, setReloads] = useState(0);
   const filter = parseTradeHistoryFilter(params);
 
   return (
@@ -17,10 +18,17 @@ export function HistoryPage(): React.JSX.Element {
       <HistoryFilters
         value={filter}
         onChange={(next) => {
-          window.location.hash = pageHref('history', next);
+          const address = pageHref('history', next);
+          if (address === window.location.hash) {
+            // Jumping to the same time again, after scrolling away from it, changes
+            // no address. A new key starts the table again.
+            setReloads(reloads + 1);
+          } else {
+            window.location.hash = address;
+          }
         }}
       />
-      <TradeHistoryContainer filter={filter} />
+      <TradeHistoryContainer key={reloads} filter={filter} />
     </main>
   );
 }

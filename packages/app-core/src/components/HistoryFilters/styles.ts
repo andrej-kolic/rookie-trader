@@ -8,6 +8,7 @@ export const historyFilters = tv({
     label: caption,
     input:
       'h-9 rounded-md border border-border bg-void px-3 text-sm text-ink transition-[border-color] duration-150 outline-none focus:border-accent',
+    jump: 'flex items-end gap-2',
     error: 'self-center text-sm text-danger',
   },
 });

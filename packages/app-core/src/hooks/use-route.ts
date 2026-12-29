@@ -34,8 +34,11 @@ export function pageHref(
   page: Page,
   params: Record<string, string> = {},
 ): string {
-  // A slash is allowed here, and `BTC/USD` is easier to read than `BTC%2FUSD`.
-  const query = new URLSearchParams(params).toString().replaceAll('%2F', '/');
+  // `/` and `:` are allowed here, and `BTC/USD` is easier to read than `BTC%2FUSD`.
+  const query = new URLSearchParams(params)
+    .toString()
+    .replaceAll('%2F', '/')
+    .replaceAll('%3A', ':');
   return `#${PAGES[page].path}${query && `?${query}`}`;
 }
 

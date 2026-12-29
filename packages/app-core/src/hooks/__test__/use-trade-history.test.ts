@@ -19,16 +19,16 @@ const MARCH: TradeHistoryFilter = {
 };
 const PIECE = 10_000;
 
-function renderHistory() {
+function renderHistory(filter = MARCH) {
   const { result, rerender } = renderHook(useTradeHistory, {
-    initialProps: MARCH,
+    initialProps: filter,
   });
   return {
     current: () => result.current,
     rerender,
-    loadMore: () => {
+    loadMore: (direction: 'later' | 'earlier' = 'later') => {
       act(() => {
-        result.current.loadMore();
+        result.current.loadMore(direction);
       });
     },
     retry: () => {
@@ -56,12 +56,12 @@ describe('useTradeHistory', () => {
     expect(getRequest(1).query.after).toMatchObject({ id: PIECE });
     await answer(1, 5);
 
-    const { trades, tradeCount, complete } = history.current();
+    const { trades, tradeCount, hasMore } = history.current();
     expect(tradeCount).toBe(PIECE + 5);
     expect(trades.map((trade) => trade.id)).toEqual(
       Array.from({ length: PIECE + 5 }, (_, i) => i + 1),
     );
-    expect(complete).toBe(true);
+    expect(hasMore).toEqual({ later: false, earlier: false });
   });
 
   it('makesOneRequestAtATime_whenAskedAgainWhileLoading', async () => {
@@ -93,7 +93,7 @@ describe('useTradeHistory', () => {
 
     expect(history.current()).toMatchObject({
       tradeCount: PIECE,
-      complete: true,
+      hasMore: { later: false },
     });
   });
 
@@ -127,7 +127,7 @@ describe('useTradeHistory', () => {
     expect(history.current()).toMatchObject({
       tradeCount: MAX_TRADES,
       loading: false,
-      complete: false,
+      hasMore: { later: true },
     });
   });
 
@@ -144,5 +144,64 @@ describe('useTradeHistory', () => {
       after: undefined,
     });
     expect(history.current().tradeCount).toBe(0);
+  });
+});
+
+describe('useTradeHistory after a jump', () => {
+  const JUMP = { ...MARCH, at: '2026-03-15T14:00' };
+
+  it('startsAtTheTime', () => {
+    renderHistory(JUMP);
+
+    expect(getRequest(0).query).toMatchObject({
+      from: '2026-03-15T14:00:00Z',
+      to: '2026-04-01',
+    });
+  });
+
+  it('addsEarlierTradesBeforeTheFirstOne_onlyWhenAllHaveArrived', async () => {
+    const history = renderHistory(JUMP);
+    await answer(0, 2);
+    const [firstLoaded] = history.current().trades;
+
+    history.loadMore('earlier');
+    expect(getRequest(1).query).toMatchObject({
+      from: '2026-03-01',
+      before: { id: firstLoaded?.id },
+    });
+    await getRequest(1).send({ rows: 3 });
+    expect(history.current().tradeCount).toBe(2);
+    await getRequest(1).send({ end: true });
+
+    const { trades, tradeCount, earlierCount, hasMore } = history.current();
+    expect(tradeCount).toBe(5);
+    expect(earlierCount).toBe(3);
+    expect(trades[3]).toBe(firstLoaded);
+    expect(hasMore).toEqual({ later: false, earlier: false });
+  });
+
+  it('findsEarlierTrades_whenNoneFollowTheTime', async () => {
+    const history = renderHistory(JUMP);
+    await getRequest(0).send({ end: true });
+
+    history.loadMore('earlier');
+
+    expect(getRequest(1).query.before).toEqual({
+      time: '2026-03-15T14:00:00Z',
+      id: 0,
+    });
+  });
+
+  it('dropsBrokenEarlierPiece_andRequestsItAgainOnRetry', async () => {
+    const history = renderHistory(JUMP);
+    await answer(0, 2);
+    history.loadMore('earlier');
+    await getRequest(1).send({ rows: 3 });
+    await getRequest(1).send({ error: 'Broken' });
+    expect(history.current()).toMatchObject({ tradeCount: 2, earlierCount: 0 });
+
+    history.retry();
+
+    expect(getRequest(2).query).toEqual(getRequest(1).query);
   });
 });
