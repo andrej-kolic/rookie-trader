@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   getDefaultJumpTime,
   getPeriodError,
@@ -12,6 +12,9 @@ import {
 import { Button } from '@repo/ui';
 import { historyFilters } from './styles';
 
+// Typing 20 as the day is reported as day 2 first, so a change waits for the next key.
+const APPLY_PERIOD_AFTER_MS = 500;
+
 type HistoryFiltersProps = {
   value: TradeHistoryFilter;
   onChange: (value: TradeHistoryFilter) => void;
@@ -19,10 +22,10 @@ type HistoryFiltersProps = {
 
 /**
  * Shows the market, period and "Jump to" fields of the History page. `onChange` is
- * called only with a valid period. Until then the fields keep what was typed, and
- * a message says what is wrong. A jump starts with the button or Enter, and an
- * empty day goes back to the start of the period. While the list is there, the
- * "Jump to" fields suggest noon on the last day.
+ * called only with a valid period, half a second after the last change to it. Until
+ * then the fields keep what was typed, and a message says what is wrong. A jump
+ * starts with the button or Enter, and an empty day goes back to the start of the
+ * period. While the list is there, the "Jump to" fields suggest noon on the last day.
  *
  * The day and time to jump to are separate fields because the browser's picker for
  * both together stays open after a day is chosen.
@@ -34,6 +37,8 @@ export function HistoryFilters({
   const { from, to, at } = value;
   const [period, setPeriod] = useState<HistoryPeriod>({ from, to });
   const [jumpTime, setJumpTime] = useState(at ?? getDefaultJumpTime(value));
+  // Whether the jump fields were edited after the period was.
+  const [jumpEdited, setJumpEdited] = useState(false);
   const [shownValue, setShownValue] = useState(value);
   const s = historyFilters();
 
@@ -41,7 +46,8 @@ export function HistoryFilters({
   if (shownValue.from !== from || shownValue.to !== to) {
     setShownValue(value);
     setPeriod({ from, to });
-    if (!isTimeInPeriod(jumpTime, value)) {
+    // The new period can arrive while someone is typing a time to jump to.
+    if (!jumpEdited && !isTimeInPeriod(jumpTime, value)) {
       setJumpTime(getDefaultJumpTime(value));
     }
   }
@@ -54,16 +60,33 @@ export function HistoryFilters({
   const [jumpDay = '', jumpClock = ''] = jumpTime.split('T');
   const error = getPeriodError(period);
 
-  const changePeriod = (change: Partial<HistoryPeriod>) => {
-    const next = { ...period, ...change };
-    setPeriod(next);
-    if (!getPeriodError(next)) {
+  // A jump uses the period in the fields, even when it is not applied yet.
+  const validPeriod = error ? { from, to } : period;
+
+  useEffect(() => {
+    if (getPeriodError(period) || (period.from === from && period.to === to)) {
+      return;
+    }
+    const timer = setTimeout(() => {
       onChange({
         market: value.market,
-        ...next,
-        ...(at && isTimeInPeriod(at, next) && { at }),
+        ...period,
+        ...(at && isTimeInPeriod(at, period) && { at }),
       });
-    }
+    }, APPLY_PERIOD_AFTER_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [period, from, to, at, value.market, onChange]);
+
+  const changePeriod = (change: Partial<HistoryPeriod>) => {
+    setPeriod({ ...period, ...change });
+    setJumpEdited(false);
+  };
+
+  const changeJumpTime = (day: string, clock: string) => {
+    setJumpTime(`${day}T${clock}`);
+    setJumpEdited(true);
   };
 
   return (
@@ -131,10 +154,10 @@ export function HistoryFilters({
         className={s.jump()}
         onSubmit={(event) => {
           event.preventDefault();
+          setJumpEdited(false);
           onChange({
             market: value.market,
-            from,
-            to,
+            ...validPeriod,
             ...(jumpDay && { at: jumpTime }),
           });
         }}
@@ -145,11 +168,11 @@ export function HistoryFilters({
             <input
               type="date"
               className={s.input({ joined: 'left' })}
-              min={from}
-              max={to}
+              min={validPeriod.from}
+              max={validPeriod.to}
               value={jumpDay}
               onChange={(event) => {
-                setJumpTime(`${event.target.value}T${jumpClock}`);
+                changeJumpTime(event.target.value, jumpClock);
               }}
             />
           </label>
@@ -160,7 +183,7 @@ export function HistoryFilters({
             required={jumpDay !== ''}
             value={jumpClock}
             onChange={(event) => {
-              setJumpTime(`${jumpDay}T${event.target.value}`);
+              changeJumpTime(jumpDay, event.target.value);
             }}
           />
         </div>

@@ -159,6 +159,44 @@ describe('History page', () => {
     );
   });
 
+  it('keepsJump_whenHalfTypedDayExcludesIt', async () => {
+    openPage(`${MARCH}&at=2026-03-15T14:00`);
+
+    // Typing 20 is reported as day 2 first, and then as day 20.
+    setDay('To (UTC)', '2026-03-02');
+    expect(window.location.hash).toBe(`${MARCH.slice(1)}&at=2026-03-15T14:00`);
+    await addressChange(() => setDay('To (UTC)', '2026-03-20'));
+
+    expect(window.location.hash).toBe(
+      '#/history?market=ETH/USD&from=2026-03-01&to=2026-03-20&at=2026-03-15T14:00',
+    );
+  });
+
+  it('keepsTypedJumpTime_whenNewPeriodAppliesWhileTyping', async () => {
+    openPage(MARCH);
+
+    await addressChange(() => {
+      setDay('To (UTC)', '2026-03-15');
+      setJumpTime('2026-03-20', '09:00');
+    });
+
+    expect(jumpFields()).toBe('2026-03-20T09:00');
+  });
+
+  it('jumpsInTheNewPeriod_whenPressedRightAfterChangingIt', async () => {
+    openPage(MARCH);
+
+    await addressChange(() => {
+      setDay('To (UTC)', '2026-04-20');
+      setJumpTime('2026-04-10', '09:00');
+      return userEvent.click(screen.getByRole('button', { name: 'Jump' }));
+    });
+
+    expect(window.location.hash).toBe(
+      '#/history?market=ETH/USD&from=2026-03-01&to=2026-04-20&at=2026-04-10T09:00',
+    );
+  });
+
   it('restoresPreviousPeriod_whenGoingBack', async () => {
     openPage(MARCH);
     await addressChange(() => setDay('To (UTC)', '2026-03-15'));
