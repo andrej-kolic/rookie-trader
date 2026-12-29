@@ -1,16 +1,19 @@
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import {
+  clearRequests,
+  countRequests,
+  getRequest,
+} from '../../api/__test__/fake-trade-stream';
 import { HistoryPage } from '../HistoryPage';
 
-// The trades come from the server, which never answers here
-jest.mock('../../api/trade-history-api', () => ({
-  streamTrades: () => ({
-    [Symbol.asyncIterator]: () => ({
-      next: () => new Promise(() => undefined),
-    }),
-  }),
-}));
+// The trades come from the server, which answers only when a test tells it to
+jest.mock('../../api/trade-history-api', () =>
+  jest.requireActual<object>('../../api/__test__/fake-trade-stream'),
+);
+
+beforeEach(clearRequests);
 
 function openPage(url: string) {
   window.history.replaceState(null, '', url);
@@ -41,10 +44,61 @@ const setDay = (label: string, day: string) =>
 const MARCH = '/#/history?market=ETH/USD&from=2026-03-01&to=2026-03-31';
 
 describe('History page', () => {
-  it('showsLastStoredMonthOfBtcUsd_whenAddressHasNoFilter', () => {
+  it('showsAllStoredDaysOfBtcUsd_whenAddressHasNoFilter', () => {
     openPage('/#/history');
 
-    expect(shownFilter()).toEqual(['BTC/USD', '2026-09-01', '2026-09-30']);
+    expect(shownFilter()).toEqual(['BTC/USD', '2026-01-01', '2026-09-30']);
+  });
+
+  it('opensAtNoonOnLastDay_whenAddressHasNoFilter', () => {
+    openPage('/#/history');
+
+    expect(field('Jump to (UTC)').value).toBe('2026-09-30T12:00');
+    expect(getRequest(0).query.from).toBe('2026-09-30T12:00:00Z');
+    expect(getRequest(1).query.before?.time).toBe('2026-09-30T12:00:00Z');
+  });
+
+  it('startsWithThePeriod_andSuggestsNoonOnLastDay_whenAddressHasNoTime', () => {
+    openPage(MARCH);
+
+    expect(field('Jump to (UTC)').value).toBe('2026-03-31T12:00');
+    expect(countRequests()).toBe(1);
+    expect(getRequest(0).query.from).toBe('2026-03-01');
+  });
+
+  it('startsAgain_whenJumpingToTheTimeThePageOpenedAt', async () => {
+    openPage('/#/history');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Jump' }));
+
+    expect(countRequests()).toBe(4);
+  });
+
+  it.each([
+    ['stored', 'ETH/USD', 'ETH/USD'],
+    ['not stored', 'ADA/USD', 'BTC/USD'],
+  ])('whenAddressHasNoMarket_andTradePairIs: %s', (_name, pair, market) => {
+    openPage(`/?pair=${pair}#/history`);
+
+    expect(field('Market').value).toBe(market);
+  });
+
+  it('showsMarketFromAddress_whenTradePairDiffers', () => {
+    openPage(MARCH.replace('/#', '/?pair=SOL/USD#'));
+
+    expect(field('Market').value).toBe('ETH/USD');
+  });
+
+  it.each([
+    ['suggestion is outside', undefined, '2026-03-15T12:00'],
+    ['typed time is inside', '2026-03-10T09:00', '2026-03-10T09:00'],
+  ])('jumpField_whenLastDayChanges_and: %s', async (_name, typed, shown) => {
+    openPage(MARCH);
+    if (typed) setDay('Jump to (UTC)', typed);
+
+    await addressChange(() => setDay('To (UTC)', '2026-03-15'));
+
+    expect(field('Jump to (UTC)').value).toBe(shown);
   });
 
   it('showsMarketAndPeriodFromAddress', () => {
@@ -60,7 +114,7 @@ describe('History page', () => {
   ])('showsDefaultPeriod_whenAddress: %s', (_reason, period) => {
     openPage(`/#/history?market=NOPE/USD&${period}`);
 
-    expect(shownFilter()).toEqual(['BTC/USD', '2026-09-01', '2026-09-30']);
+    expect(shownFilter()).toEqual(['BTC/USD', '2026-01-01', '2026-09-30']);
   });
 
   it('writesMarketToAddress_andKeepsPeriodAndTradePair', async () => {
@@ -141,7 +195,8 @@ describe('History page', () => {
     (at) => {
       openPage(`${MARCH}&at=${at}`);
 
-      expect(field('Jump to (UTC)').value).toBe('');
+      expect(field('Jump to (UTC)').value).toBe('2026-03-31T12:00');
+      expect(getRequest(0).query.from).toBe('2026-03-01');
     },
   );
 });

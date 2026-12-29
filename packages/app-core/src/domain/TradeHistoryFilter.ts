@@ -18,7 +18,7 @@ export type TradeHistoryFilter = HistoryPeriod & {
 
 const DEFAULT_MARKET: HistoryMarket = 'BTC/USD';
 const DEFAULT_PERIOD: HistoryPeriod = {
-  from: '2026-09-01',
+  from: HISTORY_FIRST_DAY,
   to: HISTORY_LAST_DAY,
 };
 
@@ -71,23 +71,43 @@ export function isTimeInPeriod(
 }
 
 /**
- * Reads the market, period and start time from the page address. A missing or invalid market
- * becomes BTC/USD, and a missing or invalid period becomes September 2026.
- * An invalid time to start at is left out.
+ * Returns the time suggested for a jump, noon on the last day: `2026-09-30` →
+ * `2026-09-30T12:00`. Trades there are recent, and even a period of one day has
+ * trades both before and after it.
+ */
+export const getDefaultJumpTime = ({ to }: HistoryPeriod): string =>
+  `${to}T12:00`;
+
+/**
+ * Reads the market, period and start time from the page address.
+ *
+ * - A missing or invalid market becomes `tradePair`, the pair open on the Trade
+ *   page, or BTC/USD when no trades of that pair are stored.
+ * - A missing or invalid period becomes all stored days, starting at noon on the
+ *   last day.
+ * - With a valid period, a missing or invalid time to start at is left out, and the
+ *   list starts with the period.
  */
 export function parseTradeHistoryFilter(
   params: URLSearchParams,
+  tradePair: string | null,
 ): TradeHistoryFilter {
-  const market = params.get('market');
+  const market = [params.get('market'), tradePair].find(isHistoryMarket);
   const period = {
     from: params.get('from') ?? '',
     to: params.get('to') ?? '',
   };
-  const validPeriod = getPeriodError(period) ? DEFAULT_PERIOD : period;
+  if (getPeriodError(period)) {
+    return {
+      market: market ?? DEFAULT_MARKET,
+      ...DEFAULT_PERIOD,
+      at: getDefaultJumpTime(DEFAULT_PERIOD),
+    };
+  }
   const at = params.get('at');
   return {
-    market: isHistoryMarket(market) ? market : DEFAULT_MARKET,
-    ...validPeriod,
-    ...(at && isTimeInPeriod(at, validPeriod) && { at }),
+    market: market ?? DEFAULT_MARKET,
+    ...period,
+    ...(at && isTimeInPeriod(at, period) && { at }),
   };
 }

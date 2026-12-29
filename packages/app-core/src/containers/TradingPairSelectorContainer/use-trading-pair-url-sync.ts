@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useTradingStore } from '../../state/trading-store';
 import type { TradingPair } from '../../domain/TradingPair';
 
-const PAIR_PARAM = 'pair';
+export const PAIR_PARAM = 'pair';
 /** Selected when the URL names no pair, or one that doesn't exist */
 export const DEFAULT_PAIR_ID = 'BTC/USD';
 

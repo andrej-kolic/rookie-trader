@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  getDefaultJumpTime,
   getPeriodError,
   isTimeInPeriod,
   HISTORY_FIRST_DAY,
@@ -20,15 +21,16 @@ type HistoryFiltersProps = {
  * Shows the market, period and "Jump to" fields of the History page. `onChange` is
  * called only with a valid period. Until then the fields keep what was typed, and
  * a message says what is wrong. A jump starts with the button or Enter, and an
- * empty time goes back to the start of the period.
+ * empty time goes back to the start of the period. While the list is there, the
+ * "Jump to" field suggests noon on the last day.
  */
 export function HistoryFilters({
   value,
   onChange,
 }: HistoryFiltersProps): React.JSX.Element {
-  const { from, to, at = '' } = value;
+  const { from, to, at } = value;
   const [period, setPeriod] = useState<HistoryPeriod>({ from, to });
-  const [jumpTime, setJumpTime] = useState(at);
+  const [jumpTime, setJumpTime] = useState(at ?? getDefaultJumpTime(value));
   const [shownValue, setShownValue] = useState(value);
   const s = historyFilters();
 
@@ -36,11 +38,14 @@ export function HistoryFilters({
   if (shownValue.from !== from || shownValue.to !== to) {
     setShownValue(value);
     setPeriod({ from, to });
+    if (!isTimeInPeriod(jumpTime, value)) {
+      setJumpTime(getDefaultJumpTime(value));
+    }
   }
 
   if (shownValue.at !== value.at) {
     setShownValue(value);
-    setJumpTime(at);
+    setJumpTime(at ?? getDefaultJumpTime(value));
   }
 
   const error = getPeriodError(period);
@@ -52,7 +57,7 @@ export function HistoryFilters({
       onChange({
         market: value.market,
         ...next,
-        ...(isTimeInPeriod(at, next) && { at }),
+        ...(at && isTimeInPeriod(at, next) && { at }),
       });
     }
   };

@@ -84,9 +84,9 @@ The trades of a market and period, oldest first. They come from the `rookie-api`
 
 - Markets: BTC/USD, ETH/USD and SOL/USD.
 - Period: any days from 1 January to 30 September 2026, in UTC. Both the first and the last day are included.
-- The choice is kept in the URL, such as `#/history?market=BTC/USD&from=2026-03-01&to=2026-03-31`, so links, reload and Back work. Without a valid one, the page opens BTC/USD for September 2026.
+- The choice is kept in the URL, such as `#/history?market=BTC/USD&from=2026-03-01&to=2026-03-31`, so links, reload and Back work. Without a valid period, the page opens the whole period at noon on 30 September, with earlier trades above and later ones below. Without a valid market, it opens the pair selected on the Trade page, or BTC/USD when History does not have that pair.
 - Columns: row number, Side, Price, Amount, Type, Time (UTC).
 - The first request after a quiet period can take over 20 seconds, because the database has to wake up. The page says so after 3 seconds.
 - If loading breaks off, the trades that arrived stay and **Retry** loads only the missing ones.
 - The list stops at 500,000 trades. To see others, jump to another time.
-- **Jump to** a date and time restarts the list there. Row 1, highlighted, is the first trade from that time on, with three earlier trades above it. Scrolling up shows more earlier trades, numbered 0, -1, -2 and so on. Those still loading are shown as "…". The time is kept in the URL too, as `at=2026-03-15T14:00`, and an empty one goes back to the start of the period.
+- **Jump to** a date and time restarts the list there. Row 1, highlighted, is the first trade from that time on, with three earlier trades above it. Scrolling up shows more earlier trades, numbered 0, -1, -2 and so on. Those still loading are shown as "…". The time is kept in the URL too, as `at=2026-03-15T14:00`, and an empty one goes back to the start of the period. Until you jump, the field suggests noon on the last day of the period.
