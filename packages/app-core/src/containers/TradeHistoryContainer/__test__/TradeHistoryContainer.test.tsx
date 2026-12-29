@@ -130,4 +130,30 @@ describe('TradeHistoryContainer', () => {
 
     expect(screen.getByRole('table')).toBeTruthy();
   });
+
+  it('showsOnlyTheError_whenBothRequestsOfAJumpFail', async () => {
+    render(
+      <TradeHistoryContainer filter={{ ...MARCH, at: '2026-03-15T14:00' }} />,
+    );
+
+    await request(0).send({ error: 'Broken' });
+    await request(1).send({ error: 'Broken' });
+
+    expect(screen.getByRole('alert').textContent).toBe('Broken');
+    expect(screen.queryByRole('table')).toBeNull();
+  });
+
+  it('keepsTable_whenRetryingWithFewLaterTrades', async () => {
+    render(
+      <TradeHistoryContainer filter={{ ...MARCH, at: '2026-03-15T14:00' }} />,
+    );
+    await request(0).send({ rows: 3 });
+    await request(0).send({ error: 'Broken' });
+    const table = screen.getByRole('table');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    expect(status()).toBe('Loading… 3 trades');
+    expect(screen.getByRole('table')).toBe(table);
+  });
 });

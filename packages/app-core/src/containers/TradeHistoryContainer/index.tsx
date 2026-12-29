@@ -34,6 +34,7 @@ export function TradeHistoryContainer({
   } = useTradeHistory(filter);
   const tradeCount = earlierCount + laterCount;
   const isLoading = loading.later || loading.earlier;
+  const [wasTableShown, setWasTableShown] = useState(false);
   const drawnRows = useRef({ first: 1, last: 1 });
   const s = tradeHistory();
 
@@ -61,10 +62,14 @@ export function TradeHistoryContainer({
 
   const rowCount = earlierReserved + laterCount;
   // The table can place row 1 near the top only when the rows below it fill the
-  // screen, so after a jump it waits for them.
+  // screen, so after a jump it waits for them. Once shown, it stays, so that Retry
+  // doesn't hide trades that arrived.
   const enoughRows = filter.at ? ROWS_TO_FILL_SCREEN : 1;
   const showTable =
-    rowCount > 0 && (laterCount >= enoughRows || !loading.later);
+    tradeCount > 0 &&
+    (laterCount >= enoughRows || !loading.later || wasTableShown);
+  // A new filter starts without trades, which sets this back to false.
+  if (showTable !== wasTableShown) setWasTableShown(showTable);
 
   const count = `${tradeCount.toLocaleString()} ${tradeCount === 1 ? 'trade' : 'trades'}`;
   const isAll = !hasMore.later && !hasMore.earlier;
