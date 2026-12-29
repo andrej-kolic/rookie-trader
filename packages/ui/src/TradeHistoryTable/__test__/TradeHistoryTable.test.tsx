@@ -15,21 +15,32 @@ const getRow = (index: number): TradeHistoryRow => ({
 describe('TradeHistoryTable', () => {
   it('readsAndDrawsOnlyRowsOnScreen_whenThereAreThousands', () => {
     const read = jest.fn(getRow);
-    render(<TradeHistoryTable rowCount={10_000} getRow={read} />, {
-      // The test browser has no layout, so the sizes are given here
-      wrapper: ({ children }) => (
-        <VirtuosoMockContext.Provider
-          value={{ viewportHeight: 300, itemHeight: 30 }}
-        >
-          {children}
-        </VirtuosoMockContext.Provider>
-      ),
-    });
+    const onLastRowChange = jest.fn();
+    render(
+      <TradeHistoryTable
+        rowCount={10_000}
+        getRow={read}
+        onLastRowChange={onLastRowChange}
+      />,
+      {
+        // The test browser has no layout, so the sizes are given here
+        wrapper: ({ children }) => (
+          <VirtuosoMockContext.Provider
+            value={{ viewportHeight: 300, itemHeight: 29 }}
+          >
+            {children}
+          </VirtuosoMockContext.Provider>
+        ),
+      },
+    );
 
-    expect(screen.getByText('time 0')).toBeTruthy();
+    const firstRow = screen.getByText('time 0').closest('tr');
+    expect(firstRow?.cells[0]?.textContent).toBe('1');
     expect(screen.queryByText('time 100')).toBeNull();
     expect(Math.max(...read.mock.calls.map(([index]) => index))).toBeLessThan(
       100,
     );
+    // 300 pixels show 10 full rows of 29 pixels and part of row 11
+    expect(onLastRowChange).toHaveBeenLastCalledWith(10);
   });
 });

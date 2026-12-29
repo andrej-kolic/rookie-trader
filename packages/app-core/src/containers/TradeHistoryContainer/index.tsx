@@ -1,28 +1,39 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Button,
   TradeHistoryTable,
   type TradeHistoryTableProps,
 } from '@repo/ui';
 import type { TradeHistoryFilter } from '../../domain/TradeHistoryFilter';
-import {
-  TRADES_PER_REQUEST,
-  useTradeHistory,
-} from '../../hooks/use-trade-history';
+import { MAX_TRADES, useTradeHistory } from '../../hooks/use-trade-history';
 import { formatTrade } from './format';
 import { tradeHistory } from './styles';
 
 const SLOW_AFTER_MS = 3000;
+// The next trades load this many rows before the end, so scrolling rarely has to wait.
+const LOAD_AHEAD_ROWS = 2000;
 
-/** Shows the past trades of a market and period while they arrive. */
+/** Shows the past trades of a market and period, and loads more while scrolling. */
 export function TradeHistoryContainer({
   filter,
 }: {
   filter: TradeHistoryFilter;
 }): React.JSX.Element {
-  const { trades, loading, error, retry } = useTradeHistory(filter);
+  const { trades, tradeCount, loading, error, complete, loadMore, retry } =
+    useTradeHistory(filter);
+  const lastRow = useRef(0);
   const s = tradeHistory();
-  const count = `${trades.length.toLocaleString()} ${trades.length === 1 ? 'trade' : 'trades'}`;
+
+  const loadMoreNearEnd = () => {
+    if (lastRow.current >= tradeCount - LOAD_AHEAD_ROWS) loadMore();
+  };
+
+  // Scrolling alone is not enough: someone can already be waiting at the end when
+  // a piece finishes, and then no scroll event follows.
+  useEffect(() => {
+    if (tradeCount === 0) lastRow.current = 0;
+    else if (!loading) loadMoreNearEnd();
+  });
 
   const getRow: TradeHistoryTableProps['getRow'] = (index) => {
     const trade = trades[index];
@@ -30,10 +41,14 @@ export function TradeHistoryContainer({
     return formatTrade(trade, filter.market);
   };
 
-  let status = `All ${count}`;
+  const count = `${tradeCount.toLocaleString()} ${tradeCount === 1 ? 'trade' : 'trades'}`;
+  let status = `First ${count}, scroll for more`;
   if (loading) status = `Loading… ${count}`;
   else if (error) status = count;
-  else if (trades.length >= TRADES_PER_REQUEST) status = `First ${count}`;
+  else if (complete) status = `All ${count}`;
+  else if (tradeCount >= MAX_TRADES) {
+    status = `First ${count}. To see later ones, pick a later first day.`;
+  }
 
   return (
     <section className={s.root()} aria-label="Past trades">
@@ -51,11 +66,18 @@ export function TradeHistoryContainer({
         )}
       </div>
       <div className={s.content()}>
-        {trades.length > 0 && (
-          <TradeHistoryTable rowCount={trades.length} getRow={getRow} />
+        {tradeCount > 0 && (
+          <TradeHistoryTable
+            rowCount={tradeCount}
+            getRow={getRow}
+            onLastRowChange={(index) => {
+              lastRow.current = index;
+              loadMoreNearEnd();
+            }}
+          />
         )}
-        {trades.length === 0 && loading && <WaitingMessage />}
-        {trades.length === 0 && !loading && !error && (
+        {tradeCount === 0 && loading && <WaitingMessage />}
+        {tradeCount === 0 && !loading && !error && (
           <p className={s.message()}>No trades in this period.</p>
         )}
       </div>

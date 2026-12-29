@@ -20,6 +20,8 @@ export type TradesQuery = {
   to: string;
   /** The most trades to return. */
   limit: number;
+  /** Return only the trades that follow this one. */
+  after?: { time: string; id: number };
 };
 
 /** Returns the reason the server gave: `{"message":"Too many requests"}` → `Too many requests` */
@@ -41,10 +43,12 @@ async function readErrorMessage(response: Response): Promise<string> {
  * before all trades have arrived. Trades returned before that are valid.
  */
 export async function* streamTrades(
-  { market, from, to, limit }: TradesQuery,
+  { market, from, to, limit, after }: TradesQuery,
   signal: AbortSignal,
 ): AsyncGenerator<TradeRow[]> {
   const query = new URLSearchParams({ market, from, to, limit: String(limit) });
+  // Several trades can have the same time, so the id is needed too.
+  if (after) query.set('after', `${after.time},${after.id}`);
   const url = `${getEnvironmentVariables().APP_REACT_KRAKEN_PROXY_URL}/trades?${query.toString()}`;
 
   let response: Response;

@@ -34,11 +34,11 @@ The History page reads `GET /trades` from the same backend as sign-in. The respo
 
 1. `utils/json-lines.ts` reads the response in chunks. A chunk can end in the middle of a line, so the unfinished rest waits for the next chunk.
 2. `api/trade-history-api.ts` checks for the last line, `{"done":true}`. Without it the response broke off, even if it looks complete, and the page shows an error.
-3. `hooks/use-trade-history.ts` collects the trades. A new market or period aborts the request, so trades of the old one never appear.
+3. `hooks/use-trade-history.ts` collects the trades. It requests 10,000 at a time, each request continuing after the time and id of the last trade, and the table asks for more 2,000 rows before the end. A new market or period aborts the request, so trades of the old one never appear.
 
 ## Performance limits
 
-The order book can send many updates per second. Every update is merged into a ref, but React state changes at most twice per second (`THROTTLE_MS` in `hooks/use-order-book.ts`). The price chart keeps at most 1,000 candles (`MAX_CANDLES` in `mappers/candle-mapper.ts`). Past trades update the History table at most ten times per second (`UPDATE_INTERVAL_MS` in `hooks/use-trade-history.ts`), and the table draws only the rows on the screen.
+The order book can send many updates per second. Every update is merged into a ref, but React state changes at most twice per second (`THROTTLE_MS` in `hooks/use-order-book.ts`). The price chart keeps at most 1,000 candles (`MAX_CANDLES` in `mappers/candle-mapper.ts`). Past trades update the History table at most ten times per second (`UPDATE_INTERVAL_MS` in `hooks/use-trade-history.ts`), and the table draws only the rows on the screen. The list stops at 500,000 trades (`MAX_TRADES`), because browsers limit the height of a scrolling area.
 
 ## Sign-in
 

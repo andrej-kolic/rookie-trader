@@ -1,5 +1,9 @@
 /** @jest-environment node */
-import { streamTrades, type TradeRow } from '../trade-history-api';
+import {
+  streamTrades,
+  type TradeRow,
+  type TradesQuery,
+} from '../trade-history-api';
 
 jest.mock('../../utils/environment', () => ({
   getEnvironmentVariables: () => ({
@@ -43,12 +47,12 @@ function respond(chunks: string[], { breaks = false } = {}) {
 }
 
 /** Collects what arrives until the end or the first error. */
-async function collect() {
+async function collect(query: TradesQuery = QUERY) {
   const ids: number[][] = [];
   let error: unknown = null;
   try {
     for await (const rows of streamTrades(
-      QUERY,
+      query,
       new AbortController().signal,
     )) {
       ids.push(rows.map((row) => row.trade_id));
@@ -71,6 +75,20 @@ describe('streamTrades', () => {
       ...QUERY,
       limit: '2',
     });
+  });
+
+  it('requestsTradesAfterTheGivenOne_byTimeAndId', async () => {
+    respond([DONE]);
+
+    await collect({
+      ...QUERY,
+      after: { time: '2026-03-01T00:00:00.037811Z', id: 42 },
+    });
+
+    const url = new URL(fetchMock.mock.calls[0]?.[0] as string);
+    expect(url.searchParams.get('after')).toBe(
+      '2026-03-01T00:00:00.037811Z,42',
+    );
   });
 
   it('returnsTradesOfEachChunk_beforeTheResponseEnds', async () => {
