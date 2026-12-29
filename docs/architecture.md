@@ -47,3 +47,9 @@ Logout clears the stored token and cancels private subscriptions; there is no se
 ## Styling
 
 Tailwind v4, with theme colours defined as CSS tokens and component variants written with `tailwind-variants`.
+
+## Pages
+
+`AppCore` shows one of the components in `pages/`, chosen by `hooks/use-route.ts` from the part of the URL after `#`: `#/history` opens History, anything else opens Trade. Leaving Trade closes its subscriptions.
+
+The page name comes after `#` because the site is hosted as plain files. There is no file for an address such as `/history`, so reloading it would show the 404 page.

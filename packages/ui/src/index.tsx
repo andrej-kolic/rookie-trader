@@ -6,7 +6,7 @@ export { PriceChart } from './PriceChart';
 export { SystemStatus } from './SystemStatus';
 export { Button } from './Button';
 export { IconButton } from './IconButton';
-export { Tab } from './Tab';
+export { Tab, tab } from './Tab';
 export { useDismiss } from './hooks/useDismiss';
 export { cardHeader } from './CardHeader';
 export { caption } from './Caption';

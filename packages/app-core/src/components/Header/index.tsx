@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
 import LogoIcon from './assets/idea.svg'; // TODO: report for bad path
-import { Button, IconButton, useDismiss } from '@repo/ui';
+import { Button, IconButton, tab, useDismiss } from '@repo/ui';
 import { SystemStatusContainer } from '../../containers/SystemStatusContainer';
+import { pageHref, PAGES, type Page } from '../../hooks/use-route';
 import { header } from './styles';
 import { GithubIcon } from './GithubIcon';
 
@@ -12,8 +13,11 @@ const SHORTCUTS: { keys: string[]; action: string }[] = [
   { keys: ['Esc'], action: 'Close popup' },
 ];
 
+const PAGE_IDS = Object.keys(PAGES) as Page[];
+
 type HeaderProps = {
   title: string;
+  page: Page;
   isAuthenticated?: boolean;
   isLoading?: boolean;
   onLogout?: () => void;
@@ -22,6 +26,7 @@ type HeaderProps = {
 
 export function Header({
   title,
+  page,
   isAuthenticated,
   isLoading,
   onLogout,
@@ -47,9 +52,23 @@ export function Header({
 
   return (
     <div className={s.root()}>
-      <div className={s.brand()} onClick={handleClick}>
-        <img className={s.logo()} alt="Logo" src={LogoIcon} />
-        <div className={s.title()}>{title}</div>
+      <div className={s.start()}>
+        <div className={s.brand()} onClick={handleClick}>
+          <img className={s.logo()} alt="Logo" src={LogoIcon} />
+          <div className={s.title()}>{title}</div>
+        </div>
+        <nav className={s.nav()} aria-label="Pages">
+          {PAGE_IDS.map((id) => (
+            <a
+              key={id}
+              href={pageHref(id)}
+              aria-current={id === page ? 'page' : undefined}
+              className={tab({ active: id === page })}
+            >
+              {PAGES[id].label}
+            </a>
+          ))}
+        </nav>
       </div>
 
       <SystemStatusContainer />

@@ -1,0 +1,64 @@
+/** The markets whose past trades are stored. */
+export const HISTORY_MARKETS = ['BTC/USD', 'ETH/USD', 'SOL/USD'] as const;
+
+export type HistoryMarket = (typeof HISTORY_MARKETS)[number];
+
+/** The first and last day with stored trades. */
+export const HISTORY_FIRST_DAY = '2026-01-01';
+export const HISTORY_LAST_DAY = '2026-09-30';
+
+/** Both days are included, are in UTC and are written as `2026-03-31`. */
+export type HistoryPeriod = { from: string; to: string };
+
+export type TradeHistoryFilter = HistoryPeriod & { market: HistoryMarket };
+
+const DEFAULT_MARKET: HistoryMarket = 'BTC/USD';
+const DEFAULT_PERIOD: HistoryPeriod = {
+  from: '2026-09-01',
+  to: HISTORY_LAST_DAY,
+};
+
+const isHistoryMarket = (value: string | null): value is HistoryMarket =>
+  HISTORY_MARKETS.some((market) => market === value);
+
+function isStoredDay(day: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+  const date = new Date(`${day}T00:00:00Z`);
+  // JavaScript turns `2026-02-30` into `2026-03-02`, so the date has to give
+  // back the same text.
+  return (
+    !Number.isNaN(date.getTime()) &&
+    date.toISOString().startsWith(day) &&
+    day >= HISTORY_FIRST_DAY &&
+    day <= HISTORY_LAST_DAY
+  );
+}
+
+/** Returns what is wrong with a period, or `null` when it can be used. */
+export function getPeriodError({ from, to }: HistoryPeriod): string | null {
+  if (!isStoredDay(from) || !isStoredDay(to)) {
+    return `Pick days from ${HISTORY_FIRST_DAY} to ${HISTORY_LAST_DAY}.`;
+  }
+  if (from > to) {
+    return 'The first day must not be after the last day.';
+  }
+  return null;
+}
+
+/**
+ * Reads the market and period from the page address. A missing or invalid market
+ * becomes BTC/USD, and a missing or invalid period becomes September 2026.
+ */
+export function parseTradeHistoryFilter(
+  params: URLSearchParams,
+): TradeHistoryFilter {
+  const market = params.get('market');
+  const period = {
+    from: params.get('from') ?? '',
+    to: params.get('to') ?? '',
+  };
+  return {
+    market: isHistoryMarket(market) ? market : DEFAULT_MARKET,
+    ...(getPeriodError(period) ? DEFAULT_PERIOD : period),
+  };
+}
