@@ -10,15 +10,15 @@ The app lives in `packages/app-core`, a React library. Three thin apps (`apps/ap
 
 Data flows from Kraken inward, then out to the UI. Each layer only imports the ones listed above it. Paths are relative to `packages/app-core/src/`.
 
-| Layer      | Folder        | Job                                                                                                                                                           |
-| ---------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| API        | `api/`        | Talks to Kraken (`kraken-ws-api.ts`, `kraken-rest-api.ts`) and the sign-in proxy (`auth-api.ts`). Returns Kraken's own types from `ts-kraken`.                |
-| Domain     | `domain/`     | Classes with business methods, no framework code: `TradingPair`, `Ticker`, `OrderBook`, `Candle`, `SystemStatus`, `AuthSession`, `Balance`, `Order`, `Trade`. |
-| Mappers    | `mappers/`    | Turn Kraken responses into domain objects; merge incremental updates.                                                                                         |
-| State      | `state/`      | Zustand stores: the selected pair, the auth session. Setters only.                                                                                            |
-| Services   | `services/`   | Business logic that isn't tied to React: `auth-service.ts` (login, logout, session storage).                                                                  |
-| Hooks      | `hooks/`      | Open and close subscriptions for React components; return domain objects plus `loading` and `error`.                                                          |
-| Containers | `containers/` | Map domain objects to `@repo/ui` props.                                                                                                                       |
+| Layer      | Folder        | Job                                                                                                                                                                                          |
+| ---------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API        | `api/`        | Talks to Kraken (`kraken-ws-api.ts`, `kraken-rest-api.ts`) and the backend (`auth-api.ts` for sign-in, `trade-history-api.ts` for past trades). Returns Kraken's own types from `ts-kraken`. |
+| Domain     | `domain/`     | Classes with business methods, no framework code: `TradingPair`, `Ticker`, `OrderBook`, `Candle`, `SystemStatus`, `AuthSession`, `Balance`, `Order`, `Trade`.                                |
+| Mappers    | `mappers/`    | Turn Kraken responses into domain objects; merge incremental updates.                                                                                                                        |
+| State      | `state/`      | Zustand stores: the selected pair, the auth session. Setters only.                                                                                                                           |
+| Services   | `services/`   | Business logic that isn't tied to React: `auth-service.ts` (login, logout, session storage).                                                                                                 |
+| Hooks      | `hooks/`      | Open and close subscriptions for React components; return domain objects plus `loading` and `error`.                                                                                         |
+| Containers | `containers/` | Map domain objects to `@repo/ui` props.                                                                                                                                                      |
 
 ## Live data
 
@@ -28,9 +28,17 @@ Live data comes over Kraken's WebSocket v2 API through `ts-kraken`, as RxJS obse
 - **Snapshot, then updates**: the order book, instruments and executions channels first send a full snapshot, then changes. Mappers apply changes to the last known state; for the order book, a quantity of 0 removes a price level.
 - **Pair switch**: hooks drop the old pair's data when the selected pair changes, so the page never shows one pair's book under another's name.
 
+## Past trades
+
+The History page reads `GET /trades` from the same backend as sign-in. The response has one JSON trade per line, and the page reads it while it is still arriving:
+
+1. `utils/json-lines.ts` reads the response in chunks. A chunk can end in the middle of a line, so the unfinished rest waits for the next chunk.
+2. `api/trade-history-api.ts` checks for the last line, `{"done":true}`. Without it the response broke off, even if it looks complete, and the page shows an error.
+3. `hooks/use-trade-history.ts` collects the trades. A new market or period aborts the request, so trades of the old one never appear.
+
 ## Performance limits
 
-The order book can send many updates per second. Every update is merged into a ref, but React state changes at most twice per second (`THROTTLE_MS` in `hooks/use-order-book.ts`). The price chart keeps at most 1,000 candles (`MAX_CANDLES` in `mappers/candle-mapper.ts`).
+The order book can send many updates per second. Every update is merged into a ref, but React state changes at most twice per second (`THROTTLE_MS` in `hooks/use-order-book.ts`). The price chart keeps at most 1,000 candles (`MAX_CANDLES` in `mappers/candle-mapper.ts`). Past trades update the History table at most ten times per second (`UPDATE_INTERVAL_MS` in `hooks/use-trade-history.ts`), and the table draws only the rows on the screen.
 
 ## Sign-in
 

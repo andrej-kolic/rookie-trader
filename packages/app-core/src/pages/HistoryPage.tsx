@@ -1,26 +1,26 @@
 import React from 'react';
 import { HistoryFilters } from '../components/HistoryFilters';
+import { TradeHistoryContainer } from '../containers/TradeHistoryContainer';
 import { parseTradeHistoryFilter } from '../domain/TradeHistoryFilter';
 import { pageHref, useRoute } from '../hooks/use-route';
 
 /**
- * Lets the user pick a market and a period of past trades. The choice is kept in
+ * Lists the past trades of a market and period that the user picks. The choice is kept in
  * the page address, so reload, links and the Back button work.
  */
 export function HistoryPage(): React.JSX.Element {
   const { params } = useRoute();
+  const filter = parseTradeHistoryFilter(params);
 
   return (
     <main className="flex min-h-0 flex-col gap-4">
       <HistoryFilters
-        value={parseTradeHistoryFilter(params)}
-        onChange={(filter) => {
-          window.location.hash = pageHref('history', filter);
+        value={filter}
+        onChange={(next) => {
+          window.location.hash = pageHref('history', next);
         }}
       />
-      <div className="flex flex-1 items-center justify-center rounded-lg border border-border bg-surface p-4 text-sm text-dim">
-        The trades table is not built yet.
-      </div>
+      <TradeHistoryContainer filter={filter} />
     </main>
   );
 }

@@ -34,6 +34,13 @@ function isStoredDay(day: string): boolean {
   );
 }
 
+/** Returns the following day: `2026-03-31` → `2026-04-01` */
+export function getNextDay(day: string): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
+}
+
 /** Returns what is wrong with a period, or `null` when it can be used. */
 export function getPeriodError({ from, to }: HistoryPeriod): string | null {
   if (!isStoredDay(from) || !isStoredDay(to)) {

@@ -3,6 +3,15 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HistoryPage } from '../HistoryPage';
 
+// The trades come from the server, which never answers here
+jest.mock('../../api/trade-history-api', () => ({
+  streamTrades: () => ({
+    [Symbol.asyncIterator]: () => ({
+      next: () => new Promise(() => undefined),
+    }),
+  }),
+}));
+
 function openPage(url: string) {
   window.history.replaceState(null, '', url);
   render(<HistoryPage />);

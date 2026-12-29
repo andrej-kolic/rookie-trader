@@ -80,8 +80,11 @@ All three update live. Signed out, the footer shows a sign-in prompt.
 
 ## History
 
-For browsing past trades. Pick a market and a period; the table of trades is not built yet.
+The first 10,000 trades of a market and period, oldest first. They come from the `rookie-api` backend, which reads them from ClickHouse, and appear while the rest is still loading.
 
 - Markets: BTC/USD, ETH/USD and SOL/USD.
 - Period: any days from 1 January to 30 September 2026, in UTC. Both the first and the last day are included.
 - The choice is kept in the URL, such as `#/history?market=BTC/USD&from=2026-03-01&to=2026-03-31`, so links, reload and Back work. Without a valid one, the page opens BTC/USD for September 2026.
+- Columns: Side, Price, Amount, Type, Time (UTC).
+- The first request after a quiet period can take over 20 seconds, because the database has to wake up. The page says so after 3 seconds.
+- If loading breaks off, the trades that arrived stay and **Retry** loads them again.
