@@ -97,4 +97,37 @@ describe('TradeHistoryContainer', () => {
     await request(1).send({ rows: 1 });
     expect(status()).toBe('Loading… 1 trade');
   });
+
+  it('showsTableAfterJump_onceLaterTradesFillTheScreen', async () => {
+    // Updates less than 100 ms apart are skipped, so the clock moves a second
+    // every time it is read.
+    let now = 0;
+    const clock = jest.spyOn(Date, 'now').mockImplementation(() => {
+      now += 1000;
+      return now;
+    });
+    render(
+      <TradeHistoryContainer filter={{ ...MARCH, at: '2026-03-15T14:00' }} />,
+    );
+
+    await request(1).send({ rows: 50 });
+    await request(0).send({ rows: 5 });
+    expect(screen.queryByRole('table')).toBeNull();
+    await request(0).send({ rows: 95 });
+
+    expect(screen.getByRole('table')).toBeTruthy();
+    expect(status()).toBe('Loading… 150 trades');
+    clock.mockRestore();
+  });
+
+  it('showsTableAfterJump_whenPeriodHasFewLaterTrades', async () => {
+    render(
+      <TradeHistoryContainer filter={{ ...MARCH, at: '2026-03-15T14:00' }} />,
+    );
+
+    await request(0).send({ rows: 5 });
+    await request(0).send({ end: true });
+
+    expect(screen.getByRole('table')).toBeTruthy();
+  });
 });

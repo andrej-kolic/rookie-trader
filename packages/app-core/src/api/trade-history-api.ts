@@ -25,7 +25,7 @@ export type TradesQuery = {
   limit: number;
   /** Return the trades that follow this one. Never set together with `before`. */
   after?: TradePosition;
-  /** Return the trades that lead up to this one. */
+  /** Return the trades that lead up to this one, newest first. */
   before?: TradePosition;
 };
 
@@ -41,8 +41,8 @@ async function readErrorMessage(response: Response): Promise<string> {
 }
 
 /**
- * Requests past trades and returns them in small groups as they arrive, oldest
- * first. Aborting `signal` stops the request.
+ * Requests past trades and returns them in small groups as they arrive: oldest
+ * first, or newest first with `before`. Aborting `signal` stops the request.
  *
  * @throws when the server cannot be reached, answers with an error, or stops
  * before all trades have arrived. Trades returned before that are valid.

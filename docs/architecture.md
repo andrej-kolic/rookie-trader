@@ -34,11 +34,13 @@ The History page reads `GET /trades` from the same backend as sign-in. The respo
 
 1. `utils/json-lines.ts` reads the response in chunks. A chunk can end in the middle of a line, so the unfinished rest waits for the next chunk.
 2. `api/trade-history-api.ts` checks for the last line, `{"done":true}`. Without it the response broke off, even if it looks complete, and the page shows an error.
-3. `hooks/use-trade-history.ts` collects the trades. It requests 10,000 at a time, each request continuing after the time and id of the last trade, and the table asks for more 2,000 rows before the end. After a jump it also loads earlier trades. The oldest of those arrive first, which would leave a gap in the list, so each piece is added only when it is complete. A new market or period aborts the request, so trades of the old one never appear.
+3. `hooks/use-trade-history.ts` collects the trades. It requests 10,000 at a time, each request continuing after the time and id of the last trade, and the table asks for more 2,000 rows before the end. A jump requests the trades before and after that time in parallel. Earlier trades arrive newest first, so the ones next to the jump time show up at once. Their rows are reserved when the request starts and show "…" until the trade arrives, because adding rows above in many small steps would move the scroll position each time. Reserved rows that stay unused are removed at the start of the period. A new market or period aborts the requests, so trades of the old one never appear.
 
 ## Performance limits
 
 The order book can send many updates per second. Every update is merged into a ref, but React state changes at most twice per second (`THROTTLE_MS` in `hooks/use-order-book.ts`). The price chart keeps at most 1,000 candles (`MAX_CANDLES` in `mappers/candle-mapper.ts`). Past trades update the History table at most ten times per second (`UPDATE_INTERVAL_MS` in `hooks/use-trade-history.ts`), and the table draws only the rows on the screen. The list stops at 500,000 trades (`MAX_TRADES`), because browsers limit the height of a scrolling area.
+
+When you measure memory on the History page, turn off the React Developer Tools extension or use an Incognito window. The extension keeps every row the table has removed, so DOM nodes grow past a million while scrolling. Without it they fall back to about 1,000.
 
 ## Sign-in
 

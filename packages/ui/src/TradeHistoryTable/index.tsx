@@ -8,6 +8,9 @@ import { tradeHistoryTable } from './styles';
 const ROW_HEIGHT = 29;
 // The list needs row positions above 0, but row numbers can be negative.
 const POSITION_OFFSET = 1_000_000;
+// Rows this far outside the screen are drawn too, so fast scrolling shows no gaps.
+const EXTRA_PIXELS = 600;
+const ROWS_ABOVE_HIGHLIGHTED = 3;
 const rowStyle = { height: ROW_HEIGHT };
 
 export type TradeHistoryRow = {
@@ -26,8 +29,13 @@ export type TradeHistoryTableProps = {
    */
   firstRow: number;
   rowCount: number;
-  /** Called only for rows on the screen, so rows can be formatted here. */
-  getRow: (rowNumber: number) => TradeHistoryRow;
+  /**
+   * Called only for rows on or near the screen, so rows can be formatted here.
+   * Return null for a row that is still loading: it is shown as "…".
+   */
+  getRow: (rowNumber: number) => TradeHistoryRow | null;
+  /** The table opens at this row, with three earlier rows above it. */
+  highlightedRow?: number;
   /** Called with the numbers of the first and last drawn row, also while scrolling. */
   onDrawnRowsChange?: (first: number, last: number) => void;
 };
@@ -40,6 +48,7 @@ export function TradeHistoryTable({
   firstRow,
   rowCount,
   getRow,
+  highlightedRow,
   onDrawnRowsChange,
 }: TradeHistoryTableProps): React.JSX.Element {
   const s = tradeHistoryTable();
@@ -51,6 +60,12 @@ export function TradeHistoryTable({
       // Not `fixedItemHeight`: with it, react-virtuoso 4.17.0 crashes when rows are
       // added at the start.
       defaultItemHeight={ROW_HEIGHT}
+      increaseViewportBy={EXTRA_PIXELS}
+      initialTopMostItemIndex={
+        highlightedRow === undefined
+          ? 0
+          : Math.max(0, highlightedRow - firstRow - ROWS_ABOVE_HIGHLIGHTED)
+      }
       components={{ Table }}
       rangeChanged={({ startIndex, endIndex }) => {
         onDrawnRowsChange?.(
@@ -73,19 +88,33 @@ export function TradeHistoryTable({
       itemContent={(position) => {
         const rowNumber = position - POSITION_OFFSET;
         const row = getRow(rowNumber);
+        const highlighted = rowNumber === highlightedRow;
         return (
           <>
             <td
               style={rowStyle}
-              className={s.cell({ numeric: true, className: 'text-dim' })}
+              className={s.cell({
+                numeric: true,
+                highlighted,
+                className: 'text-dim',
+              })}
+              aria-current={highlighted || undefined}
             >
               {rowNumber.toLocaleString()}
             </td>
-            <td className={s.cell({ side: row.side })}>{row.side}</td>
-            <td className={s.cell({ numeric: true })}>{row.price}</td>
-            <td className={s.cell({ numeric: true })}>{row.amount}</td>
-            <td className={s.cell({ className: 'capitalize' })}>{row.type}</td>
-            <td className={s.cell()}>{row.time}</td>
+            <td className={s.cell({ highlighted, side: row?.side })}>
+              {row?.side ?? '…'}
+            </td>
+            <td className={s.cell({ highlighted, numeric: true })}>
+              {row?.price}
+            </td>
+            <td className={s.cell({ highlighted, numeric: true })}>
+              {row?.amount}
+            </td>
+            <td className={s.cell({ highlighted, className: 'capitalize' })}>
+              {row?.type}
+            </td>
+            <td className={s.cell({ highlighted })}>{row?.time}</td>
           </>
         );
       }}

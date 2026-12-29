@@ -27,7 +27,8 @@ export function clearRequests() {
 
 /**
  * Replaces the real `streamTrades` in tests. Each request waits for what the test
- * sends. Trade ids continue after the requested trade: 1, 2, 3…
+ * sends. Trade ids continue from the requested trade: 1, 2, 3… after it, or
+ * -1, -2, -3… before it.
  */
 export async function* streamTrades(
   query: TradesQuery,
@@ -35,7 +36,8 @@ export async function* streamTrades(
 ): AsyncGenerator<TradeRow[]> {
   const steps: Step[] = [];
   let wake: (() => void) | undefined;
-  let id = query.after?.id ?? 0;
+  let id = (query.after ?? query.before)?.id ?? 0;
+  const nextId = () => (query.before ? --id : ++id);
 
   requests.push({
     query,
@@ -67,7 +69,7 @@ export async function* streamTrades(
           volume: 1,
           side: 'buy',
           order_type: 'limit',
-          trade_id: ++id,
+          trade_id: nextId(),
         }),
       );
     }

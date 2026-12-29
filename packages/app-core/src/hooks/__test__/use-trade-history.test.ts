@@ -56,9 +56,9 @@ describe('useTradeHistory', () => {
     expect(getRequest(1).query.after).toMatchObject({ id: PIECE });
     await answer(1, 5);
 
-    const { trades, tradeCount, hasMore } = history.current();
-    expect(tradeCount).toBe(PIECE + 5);
-    expect(trades.map((trade) => trade.id)).toEqual(
+    const { later, laterCount, hasMore } = history.current();
+    expect(laterCount).toBe(PIECE + 5);
+    expect(later.map((trade) => trade.id)).toEqual(
       Array.from({ length: PIECE + 5 }, (_, i) => i + 1),
     );
     expect(hasMore).toEqual({ later: false, earlier: false });
@@ -92,12 +92,12 @@ describe('useTradeHistory', () => {
     await getRequest(1).send({ end: true });
 
     expect(history.current()).toMatchObject({
-      tradeCount: PIECE,
+      laterCount: PIECE,
       hasMore: { later: false },
     });
   });
 
-  it('waitsForRetryAfterAnError_andContinuesAfterTheLastArrivedTrade', async () => {
+  it('requestsOnlyTheMissingTrades_whenRetriedAfterAnError', async () => {
     const history = renderHistory();
     await getRequest(0).send({ rows: 3 });
     await getRequest(0).send({ error: 'Broken' });
@@ -106,10 +106,13 @@ describe('useTradeHistory', () => {
     expect(countRequests()).toBe(1);
     history.retry();
 
-    expect(getRequest(1).query.after).toMatchObject({ id: 3 });
+    expect(getRequest(1).query).toMatchObject({
+      after: { id: 3 },
+      limit: PIECE - 3,
+    });
     expect(history.current()).toMatchObject({
-      tradeCount: 3,
-      loading: true,
+      laterCount: 3,
+      loading: { later: true },
       error: null,
     });
   });
@@ -125,8 +128,8 @@ describe('useTradeHistory', () => {
 
     expect(countRequests()).toBe(MAX_TRADES / PIECE);
     expect(history.current()).toMatchObject({
-      tradeCount: MAX_TRADES,
-      loading: false,
+      laterCount: MAX_TRADES,
+      loading: { later: false },
       hasMore: { later: true },
     });
   });
@@ -143,65 +146,108 @@ describe('useTradeHistory', () => {
       from: '2026-03-02',
       after: undefined,
     });
-    expect(history.current().tradeCount).toBe(0);
+    expect(history.current().laterCount).toBe(0);
   });
 });
 
 describe('useTradeHistory after a jump', () => {
   const JUMP = { ...MARCH, at: '2026-03-15T14:00' };
+  // Both requests start at once.
+  const LATER = 0;
+  const EARLIER = 1;
 
-  it('startsAtTheTime', () => {
+  it('requestsBothSidesOfTheTimeAtOnce', () => {
     renderHistory(JUMP);
 
-    expect(getRequest(0).query).toMatchObject({
+    expect(countRequests()).toBe(2);
+    expect(getRequest(LATER).query).toMatchObject({
       from: '2026-03-15T14:00:00Z',
       to: '2026-04-01',
+      limit: PIECE,
     });
-  });
-
-  it('addsEarlierTradesBeforeTheFirstOne_onlyWhenAllHaveArrived', async () => {
-    const history = renderHistory(JUMP);
-    await answer(0, 2);
-    const [firstLoaded] = history.current().trades;
-
-    history.loadMore('earlier');
-    expect(getRequest(1).query).toMatchObject({
+    expect(getRequest(EARLIER).query).toMatchObject({
       from: '2026-03-01',
-      before: { id: firstLoaded?.id },
+      before: { time: '2026-03-15T14:00:00Z', id: 0 },
+      limit: PIECE,
     });
-    await getRequest(1).send({ rows: 3 });
-    expect(history.current().tradeCount).toBe(2);
-    await getRequest(1).send({ end: true });
+  });
 
-    const { trades, tradeCount, earlierCount, hasMore } = history.current();
-    expect(tradeCount).toBe(5);
+  it('returnsEarlierTradesWhileTheyArrive_andReservesTheWholePiece', async () => {
+    const history = renderHistory(JUMP);
+
+    await getRequest(EARLIER).send({ rows: 3 });
+
+    const { earlier, earlierCount, earlierReserved } = history.current();
+    expect(earlier.map((trade) => trade.id)).toEqual([-1, -2, -3]);
     expect(earlierCount).toBe(3);
-    expect(trades[3]).toBe(firstLoaded);
-    expect(hasMore).toEqual({ later: false, earlier: false });
+    expect(earlierReserved).toBe(PIECE);
   });
 
-  it('findsEarlierTrades_whenNoneFollowTheTime', async () => {
+  it('releasesUnusedRows_atTheStartOfThePeriod', async () => {
     const history = renderHistory(JUMP);
-    await getRequest(0).send({ end: true });
 
-    history.loadMore('earlier');
+    await answer(EARLIER, 3);
 
-    expect(getRequest(1).query.before).toEqual({
-      time: '2026-03-15T14:00:00Z',
-      id: 0,
+    expect(history.current()).toMatchObject({
+      earlierReserved: 3,
+      hasMore: { later: true, earlier: false },
     });
   });
 
-  it('dropsBrokenEarlierPiece_andRequestsItAgainOnRetry', async () => {
+  it('continuesBeforeTheEarliestTrade', async () => {
     const history = renderHistory(JUMP);
-    await answer(0, 2);
+    await answer(EARLIER, PIECE);
+
     history.loadMore('earlier');
-    await getRequest(1).send({ rows: 3 });
-    await getRequest(1).send({ error: 'Broken' });
-    expect(history.current()).toMatchObject({ tradeCount: 2, earlierCount: 0 });
+
+    expect(getRequest(2).query.before).toMatchObject({ id: -PIECE });
+    expect(history.current().earlierReserved).toBe(2 * PIECE);
+  });
+
+  it('keepsEarlierTradesAndRows_whenTheirRequestBreaks', async () => {
+    const history = renderHistory(JUMP);
+    await answer(LATER, 2);
+    await getRequest(EARLIER).send({ rows: 3 });
+    await getRequest(EARLIER).send({ error: 'Broken' });
+    expect(history.current()).toMatchObject({
+      laterCount: 2,
+      earlierCount: 3,
+      earlierReserved: PIECE,
+      error: { message: 'Broken' },
+    });
 
     history.retry();
 
-    expect(getRequest(2).query).toEqual(getRequest(1).query);
+    expect(countRequests()).toBe(3);
+    expect(getRequest(2).query).toMatchObject({
+      before: { id: -3 },
+      limit: PIECE - 3,
+    });
+  });
+
+  it('retriesBothSides_whenBothBroke', async () => {
+    const history = renderHistory(JUMP);
+    await getRequest(LATER).send({ error: 'Broken' });
+    await getRequest(EARLIER).send({ error: 'Broken' });
+
+    history.retry();
+
+    expect(countRequests()).toBe(4);
+    expect(history.current().error).toBeNull();
+  });
+
+  it('countsBothSidesTowardsTheMostTrades', async () => {
+    const history = renderHistory(JUMP);
+    await answer(LATER, PIECE);
+    await answer(EARLIER, PIECE);
+    for (let index = 2; index < MAX_TRADES / PIECE; index++) {
+      history.loadMore('later');
+      await answer(index, PIECE);
+    }
+
+    history.loadMore('earlier');
+    history.loadMore('later');
+
+    expect(countRequests()).toBe(MAX_TRADES / PIECE);
   });
 });

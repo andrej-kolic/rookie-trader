@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { streamTrades } from '../api/trade-history-api';
+import { streamTrades, type TradesQuery } from '../api/trade-history-api';
 import type { HistoricalTrade } from '../domain/HistoricalTrade';
 import {
   getNextDay,
@@ -25,168 +25,177 @@ const UPDATE_INTERVAL_MS = 100;
 type Direction = 'later' | 'earlier';
 
 type TradeHistory = {
-  /** Grows while trades arrive, so read only the first `tradeCount` of them. */
-  trades: readonly HistoricalTrade[];
-  tradeCount: number;
-  /** How many of the trades came before the time that was jumped to. */
+  /**
+   * Trades from the start time on, oldest first. The array grows while trades
+   * arrive, so read only the first `laterCount` of them.
+   */
+  later: readonly HistoricalTrade[];
+  laterCount: number;
+  /**
+   * Trades before the time that was jumped to, newest first: `earlier[0]` is the
+   * last trade before that time. Read only the first `earlierCount` of them.
+   */
+  earlier: readonly HistoricalTrade[];
   earlierCount: number;
-  loading: boolean;
+  /**
+   * How many earlier trades to keep rows for. It is 10,000 as soon as they are
+   * requested, and drops to 40 when the period turns out to have only 40.
+   */
+  earlierReserved: number;
+  loading: Record<Direction, boolean>;
   error: Error | null;
   /** Whether the period has more trades after the last or before the first one. */
   hasMore: Record<Direction, boolean>;
 };
 
 const NOT_LOADED: TradeHistory = {
-  trades: [],
-  tradeCount: 0,
+  later: [],
+  laterCount: 0,
+  earlier: [],
   earlierCount: 0,
-  loading: true,
+  earlierReserved: 0,
+  loading: { later: true, earlier: false },
   error: null,
   hasMore: { later: true, earlier: false },
 };
 
+/** The trades on one side of the start time. */
+type Side = {
+  /** Trades are only added at the end: copying up to 500,000 of them is slow. */
+  trades: HistoricalTrade[];
+  /** How many trades there are once the running or failed request is complete. */
+  requested: number;
+  loading: boolean;
+  error: Error | null;
+  hasMore: boolean;
+};
+
+const createSide = (hasMore: boolean): Side => ({
+  trades: [],
+  requested: 0,
+  loading: false,
+  error: null,
+  hasMore,
+});
+
 /**
- * Loads the trades of a market and period in pieces of 10,000, oldest first, and
- * returns those that have arrived so far. The first piece loads on its own. It
- * starts at `filter.at`, or at the start of the period without it.
+ * Loads the trades of a market and period in pieces of 10,000 and returns those
+ * that have arrived so far. The first piece loads on its own. It starts at
+ * `filter.at`, or at the start of the period without it. With `filter.at`, the
+ * first piece of earlier trades loads at the same time.
  *
- * - `loadMore` requests the next piece in a direction. It does nothing while one is
- *   loading, when there are no more trades, at `MAX_TRADES` or after an error.
- * - `retry` requests the failed piece again. Later trades that arrived before the
- *   error stay, and loading continues after them.
+ * - `loadMore` requests the next piece in a direction. It does nothing while that
+ *   direction is loading, when it has no more trades, at `MAX_TRADES` or after an
+ *   error.
+ * - `retry` requests the missing part of each failed piece. Trades that arrived
+ *   before the error stay.
  *
- * A new filter stops the running request and starts with an empty list.
+ * A new filter stops the running requests and starts with an empty list.
  */
 export function useTradeHistory({ market, from, to, at }: TradeHistoryFilter) {
   const filterId = [market, from, to, at].join();
   const [result, setResult] = useState({ filterId, ...NOT_LOADED });
-  const loadPiece = useRef<((direction: Direction) => Promise<void>) | null>(
-    null,
-  );
-  const failedDirection = useRef<Direction>('later');
+  const actions = useRef<{
+    loadMore: (direction: Direction) => void;
+    retry: () => void;
+  } | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
     const jumpTime = at && `${at}:00Z`;
-    // Later trades are added to the same array: copying up to 500,000 of them on
-    // every update is slow.
-    let trades: HistoricalTrade[] = [];
-    let earlierCount = 0;
-    let loading = false;
-    const hasMore = { later: true, earlier: jumpTime !== undefined };
+    const later = createSide(true);
+    const earlier = createSide(jumpTime !== undefined);
+    const sides = { later, earlier };
 
-    const update = (error: Error | null = null) => {
+    const update = () => {
       if (signal.aborted) return;
       setResult({
         filterId,
-        trades,
-        tradeCount: trades.length,
-        earlierCount,
-        loading,
-        error,
-        hasMore: { ...hasMore },
+        later: later.trades,
+        laterCount: later.trades.length,
+        earlier: earlier.trades,
+        earlierCount: earlier.trades.length,
+        earlierReserved: earlier.requested,
+        loading: { later: later.loading, earlier: earlier.loading },
+        error: later.error ?? earlier.error,
+        hasMore: { later: later.hasMore, earlier: earlier.hasMore },
       });
     };
 
-    /** Adds trades while they arrive, and returns how many there were. */
-    const loadLater = async (limit: number) => {
-      const query = {
-        market,
-        from: jumpTime ?? from,
-        to: getNextDay(to),
-        limit,
-        after: trades.at(-1),
-      };
-      let count = 0;
-      let lastUpdate = 0;
-      for await (const rows of streamTrades(query, signal)) {
-        trades.push(...rows.map(mapHistoricalTrade));
-        count += rows.length;
-        if (Date.now() - lastUpdate >= UPDATE_INTERVAL_MS) {
-          lastUpdate = Date.now();
-          update();
-        }
-      }
-      return count;
+    const getQuery = (direction: Direction, limit: number): TradesQuery => {
+      const query = { market, from, to: getNextDay(to), limit };
+      const last = sides[direction].trades.at(-1);
+      return direction === 'earlier' && jumpTime
+        ? // No trade has the id 0, so this means everything before the jump time.
+          { ...query, before: last ?? { time: jumpTime, id: 0 } }
+        : { ...query, from: jumpTime ?? from, after: last };
     };
 
-    /**
-     * Adds a whole piece at once, and returns how many trades there were. The
-     * oldest trades arrive first, so until the end of the piece there is a gap
-     * between them and the list.
-     */
-    const loadEarlier = async (limit: number, start: string) => {
-      const query = {
-        market,
-        from,
-        to: getNextDay(to),
-        limit,
-        // No trade has the id 0, so this means everything before the start time.
-        before: trades[0] ?? { time: start, id: 0 },
-      };
-      const piece: HistoricalTrade[] = [];
-      for await (const rows of streamTrades(query, signal)) {
-        piece.push(...rows.map(mapHistoricalTrade));
-      }
-      // A new array, because the table can still be reading the old one, where the
-      // same trade has another index.
-      trades = piece.concat(trades);
-      earlierCount += piece.length;
-      return piece.length;
-    };
-
+    let lastUpdate = 0;
     const load = async (direction: Direction) => {
-      const limit = Math.min(TRADES_PER_REQUEST, MAX_TRADES - trades.length);
-      if (loading || !hasMore[direction] || limit <= 0) return;
-      loading = true;
+      const side = sides[direction];
+      if (side.loading || !side.hasMore) return;
+      // After an error, only the missing part of the piece is requested.
+      if (side.requested === side.trades.length) {
+        side.requested += Math.min(
+          TRADES_PER_REQUEST,
+          MAX_TRADES - later.requested - earlier.requested,
+        );
+      }
+      const limit = side.requested - side.trades.length;
+      if (limit === 0) return;
+      side.loading = true;
+      side.error = null;
       update();
 
-      let failure: Error | null = null;
       try {
-        const count =
-          direction === 'earlier' && jumpTime
-            ? await loadEarlier(limit, jumpTime)
-            : await loadLater(limit);
-        hasMore[direction] = count === limit;
+        for await (const rows of streamTrades(
+          getQuery(direction, limit),
+          signal,
+        )) {
+          side.trades.push(...rows.map(mapHistoricalTrade));
+          if (Date.now() - lastUpdate >= UPDATE_INTERVAL_MS) {
+            lastUpdate = Date.now();
+            update();
+          }
+        }
+        side.hasMore = side.trades.length === side.requested;
+        side.requested = side.trades.length;
       } catch (error) {
-        failure = toError(error);
-        if (!signal.aborted) failedDirection.current = direction;
+        // When only the end of the response is lost, no trade is missing.
+        if (side.trades.length < side.requested) side.error = toError(error);
       }
-      loading = false;
-      update(failure);
+      side.loading = false;
+      update();
     };
 
-    loadPiece.current = load;
+    actions.current = {
+      loadMore: (direction) => {
+        if (!sides[direction].error) void load(direction);
+      },
+      retry: () => {
+        if (later.error) void load('later');
+        if (earlier.error) void load('earlier');
+      },
+    };
     void load('later');
+    void load('earlier');
     return () => {
       controller.abort();
     };
   }, [market, from, to, at, filterId]);
 
-  // Right after a change, the result still belongs to the previous filter.
-  const { trades, tradeCount, earlierCount, loading, error, hasMore } =
-    result.filterId === filterId ? result : NOT_LOADED;
-
-  const retry = useCallback(() => {
-    void loadPiece.current?.(failedDirection.current);
+  const loadMore = useCallback((direction: Direction) => {
+    actions.current?.loadMore(direction);
   }, []);
 
-  const loadMore = useCallback(
-    (direction: Direction) => {
-      if (!error) void loadPiece.current?.(direction);
-    },
-    [error],
-  );
+  const retry = useCallback(() => {
+    actions.current?.retry();
+  }, []);
 
-  return {
-    trades,
-    tradeCount,
-    earlierCount,
-    loading,
-    error,
-    hasMore,
-    loadMore,
-    retry,
-  };
+  // Right after a change, the result still belongs to the previous filter.
+  const history: TradeHistory =
+    result.filterId === filterId ? result : NOT_LOADED;
+  return { ...history, loadMore, retry };
 }

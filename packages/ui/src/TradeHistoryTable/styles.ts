@@ -12,6 +12,7 @@ export const tradeHistoryTable = tv({
   variants: {
     // Numbers line up on the right
     numeric: { true: { headCell: 'text-right', cell: 'text-right' } },
+    highlighted: { true: { cell: 'bg-accent/20' } },
     side: {
       buy: { cell: 'text-rise capitalize' },
       sell: { cell: 'text-fall capitalize' },
