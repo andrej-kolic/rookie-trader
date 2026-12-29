@@ -11,10 +11,12 @@ import {
  *
  * - `total` is `null` until the server answers, and stays `null` when the request
  *   fails, because the trades can be read without it.
+ * - `loading` is `true` until the server answers or the request fails.
  * - `retry` requests the total again after it failed, and otherwise does nothing.
  */
 export function useTradeCount({ market, from, to }: TradeHistoryFilter): {
   total: number | null;
+  loading: boolean;
   retry: () => void;
 } {
   const periodId = [market, from, to].join();
@@ -48,5 +50,5 @@ export function useTradeCount({ market, from, to }: TradeHistoryFilter): {
     setAttempt((previous) => previous + 1);
   }, [hasFailed]);
 
-  return { total: current?.total ?? null, retry };
+  return { total: current?.total ?? null, loading: current === null, retry };
 }

@@ -38,6 +38,10 @@ const MARCH: TradeHistoryFilter = {
 
 const status = () => screen.getByRole('status').textContent;
 
+/** Returns the figure shown with a label: `Loaded` → `20,000` */
+const figure = (label: 'Loaded' | 'Total' | 'Latency') =>
+  screen.getByText(label).nextElementSibling?.textContent;
+
 beforeEach(() => {
   clearRequests();
 });
@@ -60,7 +64,8 @@ describe('TradeHistoryContainer', () => {
 
     await request(0).send({ rows: 3 });
 
-    expect(status()).toBe('Loading… 3 trades');
+    expect(status()).toBe('Loading…');
+    expect(figure('Loaded')).toBe('3');
     expect(screen.getByRole('table')).toBeTruthy();
   });
 
@@ -71,7 +76,8 @@ describe('TradeHistoryContainer', () => {
     await request(0).send({ rows: 2 });
     await request(0).send({ end: true });
 
-    expect(status()).toBe('All 2 trades');
+    expect(status()).toBe('All trades loaded');
+    expect(figure('Loaded')).toBe('2');
   });
 
   it('saysPeriodIsEmpty_whenNoTradesArrive', async () => {
@@ -80,6 +86,8 @@ describe('TradeHistoryContainer', () => {
     await request(0).send({ end: true });
 
     expect(screen.getByText('No trades in this period.')).toBeTruthy();
+    expect(status()).toBe('');
+    expect(figure('Latency')).toBe('–');
   });
 
   it('keepsArrivedTrades_whenStreamBreaks_andAddsTheRestOnRetry', async () => {
@@ -87,14 +95,16 @@ describe('TradeHistoryContainer', () => {
     await request(0).send({ rows: 3 });
     await request(0).send({ error: 'Broken' });
     expect(screen.getByRole('alert').textContent).toBe('Broken');
-    expect(status()).toBe('3 trades');
+    expect(status()).toBe('');
+    expect(figure('Loaded')).toBe('3');
 
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await request(1).send({ rows: 5 });
     await request(1).send({ end: true });
 
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(status()).toBe('All 8 trades');
+    expect(status()).toBe('All trades loaded');
+    expect(figure('Loaded')).toBe('8');
   });
 
   it('stopsOldRequestAndIgnoresItsTrades_whenMarketChanges', async () => {
@@ -106,11 +116,11 @@ describe('TradeHistoryContainer', () => {
     );
 
     expect(request(0).signal.aborted).toBe(true);
-    expect(status()).toBe('Loading… 0 trades');
+    expect(figure('Loaded')).toBe('0');
     await request(0).send({ rows: 3 });
-    expect(status()).toBe('Loading… 0 trades');
+    expect(figure('Loaded')).toBe('0');
     await request(1).send({ rows: 1 });
-    expect(status()).toBe('Loading… 1 trade');
+    expect(figure('Loaded')).toBe('1');
   });
 
   it('showsTableAfterJump_onceLaterTradesFillTheScreen', async () => {
@@ -131,7 +141,7 @@ describe('TradeHistoryContainer', () => {
     await request(0).send({ rows: 95 });
 
     expect(screen.getByRole('table')).toBeTruthy();
-    expect(status()).toBe('Loading… 150 trades');
+    expect(figure('Loaded')).toBe('150');
     clock.mockRestore();
   });
 
@@ -168,14 +178,13 @@ describe('TradeHistoryContainer', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
 
-    expect(status()).toBe('Loading… 3 trades');
+    expect(figure('Loaded')).toBe('3');
     expect(screen.getByRole('table')).toBe(table);
   });
 });
 
 describe('TradeHistoryContainer total and time to the first trade', () => {
   const PIECE = 10_000;
-  const LOADED = `${PIECE.toLocaleString()} loaded`;
   let now = 0;
   let clock: jest.SpyInstance;
 
@@ -207,20 +216,19 @@ describe('TradeHistoryContainer total and time to the first trade', () => {
       from: '2026-03-01',
       to: '2026-04-01',
     });
-    expect(status()).toBe(
-      `${(1_965_071).toLocaleString()} trades in period · ${LOADED} · first in ${(0.45).toLocaleString()} s`,
-    );
+    expect(figure('Loaded')).toBe(PIECE.toLocaleString());
+    expect(figure('Total')).toBe((1_965_071).toLocaleString());
+    expect(figure('Latency')).toBe(`${(0.45).toLocaleString()} s`);
   });
 
-  it('leavesTotalOut_untilItArrives_andWhenItFails', async () => {
+  it('showsTotalAsLoading_untilItArrives_andAsMissingWhenItFails', async () => {
     render(<TradeHistoryContainer filter={MARCH} />);
     await sendPiece(0, 450);
-    const withoutTotal = `${LOADED} · first in ${(0.45).toLocaleString()} s`;
-    expect(status()).toBe(withoutTotal);
+    expect(figure('Total')).toBe('Loading…');
 
     await countRequest(0).answer(new Error('Too many requests'));
 
-    expect(status()).toBe(withoutTotal);
+    expect(figure('Total')).toBe('–');
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.getByRole('table')).toBeTruthy();
   });
@@ -236,9 +244,22 @@ describe('TradeHistoryContainer total and time to the first trade', () => {
     await sendPiece(1, 450);
 
     expect(countRequest(0).signal.aborted).toBe(true);
-    expect(status()).not.toMatch(/in period/);
+    expect(figure('Total')).toBe('Loading…');
     await countRequest(1).answer(20_000);
-    expect(status()).toContain(`${(20_000).toLocaleString()} trades in period`);
+    expect(figure('Total')).toBe((20_000).toLocaleString());
+  });
+
+  it('keepsTotalAndTime_whileMoreTradesLoad', async () => {
+    render(<TradeHistoryContainer filter={MARCH} />);
+    await countRequest(0).answer(30_000);
+    await sendPiece(0, 450);
+
+    act(() => reportDrawnRows?.(PIECE, PIECE));
+    await request(1).send({ rows: 1 });
+
+    expect(status()).toBe('Loading…');
+    expect(figure('Total')).toBe((30_000).toLocaleString());
+    expect(figure('Latency')).toBe(`${(0.45).toLocaleString()} s`);
   });
 
   it('ignoresOldTotal_whenItArrivesAfterAChange', async () => {
@@ -250,7 +271,7 @@ describe('TradeHistoryContainer total and time to the first trade', () => {
 
     await countRequest(0).answer(30_000);
 
-    expect(status()).not.toMatch(/in period/);
+    expect(figure('Total')).toBe('Loading…');
   });
 
   it('measuresAgainAndKeepsTotal_afterAJump', async () => {
@@ -266,8 +287,9 @@ describe('TradeHistoryContainer total and time to the first trade', () => {
     await sendPiece(1, 21_300);
 
     expect(() => countRequest(1)).toThrow();
-    expect(status()).toBe(
-      `${(30_000).toLocaleString()} trades in period · ${LOADED} · first in ${(21.3).toLocaleString(undefined, { minimumFractionDigits: 2 })} s`,
+    expect(figure('Total')).toBe((30_000).toLocaleString());
+    expect(figure('Latency')).toBe(
+      `${(21.3).toLocaleString(undefined, { minimumFractionDigits: 2 })} s`,
     );
   });
 
@@ -275,12 +297,12 @@ describe('TradeHistoryContainer total and time to the first trade', () => {
     render(<TradeHistoryContainer filter={MARCH} />);
     now = 9000;
     await request(0).send({ error: 'Broken' });
-    expect(status()).toBe('0 trades');
+    expect(figure('Latency')).toBe('–');
 
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await sendPiece(1, 450);
 
-    expect(status()).toBe(`${LOADED} · first in ${(0.45).toLocaleString()} s`);
+    expect(figure('Latency')).toBe(`${(0.45).toLocaleString()} s`);
   });
 
   it('requestsTotalAgainOnRetry_onlyWhenItFailedToo', async () => {
@@ -297,10 +319,10 @@ describe('TradeHistoryContainer total and time to the first trade', () => {
     await sendPiece(2, 450);
 
     expect(() => countRequest(2)).toThrow();
-    expect(status()).toContain(`${(30_000).toLocaleString()} trades in period`);
+    expect(figure('Total')).toBe((30_000).toLocaleString());
   });
 
-  it('keepsMessageAtTheMostTrades', async () => {
+  it('saysToJump_atTheMostTrades', async () => {
     render(<TradeHistoryContainer filter={MARCH} />);
     await countRequest(0).answer(1_965_071);
 
@@ -310,8 +332,7 @@ describe('TradeHistoryContainer total and time to the first trade', () => {
       await sendPiece(index, 1);
     }
 
-    expect(status()).toBe(
-      `First ${MAX_TRADES.toLocaleString()} trades. To see others, jump to another time.`,
-    );
+    expect(figure('Loaded')).toBe(MAX_TRADES.toLocaleString());
+    expect(status()).toBe('To see others, jump to another time.');
   });
 });

@@ -7,8 +7,9 @@ import {
 import type { TradeHistoryFilter } from '../../domain/TradeHistoryFilter';
 import { useTradeCount } from '../../hooks/use-trade-count';
 import { MAX_TRADES, useTradeHistory } from '../../hooks/use-trade-history';
-import { formatSeconds, formatTrade } from './format';
+import { formatTrade } from './format';
 import { tradeHistory } from './styles';
+import { TradeHistoryStats } from './TradeHistoryStats';
 
 const SLOW_AFTER_MS = 3000;
 // The next trades load this many rows before the edge, so scrolling rarely has to wait.
@@ -34,7 +35,11 @@ export function TradeHistoryContainer({
     loadMore,
     retry,
   } = useTradeHistory(filter);
-  const { total, retry: retryTotal } = useTradeCount(filter);
+  const {
+    total,
+    loading: isTotalLoading,
+    retry: retryTotal,
+  } = useTradeCount(filter);
   const tradeCount = earlierCount + laterCount;
   const isLoading = loading.later || loading.earlier;
   const [wasTableShown, setWasTableShown] = useState(false);
@@ -74,28 +79,28 @@ export function TradeHistoryContainer({
   // A new filter starts without trades, which sets this back to false.
   if (showTable !== wasTableShown) setWasTableShown(showTable);
 
-  const count = `${tradeCount.toLocaleString()} ${tradeCount === 1 ? 'trade' : 'trades'}`;
   const isAll = !hasMore.later && !hasMore.earlier;
-  // After a jump, the list no longer starts with the first trade of the period.
-  const loaded = filter.at ? count : `First ${count}`;
-  let status = [
-    total !== null && `${total.toLocaleString()} trades in period`,
-    `${tradeCount.toLocaleString()} loaded`,
-    firstTradeMs !== null && `first in ${formatSeconds(firstTradeMs)}`,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-  if (isLoading) status = `Loading… ${count}`;
-  else if (error) status = count;
-  else if (isAll) status = `All ${count}`;
-  else if (tradeCount >= MAX_TRADES) {
-    status = `${loaded}. To see others, jump to another time.`;
+  let status = '';
+  if (!isLoading && !error && tradeCount > 0) {
+    if (isAll) status = 'All trades loaded';
+    else if (tradeCount >= MAX_TRADES) {
+      status = 'To see others, jump to another time.';
+    }
   }
 
   return (
     <section className={s.root()} aria-label="Past trades">
-      <div className={s.status()}>
-        <span role="status">{status}</span>
+      <div className={s.header()}>
+        <TradeHistoryStats
+          loadedCount={tradeCount}
+          isLoading={isLoading}
+          total={total}
+          isTotalLoading={isTotalLoading}
+          firstTradeMs={firstTradeMs}
+        />
+        <span role="status" className={s.status()}>
+          {isLoading ? <span className="sr-only">Loading…</span> : status}
+        </span>
         {error && (
           <>
             <span role="alert" className={s.error()}>
