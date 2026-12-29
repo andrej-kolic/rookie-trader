@@ -1,5 +1,6 @@
 /** @jest-environment node */
 import {
+  countTrades,
   streamTrades,
   type TradeRow,
   type TradesQuery,
@@ -138,4 +139,36 @@ describe('streamTrades', () => {
 
     expect((await collect()).message).toBe('The server could not be reached.');
   });
+});
+
+describe('countTrades', () => {
+  const PERIOD = { market: 'BTC/USD', from: '2026-03-01', to: '2026-04-01' };
+  const count = () => countTrades(PERIOD, new AbortController().signal);
+
+  it('returnsNumberOfTrades_forMarketAndPeriod', async () => {
+    fetchMock.mockResolvedValue(new Response('{"count":1965071}'));
+
+    expect(await count()).toBe(1965071);
+
+    const url = new URL(fetchMock.mock.lastCall?.[0] as string);
+    expect(url.origin + url.pathname).toBe('https://api.test/trades/count');
+    expect(Object.fromEntries(url.searchParams)).toEqual(PERIOD);
+  });
+
+  it('failsWithServerMessage_whenServerRejectsRequest', async () => {
+    fetchMock.mockResolvedValue(
+      new Response('{"message":"Too many requests"}', { status: 429 }),
+    );
+
+    await expect(count()).rejects.toThrow('Too many requests');
+  });
+
+  it.each(['{}', 'null', '{"count":"5"}'])(
+    'fails_whenAnswerHasNoNumber: %s',
+    async (body) => {
+      fetchMock.mockResolvedValue(new Response(body));
+
+      await expect(count()).rejects.toThrow(/did not send the number/);
+    },
+  );
 });

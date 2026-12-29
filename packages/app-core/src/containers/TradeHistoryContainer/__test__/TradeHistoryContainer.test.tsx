@@ -1,17 +1,34 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { TradeHistoryTableProps } from '@repo/ui';
 import {
   clearRequests,
+  getCountRequest as countRequest,
   getRequest as request,
 } from '../../../api/__test__/fake-trade-stream';
 import type { TradeHistoryFilter } from '../../../domain/TradeHistoryFilter';
+import { MAX_TRADES } from '../../../hooks/use-trade-history';
 import { TradeHistoryContainer } from '..';
 
 // Trades come from the server; each request waits for what the test sends
 jest.mock('../../../api/trade-history-api', () =>
   jest.requireActual<object>('../../../api/__test__/fake-trade-stream'),
 );
+
+// The test browser has no layout, so scrolling reports no rows. The real table is
+// shown, and a test calls this function to report the rows on the screen itself.
+let reportDrawnRows: TradeHistoryTableProps['onDrawnRowsChange'];
+jest.mock('@repo/ui', () => {
+  const ui = jest.requireActual<typeof import('@repo/ui')>('@repo/ui');
+  return {
+    ...ui,
+    TradeHistoryTable: (props: TradeHistoryTableProps) => {
+      reportDrawnRows = props.onDrawnRowsChange;
+      return <ui.TradeHistoryTable {...props} />;
+    },
+  };
+});
 
 const MARCH: TradeHistoryFilter = {
   market: 'BTC/USD',
@@ -47,16 +64,14 @@ describe('TradeHistoryContainer', () => {
     expect(screen.getByRole('table')).toBeTruthy();
   });
 
-  it.each([
-    [2, 'All 2 trades'],
-    [10_000, `First ${(10_000).toLocaleString()} trades, scroll for more`],
-  ])('saysWhetherThereAreMore_when%dTradesArrived', async (rows, expected) => {
+  it('saysAllTradesArrived_whenPeriodHasNoMore', async () => {
     render(<TradeHistoryContainer filter={MARCH} />);
+    await countRequest(0).answer(2);
 
-    await request(0).send({ rows });
+    await request(0).send({ rows: 2 });
     await request(0).send({ end: true });
 
-    expect(status()).toBe(expected);
+    expect(status()).toBe('All 2 trades');
   });
 
   it('saysPeriodIsEmpty_whenNoTradesArrive', async () => {
@@ -155,5 +170,148 @@ describe('TradeHistoryContainer', () => {
 
     expect(status()).toBe('Loading… 3 trades');
     expect(screen.getByRole('table')).toBe(table);
+  });
+});
+
+describe('TradeHistoryContainer total and time to the first trade', () => {
+  const PIECE = 10_000;
+  const LOADED = `${PIECE.toLocaleString()} loaded`;
+  let now = 0;
+  let clock: jest.SpyInstance;
+
+  beforeEach(() => {
+    now = 0;
+    clock = jest.spyOn(performance, 'now').mockImplementation(() => now);
+  });
+  afterEach(() => {
+    clock.mockRestore();
+  });
+
+  /** Sends a full piece whose first trade arrives after this many milliseconds. */
+  async function sendPiece(index: number, milliseconds: number) {
+    now += milliseconds;
+    await request(index).send({ rows: 1 });
+    now += 5000;
+    await request(index).send({ rows: PIECE - 1 });
+    await request(index).send({ end: true });
+  }
+
+  it('showsTotalLoadedAndTimeToFirstTrade', async () => {
+    render(<TradeHistoryContainer filter={MARCH} />);
+
+    await sendPiece(0, 450);
+    await countRequest(0).answer(1_965_071);
+
+    expect(countRequest(0).query).toEqual({
+      market: 'BTC/USD',
+      from: '2026-03-01',
+      to: '2026-04-01',
+    });
+    expect(status()).toBe(
+      `${(1_965_071).toLocaleString()} trades in period · ${LOADED} · first in ${(0.45).toLocaleString()} s`,
+    );
+  });
+
+  it('leavesTotalOut_untilItArrives_andWhenItFails', async () => {
+    render(<TradeHistoryContainer filter={MARCH} />);
+    await sendPiece(0, 450);
+    const withoutTotal = `${LOADED} · first in ${(0.45).toLocaleString()} s`;
+    expect(status()).toBe(withoutTotal);
+
+    await countRequest(0).answer(new Error('Too many requests'));
+
+    expect(status()).toBe(withoutTotal);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('table')).toBeTruthy();
+  });
+
+  it.each([
+    ['market', { ...MARCH, market: 'ETH/USD' as const }],
+    ['period', { ...MARCH, to: '2026-03-30' }],
+  ])('replacesTotal_whenChanged: %s', async (_name, next) => {
+    const { rerender } = render(<TradeHistoryContainer filter={MARCH} />);
+    await countRequest(0).answer(30_000);
+
+    rerender(<TradeHistoryContainer filter={next} />);
+    await sendPiece(1, 450);
+
+    expect(countRequest(0).signal.aborted).toBe(true);
+    expect(status()).not.toMatch(/in period/);
+    await countRequest(1).answer(20_000);
+    expect(status()).toContain(`${(20_000).toLocaleString()} trades in period`);
+  });
+
+  it('ignoresOldTotal_whenItArrivesAfterAChange', async () => {
+    const { rerender } = render(<TradeHistoryContainer filter={MARCH} />);
+    rerender(
+      <TradeHistoryContainer filter={{ ...MARCH, market: 'ETH/USD' }} />,
+    );
+    await sendPiece(1, 450);
+
+    await countRequest(0).answer(30_000);
+
+    expect(status()).not.toMatch(/in period/);
+  });
+
+  it('measuresAgainAndKeepsTotal_afterAJump', async () => {
+    const { rerender } = render(<TradeHistoryContainer filter={MARCH} />);
+    await countRequest(0).answer(30_000);
+    await sendPiece(0, 450);
+
+    rerender(
+      <TradeHistoryContainer filter={{ ...MARCH, at: '2026-03-15T14:00' }} />,
+    );
+    // The jump requests later trades (1) and earlier trades (2) at once.
+    await request(2).send({ end: true });
+    await sendPiece(1, 21_300);
+
+    expect(() => countRequest(1)).toThrow();
+    expect(status()).toBe(
+      `${(30_000).toLocaleString()} trades in period · ${LOADED} · first in ${(21.3).toLocaleString(undefined, { minimumFractionDigits: 2 })} s`,
+    );
+  });
+
+  it('measuresFromTheRetry_whenFirstRequestBroughtNoTrades', async () => {
+    render(<TradeHistoryContainer filter={MARCH} />);
+    now = 9000;
+    await request(0).send({ error: 'Broken' });
+    expect(status()).toBe('0 trades');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await sendPiece(1, 450);
+
+    expect(status()).toBe(`${LOADED} · first in ${(0.45).toLocaleString()} s`);
+  });
+
+  it('requestsTotalAgainOnRetry_onlyWhenItFailedToo', async () => {
+    render(<TradeHistoryContainer filter={MARCH} />);
+    const retry = () =>
+      userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await countRequest(0).answer(new Error('Broken'));
+    await request(0).send({ error: 'Broken' });
+
+    await retry();
+    await countRequest(1).answer(30_000);
+    await request(1).send({ error: 'Broken' });
+    await retry();
+    await sendPiece(2, 450);
+
+    expect(() => countRequest(2)).toThrow();
+    expect(status()).toContain(`${(30_000).toLocaleString()} trades in period`);
+  });
+
+  it('keepsMessageAtTheMostTrades', async () => {
+    render(<TradeHistoryContainer filter={MARCH} />);
+    await countRequest(0).answer(1_965_071);
+
+    for (let index = 0; index < MAX_TRADES / PIECE; index++) {
+      const lastRow = index * PIECE;
+      if (index > 0) act(() => reportDrawnRows?.(lastRow, lastRow));
+      await sendPiece(index, 1);
+    }
+
+    expect(status()).toBe(
+      `First ${MAX_TRADES.toLocaleString()} trades. To see others, jump to another time.`,
+    );
   });
 });

@@ -1,5 +1,5 @@
 import { act } from '@testing-library/react';
-import type { TradeRow, TradesQuery } from '../trade-history-api';
+import type { TradeRow, TradesPeriod, TradesQuery } from '../trade-history-api';
 
 type Step = { rows: number } | { end: true } | { error: string };
 
@@ -12,6 +12,41 @@ type FakeRequest = {
 
 const requests: FakeRequest[] = [];
 
+type FakeCountRequest = {
+  query: TradesPeriod;
+  signal: AbortSignal;
+  /** Sends the number of trades, or fails with an error. */
+  answer: (result: number | Error) => Promise<void>;
+};
+
+const countRequestsMade: FakeCountRequest[] = [];
+
+/** Returns the request for a total with this number, starting from 0. */
+export function getCountRequest(index: number): FakeCountRequest {
+  const request = countRequestsMade[index];
+  if (!request) throw new Error(`Count request ${index} was not made`);
+  return request;
+}
+
+/** Replaces the real `countTrades` in tests. It waits for the test's answer. */
+export function countTrades(
+  query: TradesPeriod,
+  signal: AbortSignal,
+): Promise<number> {
+  return new Promise((resolve, reject) => {
+    countRequestsMade.push({
+      query,
+      signal,
+      answer: (result) =>
+        act(async () => {
+          if (typeof result === 'number') resolve(result);
+          else reject(result);
+          await new Promise((done) => setTimeout(done));
+        }),
+    });
+  });
+}
+
 /** Returns the request with this number, starting from 0. */
 export function getRequest(index: number): FakeRequest {
   const request = requests[index];
@@ -23,6 +58,7 @@ export const countRequests = () => requests.length;
 
 export function clearRequests() {
   requests.length = 0;
+  countRequestsMade.length = 0;
 }
 
 /**

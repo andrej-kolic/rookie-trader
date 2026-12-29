@@ -25,6 +25,15 @@ const amountFormat = new Intl.NumberFormat(undefined, {
   maximumFractionDigits: 8,
 });
 
+const secondsFormat = new Intl.NumberFormat(undefined, {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/** Shows a duration in seconds: `450` → `0.45 s` */
+export const formatSeconds = (milliseconds: number) =>
+  `${secondsFormat.format(milliseconds / 1000)} s`;
+
 /** Shows a time to the millisecond: `2026-03-01T00:00:00.037811Z` → `2026-03-01 00:00:00.037` */
 const formatTime = (time: string) => time.slice(0, 23).replace('T', ' ');
 
