@@ -21,8 +21,11 @@ type HistoryFiltersProps = {
  * Shows the market, period and "Jump to" fields of the History page. `onChange` is
  * called only with a valid period. Until then the fields keep what was typed, and
  * a message says what is wrong. A jump starts with the button or Enter, and an
- * empty time goes back to the start of the period. While the list is there, the
- * "Jump to" field suggests noon on the last day.
+ * empty day goes back to the start of the period. While the list is there, the
+ * "Jump to" fields suggest noon on the last day.
+ *
+ * The day and time to jump to are separate fields because the browser's picker for
+ * both together stays open after a day is chosen.
  */
 export function HistoryFilters({
   value,
@@ -48,6 +51,7 @@ export function HistoryFilters({
     setJumpTime(at ?? getDefaultJumpTime(value));
   }
 
+  const [jumpDay = '', jumpClock = ''] = jumpTime.split('T');
   const error = getPeriodError(period);
 
   const changePeriod = (change: Partial<HistoryPeriod>) => {
@@ -66,47 +70,63 @@ export function HistoryFilters({
     <div className={s.root()}>
       <label className={s.field()}>
         <span className={s.label()}>Market</span>
-        <select
-          className={s.input()}
-          value={value.market}
-          onChange={(event) => {
-            const market = HISTORY_MARKETS.find(
-              (item) => item === event.target.value,
-            );
-            if (market) onChange({ ...value, market });
-          }}
-        >
-          {HISTORY_MARKETS.map((market) => (
-            <option key={market}>{market}</option>
-          ))}
-        </select>
+        <span className="relative">
+          <select
+            className={s.input({ class: 'w-full appearance-none pr-9' })}
+            value={value.market}
+            onChange={(event) => {
+              const market = HISTORY_MARKETS.find(
+                (item) => item === event.target.value,
+              );
+              if (market) onChange({ ...value, market });
+            }}
+          >
+            {HISTORY_MARKETS.map((market) => (
+              <option key={market}>{market}</option>
+            ))}
+          </select>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className={s.arrow()}
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </span>
       </label>
-      <label className={s.field()}>
-        <span className={s.label()}>From (UTC)</span>
-        <input
-          type="date"
-          className={s.input()}
-          min={HISTORY_FIRST_DAY}
-          max={HISTORY_LAST_DAY}
-          value={period.from}
-          onChange={(event) => {
-            changePeriod({ from: event.target.value });
-          }}
-        />
-      </label>
-      <label className={s.field()}>
-        <span className={s.label()}>To (UTC)</span>
-        <input
-          type="date"
-          className={s.input()}
-          min={HISTORY_FIRST_DAY}
-          max={HISTORY_LAST_DAY}
-          value={period.to}
-          onChange={(event) => {
-            changePeriod({ to: event.target.value });
-          }}
-        />
-      </label>
+      <div className={s.pair()}>
+        <label className={s.field()}>
+          <span className={s.label()}>From (UTC)</span>
+          <input
+            type="date"
+            className={s.input({ joined: 'left' })}
+            min={HISTORY_FIRST_DAY}
+            max={HISTORY_LAST_DAY}
+            value={period.from}
+            onChange={(event) => {
+              changePeriod({ from: event.target.value });
+            }}
+          />
+        </label>
+        <label className={s.field()}>
+          <span className={s.label()}>To (UTC)</span>
+          <input
+            type="date"
+            className={s.input({ joined: 'right' })}
+            min={HISTORY_FIRST_DAY}
+            max={HISTORY_LAST_DAY}
+            value={period.to}
+            onChange={(event) => {
+              changePeriod({ to: event.target.value });
+            }}
+          />
+        </label>
+      </div>
       <form
         className={s.jump()}
         onSubmit={(event) => {
@@ -115,24 +135,36 @@ export function HistoryFilters({
             market: value.market,
             from,
             to,
-            ...(jumpTime && { at: jumpTime }),
+            ...(jumpDay && { at: jumpTime }),
           });
         }}
       >
-        <label className={s.field()}>
-          <span className={s.label()}>Jump to (UTC)</span>
+        <div className={s.pair()}>
+          <label className={s.field()}>
+            <span className={s.label()}>Jump to (UTC)</span>
+            <input
+              type="date"
+              className={s.input({ joined: 'left' })}
+              min={from}
+              max={to}
+              value={jumpDay}
+              onChange={(event) => {
+                setJumpTime(`${event.target.value}T${jumpClock}`);
+              }}
+            />
+          </label>
           <input
-            type="datetime-local"
-            className={s.input()}
-            min={`${from}T00:00`}
-            max={`${to}T23:59`}
-            value={jumpTime}
+            type="time"
+            aria-label="Jump to time (UTC)"
+            className={s.input({ joined: 'right' })}
+            required={jumpDay !== ''}
+            value={jumpClock}
             onChange={(event) => {
-              setJumpTime(event.target.value);
+              setJumpTime(`${jumpDay}T${event.target.value}`);
             }}
           />
-        </label>
-        <Button type="submit" className="h-9">
+        </div>
+        <Button type="submit" className={s.jumpButton()}>
           Jump
         </Button>
       </form>

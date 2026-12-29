@@ -41,6 +41,13 @@ const shownFilter = () => [
 const setDay = (label: string, day: string) =>
   fireEvent.change(field(label), { target: { value: day } });
 
+const jumpFields = () =>
+  `${field('Jump to (UTC)').value}T${field('Jump to time (UTC)').value}`;
+const setJumpTime = (day: string, time: string) => {
+  setDay('Jump to (UTC)', day);
+  fireEvent.change(field('Jump to time (UTC)'), { target: { value: time } });
+};
+
 const MARCH = '/#/history?market=ETH/USD&from=2026-03-01&to=2026-03-31';
 
 describe('History page', () => {
@@ -53,7 +60,7 @@ describe('History page', () => {
   it('opensAtNoonOnLastDay_whenAddressHasNoFilter', () => {
     openPage('/#/history');
 
-    expect(field('Jump to (UTC)').value).toBe('2026-09-30T12:00');
+    expect(jumpFields()).toBe('2026-09-30T12:00');
     expect(getRequest(0).query.from).toBe('2026-09-30T12:00:00Z');
     expect(getRequest(1).query.before?.time).toBe('2026-09-30T12:00:00Z');
   });
@@ -61,7 +68,7 @@ describe('History page', () => {
   it('startsWithThePeriod_andSuggestsNoonOnLastDay_whenAddressHasNoTime', () => {
     openPage(MARCH);
 
-    expect(field('Jump to (UTC)').value).toBe('2026-03-31T12:00');
+    expect(jumpFields()).toBe('2026-03-31T12:00');
     expect(countRequests()).toBe(1);
     expect(getRequest(0).query.from).toBe('2026-03-01');
   });
@@ -90,15 +97,15 @@ describe('History page', () => {
   });
 
   it.each([
-    ['suggestion is outside', undefined, '2026-03-15T12:00'],
-    ['typed time is inside', '2026-03-10T09:00', '2026-03-10T09:00'],
+    ['suggestion is outside', false, '2026-03-15T12:00'],
+    ['typed time is inside', true, '2026-03-10T09:00'],
   ])('jumpField_whenLastDayChanges_and: %s', async (_name, typed, shown) => {
     openPage(MARCH);
-    if (typed) setDay('Jump to (UTC)', typed);
+    if (typed) setJumpTime('2026-03-10', '09:00');
 
     await addressChange(() => setDay('To (UTC)', '2026-03-15'));
 
-    expect(field('Jump to (UTC)').value).toBe(shown);
+    expect(jumpFields()).toBe(shown);
   });
 
   it('showsMarketAndPeriodFromAddress', () => {
@@ -168,7 +175,7 @@ describe('History page', () => {
     const jump = () =>
       userEvent.click(screen.getByRole('button', { name: 'Jump' }));
 
-    setDay('Jump to (UTC)', '2026-03-15T14:00');
+    setJumpTime('2026-03-15', '14:00');
     await addressChange(jump);
     expect(window.location.hash).toBe(`${MARCH.slice(1)}&at=2026-03-15T14:00`);
 
@@ -195,7 +202,7 @@ describe('History page', () => {
     (at) => {
       openPage(`${MARCH}&at=${at}`);
 
-      expect(field('Jump to (UTC)').value).toBe('2026-03-31T12:00');
+      expect(jumpFields()).toBe('2026-03-31T12:00');
       expect(getRequest(0).query.from).toBe('2026-03-01');
     },
   );
