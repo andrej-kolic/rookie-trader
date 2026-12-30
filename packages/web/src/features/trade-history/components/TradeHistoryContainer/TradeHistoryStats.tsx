@@ -4,7 +4,7 @@ import { tradeHistoryStats } from './styles';
 
 interface TradeHistoryStatsProps {
   loadedCount: number;
-  /** Whether trades are arriving, which shows the spinner. */
+  /** Whether trades are requested and have not all arrived. */
   isLoading: boolean;
   /** `null` while it loads and when its request failed. */
   total: number | null;
@@ -25,16 +25,19 @@ export function TradeHistoryStats({
   isTotalLoading,
   firstTradeMs,
 }: TradeHistoryStatsProps): React.JSX.Element {
-  const s = tradeHistoryStats({ isLoading });
+  // Before the first trade, a `0` would look like the result, so all three
+  // figures show a grey bar.
+  const isWaiting = isLoading && loadedCount === 0;
+  const s = tradeHistoryStats();
   return (
     <dl className={s.root()}>
       <div className={s.stat()}>
         <dt className={s.label()}>Loaded</dt>
         <dd className={s.loaded()}>
-          <span className={s.loadedCount()}>
-            {loadedCount.toLocaleString()}
-          </span>
-          <span className={s.spinner()} aria-hidden="true" />
+          <Figure
+            value={isWaiting ? null : loadedCount.toLocaleString()}
+            isLoading={isLoading}
+          />
         </dd>
       </div>
       <div className={s.stat()}>

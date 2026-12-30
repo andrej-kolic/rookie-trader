@@ -1,15 +1,27 @@
 import { useMemo, useCallback, useState, useEffect } from 'react';
 import { MarketSelector, type MarketItem } from '@repo/ui';
 import { useTradingPairList } from '../../use-trading-pair-list';
-import { useTradingPairUrlSync } from './use-trading-pair-url-sync';
+import { useSelectedPair } from '../../use-selected-pair';
 import { useTradingStore } from '../../../../stores/trading';
 
-export function TradingPairSelectorContainer() {
+interface TradingPairSelectorContainerProps {
+  /** The pair to select, such as `BTC/USD`. */
+  pair: string;
+  /** Called with the pair the user picks. */
+  onSelect: (pair: string) => void;
+  /** Called when Kraken has no such `pair`. */
+  onUnknownPair: () => void;
+}
+
+export function TradingPairSelectorContainer({
+  pair: requestedPair,
+  onSelect,
+  onUnknownPair,
+}: TradingPairSelectorContainerProps) {
   const { pairs, loading, error, getPairById } = useTradingPairList();
   const selectedPairId = useTradingStore(
     (state) => state.selectedPair?.symbol ?? '',
   );
-  const setSelectedPair = useTradingStore((state) => state.setSelectedPair);
 
   // Favorites state (persisted to localStorage)
   const [favorites, setFavorites] = useState<string[]>(() => {
@@ -34,11 +46,11 @@ export function TradingPairSelectorContainer() {
     );
   }, []);
 
-  // Sync trading pair selection with URL
-  useTradingPairUrlSync({
-    loading,
-    pairsCount: pairs.length,
+  useSelectedPair({
+    pair: requestedPair,
+    loading: pairs.length === 0,
     getPairById,
+    onUnknownPair,
   });
 
   // Map domain models to UI component props
@@ -66,14 +78,6 @@ export function TradingPairSelectorContainer() {
     [pairs],
   );
 
-  const handleSelect = useCallback(
-    (pairId: string) => {
-      const domainPair = getPairById(pairId);
-      setSelectedPair(domainPair);
-    },
-    [getPairById, setSelectedPair],
-  );
-
   if (error) {
     return (
       <div
@@ -89,7 +93,7 @@ export function TradingPairSelectorContainer() {
     <MarketSelector
       items={items}
       selectedId={selectedPairId}
-      onSelect={handleSelect}
+      onSelect={onSelect}
       favorites={favorites}
       onToggleFavorite={toggleFavorite}
       placeholder={loading ? 'Loading markets…' : 'Select pair'}

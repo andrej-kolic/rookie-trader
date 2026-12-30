@@ -35,12 +35,16 @@ Paths are relative to `packages/web/src/`.
 
 | Folder        | What it holds                                                                                                                                                 |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `routes/`     | One file per address ([Pages](#pages))                                                                                                                        |
 | `pages/`      | The Trade and History pages, each put together from features                                                                                                  |
 | `features/`   | One folder per feature, named as in `core`: hooks that read `core`'s streams and requests, and `…Container` components that turn models into `@repo/ui` props |
-| `components/` | What every page shows: the header, sign-in and system status                                                                                                  |
+| `app/`        | The router, how a pair is written in an address, and the log levels                                                                                           |
+| `components/` | What every page shows: the header, sign-in, system status, and the "not found" and error screens                                                              |
 | `hooks/`      | Hooks that several features or every page use, such as `useStream` and `useAuth`                                                                              |
 | `stores/`     | The app's one instance of each `core` store, and the hook that reads it. The sign-in store saves to `localStorage`                                            |
 | `config/`     | Values set when the app is built, such as the backend's URL                                                                                                   |
+
+`pnpm lint` fails when a feature imports another feature or a page, a page imports another page, or shared code (every folder except `routes/`, `pages/` and `features/`) imports a feature or a page. Why: [T0042-pages-built-from-feature-parts](template/decisions/T0042-pages-built-from-feature-parts.md).
 
 `packages/web/polyfills/` holds small stand-ins for the Node modules that `ts-kraken` imports and the browser doesn't have, such as `ws`. `packages/web/src/tooling.ts` lists them, and all three bundlers use that list.
 
@@ -130,6 +134,18 @@ Tailwind v4, with theme colours defined as CSS tokens and component variants wri
 
 ## Pages
 
-`WebApp` shows one of the components in `web`'s `pages/`, chosen by `web`'s `hooks/use-route.ts` from the part of the URL after `#`: `#/history` opens History, anything else opens Trade. Leaving Trade closes its subscriptions.
+Pages are [TanStack Router](https://tanstack.com/router) files in `packages/web/src/routes/`; how to add one: [Add a route](template/routing.md).
 
-The page name comes after `#` because the site is hosted as plain files. There is no file for an address such as `/history`, so reloading it would show the 404 page.
+| Address    | File          | What it opens                                                |
+| ---------- | ------------- | ------------------------------------------------------------ |
+| `/`        | `index.tsx`   | No page: redirects to the pair opened last, or to `/BTC-USD` |
+| `/BTC-USD` | `$pair.tsx`   | Trade. Leaving it closes its subscriptions                   |
+| `/history` | `history.tsx` | History, with its filter after `?`                           |
+
+- **The address decides which pair is open.** Picking a market changes the address. The Trade page then puts the pair in the store of the selected pair, which the order book, chart and ticker read. `BTC/USD` is written `BTC-USD`, because a `/` would start a new part of the address.
+- **The pair opened last is remembered per tab**, in `sessionStorage` (`rookie-trader-last-pair`). The Trade link on History and `/` lead to it, also after a reload.
+- **Old links still work.** `/` redirects links from before the pages had addresses: `/?pair=BTC/USD` to `/BTC-USD`, and `/#/history?market=BTC/USD` to `/history?market=BTC/USD`.
+- **Each page loads in its own file**, so opening Trade does not download History.
+- **The web server must send `index.html` for an address without a file**, or reloading `/history` shows a 404 page. The dev and preview servers do.
+
+Why: [T0015-file-based-routing](template/decisions/T0015-file-based-routing.md).

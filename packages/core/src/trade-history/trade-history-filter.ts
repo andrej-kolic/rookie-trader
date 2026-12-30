@@ -8,16 +8,20 @@ export const HISTORY_FIRST_DAY = '2026-01-01';
 export const HISTORY_LAST_DAY = '2026-09-30';
 
 /** Both days are included, are in UTC and are written as `2026-03-31`. */
-// oxlint-disable-next-line typescript/consistent-type-definitions -- passed as Record<string, string>
-export type HistoryPeriod = {
+export interface HistoryPeriod {
   from: string;
   to: string;
-};
+}
 
-export type TradeHistoryFilter = HistoryPeriod & {
+export interface TradeHistoryFilter extends HistoryPeriod {
   market: HistoryMarket;
   /** The time in the period to start at, in UTC, such as `2026-03-15T14:00`. */
   at?: string;
+}
+
+/** A filter as a link holds it: any value can be missing or wrong. */
+export type TradeHistorySearch = {
+  [Key in keyof TradeHistoryFilter]?: string | undefined;
 };
 
 const DEFAULT_MARKET: HistoryMarket = 'BTC/USD';
@@ -26,8 +30,10 @@ const DEFAULT_PERIOD: HistoryPeriod = {
   to: HISTORY_LAST_DAY,
 };
 
-const isHistoryMarket = (value: string | null): value is HistoryMarket =>
-  HISTORY_MARKETS.some((market) => market === value);
+/** Tells whether past trades of a pair are stored. */
+export const isHistoryMarket = (
+  pair: string | undefined,
+): pair is HistoryMarket => HISTORY_MARKETS.some((market) => market === pair);
 
 function isStoredDay(day: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
@@ -85,34 +91,31 @@ export const getDefaultJumpTime = ({ to }: HistoryPeriod): string =>
   `${to}T12:00`;
 
 /**
- * Reads the market, period and start time from the page address.
+ * Turns the values of a link into a filter that can be used.
  *
- * - A missing or invalid market becomes `tradePair`, the pair open on the Trade
- *   page, or BTC/USD when no trades of that pair are stored.
+ * - A missing or invalid market becomes BTC/USD.
  * - A missing or invalid period becomes all stored days, starting at noon on
  *   the last day.
  * - With a valid period, a missing or invalid time to start at is left out, and
  *   the list starts with the period.
  */
-export function parseTradeHistoryFilter(
-  params: URLSearchParams,
-  tradePair: string | null,
-): TradeHistoryFilter {
-  const market = [params.get('market'), tradePair].find(isHistoryMarket);
-  const period = {
-    from: params.get('from') ?? '',
-    to: params.get('to') ?? '',
-  };
+export function parseTradeHistoryFilter({
+  market: pair,
+  from = '',
+  to = '',
+  at,
+}: TradeHistorySearch): TradeHistoryFilter {
+  const market = isHistoryMarket(pair) ? pair : DEFAULT_MARKET;
+  const period = { from, to };
   if (getPeriodError(period)) {
     return {
-      market: market ?? DEFAULT_MARKET,
+      market,
       ...DEFAULT_PERIOD,
       at: getDefaultJumpTime(DEFAULT_PERIOD),
     };
   }
-  const at = params.get('at');
   return {
-    market: market ?? DEFAULT_MARKET,
+    market,
     ...period,
     ...(at && isTimeInPeriod(at, period) && { at }),
   };

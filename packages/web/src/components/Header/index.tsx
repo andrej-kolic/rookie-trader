@@ -1,8 +1,10 @@
 import React, { useRef, useState } from 'react';
 import LogoIcon from './assets/idea.svg'; // TODO: report for bad path
+import { Link } from '@tanstack/react-router';
+import { isHistoryMarket } from '@repo/core';
 import { Button, IconButton, tab, useDismiss } from '@repo/ui';
+import { useOpenPair } from '../../hooks/use-open-pair';
 import { SystemStatusContainer } from '../SystemStatusContainer';
-import { pageHref, PAGES, type Page } from '../../hooks/use-route';
 import { header } from './styles';
 import { GithubIcon } from './GithubIcon';
 
@@ -13,12 +15,15 @@ const SHORTCUTS: { keys: string[]; action: string }[] = [
   { keys: ['Esc'], action: 'Close popup' },
 ];
 
-// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Object.keys returns string[]
-const PAGE_IDS = Object.keys(PAGES) as Page[];
+// The link of the open page is underlined, whatever comes after `?`.
+const linkState = {
+  activeOptions: { includeSearch: false },
+  activeProps: { className: tab({ active: true }) },
+  inactiveProps: { className: tab({ active: false }) },
+};
 
 interface HeaderProps {
   title: string;
-  page: Page;
   isAuthenticated?: boolean;
   isLoading?: boolean;
   onLogout?: () => void;
@@ -27,7 +32,6 @@ interface HeaderProps {
 
 export function Header({
   title,
-  page,
   isAuthenticated,
   isLoading,
   onLogout,
@@ -37,6 +41,7 @@ export function Header({
   const authRef = useRef<HTMLDivElement>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const helpRef = useRef<HTMLDivElement>(null);
+  const pair = useOpenPair();
   const s = header();
 
   useDismiss(menuOpen, [authRef], () => {
@@ -60,16 +65,16 @@ export function Header({
           <div className={s.title()}>{title}</div>
         </div>
         <nav className={s.nav()} aria-label="Pages">
-          {PAGE_IDS.map((id) => (
-            <a
-              key={id}
-              href={pageHref(id)}
-              aria-current={id === page ? 'page' : undefined}
-              className={tab({ active: id === page })}
-            >
-              {PAGES[id].label}
-            </a>
-          ))}
+          <Link to="/$pair" params={{ pair }} {...linkState}>
+            Trade
+          </Link>
+          <Link
+            to="/history"
+            search={isHistoryMarket(pair) ? { market: pair } : {}}
+            {...linkState}
+          >
+            History
+          </Link>
         </nav>
       </div>
 

@@ -47,7 +47,7 @@ export function TradeHistoryContainer({
   const isLoading = loading.later || loading.earlier;
   const [wasTableShown, setWasTableShown] = useState(false);
   const drawnRows = useRef({ first: 1, last: 1 });
-  const s = tradeHistory();
+  const s = tradeHistory({ hasError: error !== null });
 
   const loadMoreNearEdge = () => {
     const { first, last } = drawnRows.current;
@@ -102,7 +102,12 @@ export function TradeHistoryContainer({
           firstTradeMs={firstTradeMs}
         />
         <span role="status" className={s.status()}>
-          {isLoading ? <span className="sr-only">Loading…</span> : status}
+          {/* Without the table, the message below says it on screen. */}
+          {isLoading ? (
+            <span className={showTable ? undefined : 'sr-only'}>Loading…</span>
+          ) : (
+            status
+          )}
         </span>
         {error && (
           <>

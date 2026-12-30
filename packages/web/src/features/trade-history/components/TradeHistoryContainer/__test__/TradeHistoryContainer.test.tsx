@@ -61,6 +61,7 @@ describe('TradeHistoryContainer', () => {
   it('showsArrivedTrades_whileTheRestIsLoading', async () => {
     render(<TradeHistoryContainer filter={MARCH} />);
     expect(screen.getByText('Loading trades…')).toBeTruthy();
+    expect(figure('Loaded')).toBe('Loading…');
 
     await request(0).send({ rows: 3 });
 
@@ -87,6 +88,7 @@ describe('TradeHistoryContainer', () => {
 
     expect(screen.getByText('No trades in this period.')).toBeTruthy();
     expect(status()).toBe('');
+    expect(figure('Loaded')).toBe('0');
     expect(figure('Latency')).toBe('–');
   });
 
@@ -118,9 +120,9 @@ describe('TradeHistoryContainer', () => {
     );
 
     expect(request(0).signal.aborted).toBe(true);
-    expect(figure('Loaded')).toBe('0');
+    expect(figure('Loaded')).toBe('Loading…');
     await request(0).send({ rows: 3 });
-    expect(figure('Loaded')).toBe('0');
+    expect(figure('Loaded')).toBe('Loading…');
     await request(1).send({ rows: 1 });
     expect(figure('Loaded')).toBe('1');
   });

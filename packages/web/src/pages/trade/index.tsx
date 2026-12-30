@@ -1,17 +1,48 @@
-import React from 'react';
-import { TradingHeader } from './TradingHeader';
-import { OrderBookDisplayContainer } from '../../features/order-book/components/OrderBookDisplayContainer';
-import { PriceChartContainer } from '../../features/candles/components/PriceChartContainer';
+import { useCallback } from 'react';
+import { getRouteApi } from '@tanstack/react-router';
+import { DEFAULT_PAIR } from '../../app/pair-address';
 import { FooterContainer } from '../../features/account/components/FooterContainer';
-import { appLayout } from '../../app.styles';
+import { PriceChartContainer } from '../../features/candles/components/PriceChartContainer';
+import { OrderBookDisplayContainer } from '../../features/order-book/components/OrderBookDisplayContainer';
+import { tradePage } from './styles';
+import { TradingHeader } from './TradingHeader';
 
-/** Shows the live market data of the selected pair and the user's account. */
-export function TradePage(): React.JSX.Element {
-  const s = appLayout();
+const route = getRouteApi('/$pair');
+
+/**
+ * Shows the live market data of the pair in the address and the user's account.
+ * A pair that doesn't exist is replaced with BTC/USD.
+ */
+export function TradePage() {
+  const { pair } = route.useParams();
+  const navigate = route.useNavigate();
+  const s = tradePage();
+
+  const handleSelect = useCallback(
+    (symbol: string) =>
+      void navigate({ to: '/$pair', params: { pair: symbol } }),
+    [navigate],
+  );
+
+  // `replace`, so Back doesn't return to the pair that doesn't exist.
+  const handleUnknownPair = useCallback(
+    () =>
+      void navigate({
+        to: '/$pair',
+        params: { pair: DEFAULT_PAIR },
+        replace: true,
+      }),
+    [navigate],
+  );
+
   return (
-    <>
-      <header className={s.tradingHeader()}>
-        <TradingHeader />
+    <div className={s.root()} data-testid="trade-page">
+      <header className={s.header()}>
+        <TradingHeader
+          pair={pair}
+          onSelectPair={handleSelect}
+          onUnknownPair={handleUnknownPair}
+        />
       </header>
 
       <main className={s.main()}>
@@ -24,6 +55,6 @@ export function TradePage(): React.JSX.Element {
       </main>
 
       <FooterContainer />
-    </>
+    </div>
   );
 }
