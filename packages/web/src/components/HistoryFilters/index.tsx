@@ -8,7 +8,7 @@ import {
   HISTORY_MARKETS,
   type HistoryPeriod,
   type TradeHistoryFilter,
-} from '../../domain/TradeHistoryFilter';
+} from '@repo/core';
 import { Button } from '@repo/ui';
 import { historyFilters } from './styles';
 

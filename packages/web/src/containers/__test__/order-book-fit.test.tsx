@@ -1,32 +1,32 @@
 import React from 'react';
-import { concat, NEVER, of } from 'rxjs';
 import { act, render } from '@testing-library/react';
 import { OrderBookDisplayContainer } from '../OrderBookDisplayContainer';
-import { TradingPair } from '../../domain/TradingPair';
-import { useTradingStore } from '../../state/trading-store';
+import { TradingPair } from '@repo/core';
+import { tradingStore } from '../../stores/trading';
+import { publish } from '../../../test/fake-kraken';
 
 const levels = (start: number, step: number) =>
   Array.from({ length: 25 }, (_, i) => ({ price: start + i * step, qty: 1 }));
 
 // The order book arrives over the Kraken WebSocket
-vi.mock('../../api/kraken-ws-api', () => ({
-  subscribeToOrderBook: () =>
-    concat(
-      of({
-        type: 'snapshot',
-        data: [
-          {
-            symbol: 'BTC/USD',
-            bids: levels(100, -1),
-            asks: levels(101, 1),
-            checksum: 0,
-            timestamp: '2026-09-28T10:00:00Z',
-          },
-        ],
-      }),
-      NEVER,
-    ),
-}));
+vi.mock('ts-kraken', () => import('../../../test/fake-kraken'));
+
+async function renderOrderBook() {
+  const { container } = render(<OrderBookDisplayContainer />);
+  await publish('book BTC/USD', {
+    type: 'snapshot',
+    data: [
+      {
+        symbol: 'BTC/USD',
+        bids: levels(100, -1),
+        asks: levels(101, 1),
+        checksum: 0,
+        timestamp: '2026-09-28T10:00:00Z',
+      },
+    ],
+  });
+  return container;
+}
 
 // Layout is the browser's job; jsdom computes none, so stand in for it
 const ROW_HEIGHT = 30;
@@ -57,7 +57,7 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
-  useTradingStore.setState({
+  tradingStore.setState({
     selectedPair: new TradingPair(
       'BTC/USD',
       'BTC',
@@ -80,8 +80,8 @@ function visibleLevels(container: HTMLElement) {
 }
 
 describe('OrderBookDisplayContainer row fitting', () => {
-  it('showsRowsThatFit_whenPanelIsMeasured', () => {
-    const { container } = render(<OrderBookDisplayContainer />);
+  it('showsRowsThatFit_whenPanelIsMeasured', async () => {
+    const container = await renderOrderBook();
 
     // 400px: (400 - 40) / 30 = 12 rows, 6 per side
     act(() => {
@@ -91,8 +91,8 @@ describe('OrderBookDisplayContainer row fitting', () => {
     expect(visibleLevels(container)).toBe(12);
   });
 
-  it('showsFewerRows_whenPanelShrinks', () => {
-    const { container } = render(<OrderBookDisplayContainer />);
+  it('showsFewerRows_whenPanelShrinks', async () => {
+    const container = await renderOrderBook();
     act(() => {
       resize(400);
     });
@@ -105,8 +105,8 @@ describe('OrderBookDisplayContainer row fitting', () => {
     expect(visibleLevels(container)).toBe(4);
   });
 
-  it('capsAtFetchedDepth_whenPanelIsVeryTall', () => {
-    const { container } = render(<OrderBookDisplayContainer />);
+  it('capsAtFetchedDepth_whenPanelIsVeryTall', async () => {
+    const container = await renderOrderBook();
 
     act(() => {
       resize(5000);

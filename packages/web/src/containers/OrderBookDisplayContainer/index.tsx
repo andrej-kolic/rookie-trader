@@ -5,8 +5,8 @@ import {
   type OrderBookLevelProps,
 } from '@repo/ui';
 import { useOrderBook } from '../../hooks/use-order-book';
-import { useTradingStore } from '../../state/trading-store';
-import { getMaxCumulativeTotal } from '../../utils/order-book-utils';
+import { useTradingStore } from '../../stores/trading';
+import { getMaxCumulativeTotal } from '@repo/core';
 
 /**
  * Container component for order book display

@@ -16,7 +16,7 @@ async function logDebugLine({ prod }: { prod: boolean }) {
   vi.stubEnv('PROD', prod);
   await import('../logging');
   const { getLogger } = await import('@repo/commons');
-  getLogger('web:api:kraken-ws-api').debug('connected');
+  getLogger('core:kraken:kraken-ws-api').debug('connected');
 }
 
 describe('logging', () => {
@@ -24,7 +24,7 @@ describe('logging', () => {
     await logDebugLine({ prod: false });
 
     expect(consoleDebug).toHaveBeenCalledWith(
-      '[debug] [web:api:kraken-ws-api]',
+      '[debug] [core:kraken:kraken-ws-api]',
       'connected',
     );
   });
@@ -36,7 +36,7 @@ describe('logging', () => {
   });
 
   it('logsDebug_inProductionBuild_whenLogLevelsAreStored', async () => {
-    localStorage.setItem('logLevels', 'web:api=debug');
+    localStorage.setItem('logLevels', 'core:kraken=debug');
 
     await logDebugLine({ prod: true });
 

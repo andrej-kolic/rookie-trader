@@ -1,8 +1,8 @@
 import { useState, useCallback, useMemo } from 'react';
 import { PriceChart } from '@repo/ui';
 import { useOHLC } from '../../hooks/use-ohlc';
-import { useTradingStore } from '../../state/trading-store';
-import type { OHLCInterval } from '../../api/kraken-rest-api';
+import { useTradingStore } from '../../stores/trading';
+import type { OHLCInterval } from '@repo/core';
 
 export function PriceChartContainer() {
   const selectedPair = useTradingStore((state) => state.selectedPair);

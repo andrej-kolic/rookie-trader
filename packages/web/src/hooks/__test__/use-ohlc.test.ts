@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { useOHLC } from '../use-ohlc';
-import type { OHLCInterval } from '../../api/kraken-rest-api';
+import { publicRestRequest } from '../../../test/fake-kraken';
+import type { OHLCInterval } from '@repo/core';
 
 interface Pending {
   pair: string;
@@ -10,20 +11,21 @@ const pending: Pending[] = [];
 
 // Candles come from the Kraken REST API; each call waits until the test
 // resolves it
-vi.mock('../../api/kraken-rest-api', () => ({
-  fetchOHLC: (pair: string) =>
-    new Promise((resolve) => {
-      pending.push({
-        pair,
-        resolve: (close) => {
-          resolve({
-            [pair]: [[1, '1', '1', '1', String(close), '1', '1', 1]],
-            last: 1,
-          });
-        },
-      });
-    }),
-}));
+vi.mock('ts-kraken', () => import('../../../test/fake-kraken'));
+publicRestRequest.mockImplementation((request) => {
+  const { pair } = (request as { params: { pair: string } }).params;
+  return new Promise((resolve) => {
+    pending.push({
+      pair,
+      resolve: (close) => {
+        resolve({
+          [pair]: [[1, '1', '1', '1', String(close), '1', '1', 1]],
+          last: 1,
+        });
+      },
+    });
+  });
+});
 
 async function respond(pair: string, close: number) {
   const request = pending.find((p) => p.pair === pair);

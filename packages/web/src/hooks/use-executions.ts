@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
 import type { Subscription } from 'rxjs';
-import { subscribeToExecutions } from '../api/kraken-ws-api';
 import {
   applyExecutions,
   EMPTY_EXECUTIONS,
   type ExecutionsState,
-} from '../mappers/execution-mapper';
-import { toError } from '../utils/error-utils';
-import { useAuthStore } from '../state/auth-store';
-import type { Order } from '../domain/Order';
-import type { Trade } from '../domain/Trade';
+  type Order,
+  subscribeToExecutions,
+  toError,
+  type Trade,
+} from '@repo/core';
+import { apiBaseUrl } from '../config/api';
+import { authStore, useAuthStore } from '../stores/auth';
 
 export interface ExecutionsHookState {
   /** Open orders, newest first */
@@ -44,7 +45,8 @@ export function useExecutions(): ExecutionsHookState {
     setError(null);
 
     const subscription: Subscription = subscribeToExecutions(
-      () => useAuthStore.getState().session?.token ?? null,
+      apiBaseUrl,
+      () => authStore.getState().session?.token ?? null,
     ).subscribe({
       next: (update) => {
         setState((prev) => applyExecutions(prev, update));

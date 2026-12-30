@@ -2,7 +2,7 @@ import { useMemo, useCallback, useState, useEffect } from 'react';
 import { MarketSelector, type MarketItem } from '@repo/ui';
 import { useTradingPairList } from '../../hooks/use-trading-pair-list';
 import { useTradingPairUrlSync } from './use-trading-pair-url-sync';
-import { useTradingStore } from '../../state/trading-store';
+import { useTradingStore } from '../../stores/trading';
 
 export function TradingPairSelectorContainer() {
   const { pairs, loading, error, getPairById } = useTradingPairList();

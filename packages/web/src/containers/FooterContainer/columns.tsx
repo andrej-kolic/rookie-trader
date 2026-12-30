@@ -1,7 +1,5 @@
 import React from 'react';
-import type { Balance } from '../../domain/Balance';
-import type { Order } from '../../domain/Order';
-import type { Trade } from '../../domain/Trade';
+import type { Balance, Order, Trade } from '@repo/core';
 import type { Column } from './FooterTable';
 import { formatAmount, formatTime } from './format';
 import { side } from './styles';

@@ -1,29 +1,23 @@
 import React from 'react';
-import { Subject } from 'rxjs';
-import { act, render } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { SystemStatusContainer } from '..';
-
-const status$ = new Subject<unknown>();
+import { breakStream } from '../../../../test/fake-kraken';
 
 // Status arrives over the public Kraken WebSocket
-vi.mock('../../../api/kraken-ws-api', () => ({
-  subscribeToStatus: () => status$,
-}));
+vi.mock('ts-kraken', () => import('../../../../test/fake-kraken'));
 
 describe('SystemStatusContainer', () => {
-  it('logsStatusErrorOnce_acrossRerenders', () => {
-    const consoleError = vi
-      .spyOn(console, 'error')
+  it('logsConnectionFailureOnce_acrossRerenders', async () => {
+    const consoleWarn = vi
+      .spyOn(console, 'warn')
       .mockImplementation(() => undefined);
     const { rerender } = render(<SystemStatusContainer />);
 
-    act(() => {
-      status$.error(new Error('socket closed'));
-    });
+    await breakStream('status', new Error('socket closed'));
     rerender(<SystemStatusContainer />);
     rerender(<SystemStatusContainer />);
 
-    expect(consoleError).toHaveBeenCalledTimes(1);
-    consoleError.mockRestore();
+    expect(consoleWarn).toHaveBeenCalledTimes(1);
+    consoleWarn.mockRestore();
   });
 });

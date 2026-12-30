@@ -5,9 +5,13 @@ import {
   useEffectEvent,
   useRef,
 } from 'react';
-import { fetchOHLC, type OHLCInterval } from '../api/kraken-rest-api';
-import { mapOHLCResponse, mergeCandles } from '../mappers/candle-mapper';
-import type { Candle } from '../domain/Candle';
+import {
+  type Candle,
+  fetchOHLC,
+  mapOHLCResponse,
+  mergeCandles,
+  type OHLCInterval,
+} from '@repo/core';
 
 interface UseOHLCOptions {
   pair: string;

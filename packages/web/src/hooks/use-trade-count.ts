@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { countTrades } from '../api/trade-history-api';
-import {
-  getNextDay,
-  type TradeHistoryFilter,
-} from '../domain/TradeHistoryFilter';
+import { countTrades, getNextDay, type TradeHistoryFilter } from '@repo/core';
+import { apiBaseUrl } from '../config/api';
 
 /**
  * Returns how many trades a market has in a period, such as 17,358,731. A jump
@@ -31,7 +28,7 @@ export function useTradeCount({ market, from, to }: TradeHistoryFilter): {
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    void countTrades({ market, from, to: getNextDay(to) }, signal)
+    void countTrades(apiBaseUrl, { market, from, to: getNextDay(to) }, signal)
       .catch(() => null)
       .then((total) => {
         if (!signal.aborted) setResult({ periodId, total });

@@ -7,15 +7,10 @@ import {
   clearRequests,
   getCountRequest as countRequest,
   getRequest as request,
-} from '../../../api/__test__/fake-trade-stream';
-import type { TradeHistoryFilter } from '../../../domain/TradeHistoryFilter';
+} from '../../../../test/fake-trade-server';
+import type { TradeHistoryFilter } from '@repo/core';
 import { MAX_TRADES } from '../../../hooks/use-trade-history';
 import { TradeHistoryContainer } from '..';
-
-// Trades come from the server; each request waits for what the test sends
-vi.mock('../../../api/trade-history-api', () =>
-  vi.importActual<object>('../../../api/__test__/fake-trade-stream'),
-);
 
 // The test browser has no layout, so scrolling reports no rows. The real table
 // is shown, and a test calls this function to report the rows on the screen
@@ -95,8 +90,10 @@ describe('TradeHistoryContainer', () => {
   it('keepsArrivedTrades_whenStreamBreaks_andAddsTheRestOnRetry', async () => {
     render(<TradeHistoryContainer filter={MARCH} />);
     await request(0).send({ rows: 3 });
-    await request(0).send({ error: 'Broken' });
-    expect(screen.getByRole('alert').textContent).toBe('Broken');
+    await request(0).send({ breaks: true });
+    expect(screen.getByRole('alert').textContent).toBe(
+      'The connection broke before all trades arrived.',
+    );
     expect(status()).toBe('');
     expect(figure('Loaded')).toBe('3');
 
@@ -175,7 +172,7 @@ describe('TradeHistoryContainer', () => {
       <TradeHistoryContainer filter={{ ...MARCH, at: '2026-03-15T14:00' }} />,
     );
     await request(0).send({ rows: 3 });
-    await request(0).send({ error: 'Broken' });
+    await request(0).send({ breaks: true });
     const table = screen.getByRole('table');
 
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));

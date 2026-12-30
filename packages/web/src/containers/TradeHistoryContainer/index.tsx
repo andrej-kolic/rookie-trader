@@ -4,7 +4,7 @@ import {
   TradeHistoryTable,
   type TradeHistoryTableProps,
 } from '@repo/ui';
-import type { TradeHistoryFilter } from '../../domain/TradeHistoryFilter';
+import type { TradeHistoryFilter } from '@repo/core';
 import { useTradeCount } from '../../hooks/use-trade-count';
 import { MAX_TRADES, useTradeHistory } from '../../hooks/use-trade-history';
 import { formatTrade } from './format';

@@ -5,13 +5,8 @@ import {
   clearRequests,
   countRequests,
   getRequest,
-} from '../../api/__test__/fake-trade-stream';
+} from '../../../test/fake-trade-server';
 import { HistoryPage } from '../HistoryPage';
-
-// The trades come from the server, which answers only when a test tells it to
-vi.mock('../../api/trade-history-api', () =>
-  vi.importActual<object>('../../api/__test__/fake-trade-stream'),
-);
 
 beforeEach(clearRequests);
 

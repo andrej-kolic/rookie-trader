@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { useTradingStore } from '../../state/trading-store';
+import { useTradingStore } from '../../stores/trading';
 import { parseRoute } from '../../hooks/use-route';
-import type { TradingPair } from '../../domain/TradingPair';
+import type { TradingPair } from '@repo/core';
 
 export const PAIR_PARAM = 'pair';
 /** Selected when the URL names no pair, or one that doesn't exist */

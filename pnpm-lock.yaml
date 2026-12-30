@@ -234,6 +234,9 @@ catalogs:
     react-dom:
       specifier: 19.3.1
       version: 19.3.1
+    rxjs:
+      specifier: 7.8.2
+      version: 7.8.2
     serve:
       specifier: 14.2.8
       version: 14.2.8
@@ -246,6 +249,9 @@ catalogs:
     tailwindcss:
       specifier: 4.3.5
       version: 4.3.5
+    ts-kraken:
+      specifier: 4.0.14
+      version: 4.0.14
     tsx:
       specifier: 4.23.16
       version: 4.23.16
@@ -261,6 +267,9 @@ catalogs:
     zod:
       specifier: 4.6.7
       version: 4.6.7
+    zustand:
+      specifier: 5.1.0
+      version: 5.1.0
 
 overrides:
   serve>compression: 1.8.2
@@ -602,6 +611,34 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
 
+  packages/core:
+    dependencies:
+      '@repo/commons':
+        specifier: workspace:*
+        version: link:../commons
+      rxjs:
+        specifier: 'catalog:'
+        version: 7.8.2
+      ts-kraken:
+        specifier: 'catalog:'
+        version: 4.0.14(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
+      zustand:
+        specifier: 'catalog:'
+        version: 5.1.0(@types/react@19.3.4)(react@19.3.1)
+    devDependencies:
+      '@repo/oxlint-config':
+        specifier: workspace:*
+        version: link:../oxlint-config
+      '@repo/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
+
   packages/dev-tools:
     dependencies:
       '@tailwindcss/postcss':
@@ -722,6 +759,9 @@ importers:
       '@repo/commons':
         specifier: workspace:*
         version: link:../commons
+      '@repo/core':
+        specifier: workspace:*
+        version: link:../core
       '@repo/ui':
         specifier: workspace:*
         version: link:../ui
@@ -732,7 +772,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
       rxjs:
-        specifier: 7.8.2
+        specifier: 'catalog:'
         version: 7.8.2
       tailwind-merge:
         specifier: 'catalog:'
@@ -743,11 +783,8 @@ importers:
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
-      ts-kraken:
-        specifier: 4.0.14
-        version: 4.0.14(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       zustand:
-        specifier: 5.1.0
+        specifier: 'catalog:'
         version: 5.1.0(@types/react@19.3.4)(react@19.3.1)
     devDependencies:
       '@repo/oxlint-config':
@@ -783,6 +820,9 @@ importers:
       jsdom:
         specifier: 'catalog:'
         version: 31.3.0
+      ts-kraken:
+        specifier: 'catalog:'
+        version: 4.0.14(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))

@@ -1,6 +1,5 @@
 import type { TradeHistoryRow } from '@repo/ui';
-import type { HistoricalTrade } from '../../domain/HistoricalTrade';
-import type { HistoryMarket } from '../../domain/TradeHistoryFilter';
+import type { HistoricalTrade, HistoryMarket } from '@repo/core';
 
 // The usual number of decimals in each market's prices, so the digits line up.
 const PRICE_DECIMALS: Record<HistoryMarket, number> = {

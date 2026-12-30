@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { getLogger } from '@repo/commons';
-import { subscribeToBalances } from '../api/kraken-ws-api';
-import { mapBalance } from '../mappers/balance-mapper';
-import { toError } from '../utils/error-utils';
-import type { Balance } from '../domain/Balance';
+import {
+  type Balance,
+  mapBalance,
+  subscribeToBalances,
+  toError,
+} from '@repo/core';
 import type { Subscription } from 'rxjs';
-import { useAuthStore } from '../state/auth-store';
+import { apiBaseUrl } from '../config/api';
+import { authStore, useAuthStore } from '../stores/auth';
 
 const log = getLogger('web:hooks:use-balances');
 
@@ -55,7 +58,8 @@ export function useBalances(): BalancesState {
       }
 
       subscription = subscribeToBalances(
-        () => useAuthStore.getState().session?.token ?? null,
+        apiBaseUrl,
+        () => authStore.getState().session?.token ?? null,
       ).subscribe({
         next: (update) => {
           if (!isMounted) return;

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { Subscription } from 'rxjs';
-import { subscribeToInstrument } from '../api/kraken-ws-api';
-import { mapInstrumentPairs } from '../mappers/instrument-mapper';
-import { toError } from '../utils/error-utils';
-import type { TradingPair } from '../domain/TradingPair';
+import {
+  mapInstrumentPairs,
+  subscribeToInstrument,
+  toError,
+  type TradingPair,
+} from '@repo/core';
 
 export interface TradingPairsState {
   pairs: Map<string, TradingPair>;

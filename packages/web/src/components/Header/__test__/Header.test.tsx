@@ -1,13 +1,10 @@
 import React from 'react';
-import { NEVER } from 'rxjs';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Header } from '..';
 
 // The status indicator in the header subscribes to the Kraken WebSocket
-vi.mock('../../../api/kraken-ws-api', () => ({
-  subscribeToStatus: () => NEVER,
-}));
+vi.mock('ts-kraken', () => import('../../../../test/fake-kraken'));
 
 function renderAuthenticatedHeader() {
   render(

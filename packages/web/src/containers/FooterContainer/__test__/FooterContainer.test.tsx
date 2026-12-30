@@ -1,22 +1,19 @@
 import React from 'react';
-import { Subject } from 'rxjs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FooterContainer } from '..';
-import { useAuthStore } from '../../../state/auth-store';
-
-const balances$ = new Subject<unknown>();
-const executions$ = new Subject<unknown>();
+import { authStore } from '../../../stores/auth';
+import { publish } from '../../../../test/fake-kraken';
 
 // Account data arrives over the private Kraken WebSocket
-vi.mock('../../../api/kraken-ws-api', () => ({
-  subscribeToBalances: () => balances$,
-  subscribeToExecutions: () => executions$,
-}));
+vi.mock('ts-kraken', () => import('../../../../test/fake-kraken'));
 
-// Login goes over HTTP; these tests start from a stored session instead
-vi.mock('../../../api/auth-api', () => ({}));
+// The backend issues the token that opens it. Sign-in is not requested: these
+// tests start from a stored session
+vi.spyOn(globalThis, 'fetch').mockImplementation(() =>
+  Promise.resolve(Response.json({ result: { token: 'ws-token' } })),
+);
 
 function signIn() {
   localStorage.setItem(
@@ -27,7 +24,7 @@ function signIn() {
 
 beforeEach(() => {
   localStorage.clear();
-  useAuthStore.setState({
+  authStore.setState({
     session: null,
     isAuthenticated: false,
     isLoading: false,
@@ -45,7 +42,7 @@ describe('FooterContainer balances', () => {
     render(<FooterContainer />);
 
     act(() => {
-      useAuthStore.setState({ isLoading: true });
+      authStore.setState({ isLoading: true });
     });
 
     expect(
@@ -55,10 +52,10 @@ describe('FooterContainer balances', () => {
 
   it('showsLoadingPlaceholder_onFirstPaintBeforeSessionRestores', () => {
     signIn();
-    useAuthStore.setState(useAuthStore.getInitialState(), true);
+    authStore.setState(authStore.getInitialState(), true);
 
     // Server rendering runs no effects, so this is the markup before
-    // initialize()
+    // restoreSession()
     const html = renderToStaticMarkup(<FooterContainer />);
 
     expect(html).toContain('aria-label="Loading account"');
@@ -75,13 +72,11 @@ describe('FooterContainer balances', () => {
     ).toBeTruthy();
   });
 
-  it('listsBalances_whenUpdateArrives', () => {
+  it('listsBalances_whenUpdateArrives', async () => {
     signIn();
     render(<FooterContainer />);
 
-    act(() => {
-      balances$.next({ data: [{ asset: 'BTC', balance: 1.5 }] });
-    });
+    await publish('balances', { data: [{ asset: 'BTC', balance: 1.5 }] });
 
     expect(screen.getByRole('cell', { name: 'BTC' })).toBeTruthy();
     expect(screen.getByRole('cell', { name: '1.5' })).toBeTruthy();
@@ -108,9 +103,7 @@ describe('FooterContainer orders and trades', () => {
     const user = userEvent.setup();
     render(<FooterContainer />);
 
-    act(() => {
-      executions$.next({ type: 'snapshot', data: [ORDER] });
-    });
+    await publish('executions', { type: 'snapshot', data: [ORDER] });
     await user.click(screen.getByRole('button', { name: 'Open orders' }));
 
     expect(screen.getByRole('cell', { name: 'ETH/USD' })).toBeTruthy();
@@ -122,24 +115,22 @@ describe('FooterContainer orders and trades', () => {
     const user = userEvent.setup();
     render(<FooterContainer />);
 
-    act(() => {
-      executions$.next({ type: 'snapshot', data: [ORDER] });
-      executions$.next({
-        type: 'update',
-        data: [
-          {
-            ...ORDER,
-            exec_type: 'trade',
-            exec_id: 'T1',
-            last_price: 4000,
-            last_qty: 3,
-            cost: 12000,
-            fees: [{ asset: 'USD', qty: 4.8 }],
-            cum_qty: 3,
-            order_status: 'filled',
-          },
-        ],
-      });
+    await publish('executions', { type: 'snapshot', data: [ORDER] });
+    await publish('executions', {
+      type: 'update',
+      data: [
+        {
+          ...ORDER,
+          exec_type: 'trade',
+          exec_id: 'T1',
+          last_price: 4000,
+          last_qty: 3,
+          cost: 12000,
+          fees: [{ asset: 'USD', qty: 4.8 }],
+          cum_qty: 3,
+          order_status: 'filled',
+        },
+      ],
     });
 
     await user.click(screen.getByRole('button', { name: 'Open orders' }));

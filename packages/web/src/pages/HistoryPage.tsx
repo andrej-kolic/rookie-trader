@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { HistoryFilters } from '../components/HistoryFilters';
 import { TradeHistoryContainer } from '../containers/TradeHistoryContainer';
 import { PAIR_PARAM } from '../containers/TradingPairSelectorContainer/use-trading-pair-url-sync';
-import { parseTradeHistoryFilter } from '../domain/TradeHistoryFilter';
+import { parseTradeHistoryFilter } from '@repo/core';
 import { pageHref, useRoute } from '../hooks/use-route';
 
 /**

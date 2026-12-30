@@ -41,6 +41,10 @@
 			"path": "packages/commons"
 		},
 		{
+			"name": "📦 @repo/core",
+			"path": "packages/core"
+		},
+		{
 			"name": "📦 @repo/dev-tools",
 			"path": "packages/dev-tools"
 		},

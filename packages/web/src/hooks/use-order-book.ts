@@ -1,11 +1,11 @@
 import { useEffect, useState, useRef } from 'react';
-import { subscribeToOrderBook } from '../api/kraken-ws-api';
 import {
   mapOrderBook,
   mergeOrderBookUpdate,
-} from '../mappers/order-book-mapper';
-import { toError } from '../utils/error-utils';
-import type { OrderBook } from '../domain/OrderBook';
+  type OrderBook,
+  subscribeToOrderBook,
+  toError,
+} from '@repo/core';
 import type { Subscription } from 'rxjs';
 
 const THROTTLE_MS = 500; // Max 2 updates per second

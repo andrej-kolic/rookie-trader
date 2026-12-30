@@ -5,6 +5,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     clearMocks: true,
+    env: { APP_REACT_KRAKEN_PROXY_URL: 'https://api.test' },
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['./test/setup.ts'],
     coverage: {

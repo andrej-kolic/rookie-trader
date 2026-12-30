@@ -3,7 +3,6 @@ import './app/logging';
 import React, { useState } from 'react';
 import { useAuth } from './hooks/use-auth';
 import { useRoute } from './hooks/use-route';
-import * as authService from './services/auth-service';
 
 import '@repo/ui/fonts';
 import './styles.css';
@@ -19,13 +18,13 @@ export function WebApp(_props: {
   children: React.ReactNode;
   href: string;
 }): React.JSX.Element {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, logout } = useAuth();
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const { page } = useRoute();
   const s = appLayout({ page });
 
   const handleLogout = () => {
-    void authService.logout();
+    void logout();
   };
 
   return (

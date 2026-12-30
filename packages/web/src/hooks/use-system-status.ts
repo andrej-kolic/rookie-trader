@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { Subscription } from 'rxjs';
 import { getLogger } from '@repo/commons';
-import { subscribeToStatus } from '../api/kraken-ws-api';
-import { mapSystemStatus } from '../mappers/system-status-mapper';
-import { toError } from '../utils/error-utils';
-import { SystemStatus } from '../domain/SystemStatus';
+import {
+  mapSystemStatus,
+  subscribeToStatus,
+  SystemStatus,
+  toError,
+} from '@repo/core';
 
 const log = getLogger('web:hooks:use-system-status');
 

@@ -1,23 +1,16 @@
 import React from 'react';
-import { NEVER } from 'rxjs';
 import { render, screen } from '@testing-library/react';
 import { OrderBookDisplayContainer } from '../OrderBookDisplayContainer';
 import { TickerDisplayContainer } from '../TickerDisplayContainer';
 import { PriceChartContainer } from '../PriceChartContainer';
-import { useTradingStore } from '../../state/trading-store';
+import { tradingStore } from '../../stores/trading';
 
 // Market data comes from Kraken over WebSocket and HTTP
-vi.mock('../../api/kraken-ws-api', () => ({
-  subscribeToOrderBook: () => NEVER,
-  subscribeToTicker: () => NEVER,
-}));
-vi.mock('../../api/kraken-rest-api', () => ({
-  fetchOHLC: () => new Promise(() => undefined),
-}));
+vi.mock('ts-kraken', () => import('../../../test/fake-kraken'));
 
 describe('market data while markets are loading', () => {
   beforeEach(() => {
-    useTradingStore.setState({ selectedPair: null });
+    tradingStore.setState({ selectedPair: null });
   });
 
   it('showsOrderBookPlaceholder_whenNoPairYet', () => {

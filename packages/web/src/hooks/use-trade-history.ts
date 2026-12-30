@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { streamTrades, type TradesQuery } from '../api/trade-history-api';
-import type { HistoricalTrade } from '../domain/HistoricalTrade';
 import {
   getNextDay,
+  type HistoricalTrade,
+  mapHistoricalTrade,
+  streamTrades,
+  toError,
   type TradeHistoryFilter,
-} from '../domain/TradeHistoryFilter';
-import { mapHistoricalTrade } from '../mappers/historical-trade-mapper';
-import { toError } from '../utils/error-utils';
+  type TradesQuery,
+} from '@repo/core';
+import { apiBaseUrl } from '../config/api';
 
 const TRADES_PER_REQUEST = 10_000;
 
@@ -168,6 +170,7 @@ export function useTradeHistory({ market, from, to, at }: TradeHistoryFilter) {
 
       try {
         for await (const rows of streamTrades(
+          apiBaseUrl,
           getQuery(direction, limit),
           signal,
         )) {

@@ -1,0 +1,28 @@
+{
+  "name": "@repo/core",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "oxlint --type-aware",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check:type": "tsc --noEmit -p tsconfig.lib.json && tsc --noEmit -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@repo/commons": "workspace:*",
+    "rxjs": "catalog:",
+    "ts-kraken": "catalog:",
+    "zustand": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/oxlint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "vitest": "catalog:"
+  }
+}

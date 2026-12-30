@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react';
-import { TradingPair } from '../../../domain/TradingPair';
-import { useTradingStore } from '../../../state/trading-store';
+import { TradingPair } from '@repo/core';
+import { tradingStore } from '../../../stores/trading';
 import { useTradingPairUrlSync } from '../use-trading-pair-url-sync';
 
 function createPair(base: string, quote: string) {
@@ -39,12 +39,12 @@ function renderSync(url: string) {
   });
 }
 
-const selectedId = () => useTradingStore.getState().selectedPair?.id;
+const selectedId = () => tradingStore.getState().selectedPair?.id;
 const urlPair = () => new URLSearchParams(window.location.search).get('pair');
 
 describe('useTradingPairUrlSync', () => {
   beforeEach(() => {
-    useTradingStore.setState({ selectedPair: null });
+    tradingStore.setState({ selectedPair: null });
   });
 
   it('selectsBtcUsd_whenUrlHasNoPair', () => {

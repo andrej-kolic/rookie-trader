@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react';
-import { subscribeToTicker } from '../api/kraken-ws-api';
-import { mapTicker } from '../mappers/ticker-mapper';
-import { toError } from '../utils/error-utils';
-import type { Ticker } from '../domain/Ticker';
+import { mapTicker, subscribeToTicker, type Ticker, toError } from '@repo/core';
 import type { Subscription } from 'rxjs';
 
 export interface TickerState {

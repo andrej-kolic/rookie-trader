@@ -3,14 +3,9 @@ import {
   clearRequests,
   countRequests,
   getRequest,
-} from '../../api/__test__/fake-trade-stream';
-import type { TradeHistoryFilter } from '../../domain/TradeHistoryFilter';
+} from '../../../test/fake-trade-server';
+import type { TradeHistoryFilter } from '@repo/core';
 import { MAX_TRADES, useTradeHistory } from '../use-trade-history';
-
-// Trades come from the server; each request waits for what the test sends
-vi.mock('../../api/trade-history-api', () =>
-  vi.importActual<object>('../../api/__test__/fake-trade-stream'),
-);
 
 const MARCH: TradeHistoryFilter = {
   market: 'BTC/USD',
@@ -18,6 +13,7 @@ const MARCH: TradeHistoryFilter = {
   to: '2026-03-31',
 };
 const PIECE = 10_000;
+const BROKEN = 'The connection broke before all trades arrived.';
 
 function renderHistory(filter = MARCH) {
   const { result, rerender } = renderHook(useTradeHistory, {
@@ -100,7 +96,7 @@ describe('useTradeHistory', () => {
   it('requestsOnlyTheMissingTrades_whenRetriedAfterAnError', async () => {
     const history = renderHistory();
     await getRequest(0).send({ rows: 3 });
-    await getRequest(0).send({ error: 'Broken' });
+    await getRequest(0).send({ breaks: true });
 
     history.loadMore();
     expect(countRequests()).toBe(1);
@@ -208,12 +204,12 @@ describe('useTradeHistory after a jump', () => {
     const history = renderHistory(JUMP);
     await answer(LATER, 2);
     await getRequest(EARLIER).send({ rows: 3 });
-    await getRequest(EARLIER).send({ error: 'Broken' });
+    await getRequest(EARLIER).send({ breaks: true });
     expect(history.current()).toMatchObject({
       laterCount: 2,
       earlierCount: 3,
       earlierReserved: PIECE,
-      error: { message: 'Broken' },
+      error: { message: BROKEN },
     });
 
     history.retry();
