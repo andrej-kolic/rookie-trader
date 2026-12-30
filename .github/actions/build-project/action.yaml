@@ -125,7 +125,7 @@ runs:
         TASKS=""
 
         if [ "$RUN_BUILD" = "true" ]; then
-          TASKS="build"
+          TASKS="build check:page-split"
         fi
 
         if [ "$CHECK_TYPE" = "true" ]; then

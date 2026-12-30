@@ -145,7 +145,7 @@ Pages are [TanStack Router](https://tanstack.com/router) files in `packages/web/
 - **The address decides which pair is open.** Picking a market changes the address. The Trade page then puts the pair in the store of the selected pair, which the order book, chart and ticker read. `BTC/USD` is written `BTC-USD`, because a `/` would start a new part of the address.
 - **The pair opened last is remembered per tab**, in `sessionStorage` (`rookie-trader-last-pair`). The Trade link on History and `/` lead to it, also after a reload.
 - **Old links still work.** `/` redirects links from before the pages had addresses: `/?pair=BTC/USD` to `/BTC-USD`, and `/#/history?market=BTC/USD` to `/history?market=BTC/USD`.
-- **Each page loads in its own file**, so opening Trade does not download History.
+- **Each page loads in its own file**, so opening Trade does not download History. `pnpm check:page-split` builds all three apps and fails when a page ends up in the files that load first. It finds the pages by their [test IDs](test-ids.md).
 - **The web server must send `index.html` for an address without a file**, or reloading `/history` shows a 404 page. The dev and preview servers do.
 
 Why: [T0015-file-based-routing](template/decisions/T0015-file-based-routing.md).

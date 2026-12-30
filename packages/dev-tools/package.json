@@ -10,7 +10,8 @@
     "./config/package-dir": "./config/package-dir.ts"
   },
   "bin": {
-    "dev-tools-app-target": "./bin/app-target.js"
+    "dev-tools-app-target": "./bin/app-target.js",
+    "dev-tools-check-page-split": "./bin/check-page-split.js"
   },
   "scripts": {
     "lint": "oxlint --type-aware",

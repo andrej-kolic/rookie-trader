@@ -127,6 +127,7 @@ Placing and cancelling orders is not built yet.
 
 ### Quality Checks
 
+- `pnpm check:page-split`: Build the three apps and check that each page loads in its own file.
 - `pnpm quality-checks`: Run every check below, plus dependency versions, format, types, lint and tests.
 - `pnpm check:unused`: Find unused files, dependencies and exports with Knip.
 - `pnpm check:links`: Find broken links between Markdown files, except in `docs/template/`.

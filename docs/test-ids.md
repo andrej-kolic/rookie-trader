@@ -1,6 +1,6 @@
 # Test IDs
 
-The `data-testid` of each page region, which `pnpm browser` finds it by. When to add one: [Component validation contract](template/component-validation-contract.md).
+The `data-testid` of each page region, which `pnpm browser` and `pnpm check:page-split` find it by. When to add one: [Component validation contract](template/component-validation-contract.md).
 
 | `data-testid`  | Component                            | File                                               |
 | -------------- | ------------------------------------ | -------------------------------------------------- |

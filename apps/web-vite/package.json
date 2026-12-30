@@ -12,6 +12,7 @@
     "lint": "oxlint --type-aware",
     "preview": "vite preview --configLoader runner",
     "check:type": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "check:page-split": "dev-tools-check-page-split dist @repo/web/tooling",
     "clear:dist": "rm -rf ./dist"
   },
   "dependencies": {

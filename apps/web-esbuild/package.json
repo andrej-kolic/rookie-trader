@@ -16,6 +16,7 @@
     "lint": "oxlint --type-aware",
     "preview": "tsx ./scripts/preview.ts",
     "check:type": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "check:page-split": "dev-tools-check-page-split dist @repo/web/tooling",
     "clear:output": "rm -rf ./dev",
     "clear:dist": "rm -rf ./dist"
   },
