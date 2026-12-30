@@ -1,5 +1,5 @@
 import { loadEnvironmentVariables } from '@repo/dev-tools/config/environment';
-import { appCoreEnvDir } from '@repo/dev-tools/config/paths';
+import { webEnvDir } from '@repo/dev-tools/config/paths';
 import * as esbuild from 'esbuild';
 import util from 'util';
 import { copy } from 'esbuild-plugin-copy';
@@ -19,16 +19,14 @@ if (!process.env.BUILD_ENVIRONMENT) {
 
 const BUILD_DIR = 'dist';
 const publicDir = path.join(
-  path.dirname(
-    path.dirname(fileURLToPath(import.meta.resolve('@repo/app-core'))),
-  ),
+  path.dirname(path.dirname(fileURLToPath(import.meta.resolve('@repo/web')))),
   'public',
   '**',
   '*',
 );
 
 const environmentVariables = loadEnvironmentVariables({
-  envDir: appCoreEnvDir,
+  envDir: webEnvDir,
   buildEnvironment: process.env.BUILD_ENVIRONMENT,
   customEnvVars: {
     BUNDLER: 'app-esbuild',

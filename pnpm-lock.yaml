@@ -323,9 +323,9 @@ importers:
 
   apps/app-esbuild:
     dependencies:
-      '@repo/app-core':
+      '@repo/web':
         specifier: workspace:*
-        version: link:../../packages/app-core
+        version: link:../../packages/web
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -363,9 +363,9 @@ importers:
 
   apps/app-vite:
     dependencies:
-      '@repo/app-core':
+      '@repo/web':
         specifier: workspace:*
-        version: link:../../packages/app-core
+        version: link:../../packages/web
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -400,9 +400,9 @@ importers:
 
   apps/app-webpack:
     dependencies:
-      '@repo/app-core':
+      '@repo/web':
         specifier: workspace:*
-        version: link:../../packages/app-core
+        version: link:../../packages/web
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -533,73 +533,6 @@ importers:
       netlify-cli:
         specifier: 23.9.1
         version: 23.9.1(@types/express@4.17.25)(@types/node@26.6.12)(picomatch@4.0.7)(supports-color@10.2.2)
-
-  packages/app-core:
-    dependencies:
-      '@repo/ui':
-        specifier: workspace:*
-        version: link:../ui
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-      rxjs:
-        specifier: 7.8.2
-        version: 7.8.2
-      tailwind-merge:
-        specifier: 'catalog:'
-        version: 3.7.0
-      tailwind-variants:
-        specifier: 'catalog:'
-        version: 3.3.1(tailwind-merge@3.7.0)(tailwindcss@4.3.5)
-      tailwindcss:
-        specifier: 'catalog:'
-        version: 4.3.5
-      ts-kraken:
-        specifier: 4.0.14
-        version: 4.0.14(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
-      zustand:
-        specifier: 5.1.0
-        version: 5.1.0(@types/react@19.3.4)(react@19.3.1)
-    devDependencies:
-      '@repo/oxlint-config':
-        specifier: workspace:*
-        version: link:../oxlint-config
-      '@repo/typescript-config':
-        specifier: workspace:*
-        version: link:../typescript-config
-      '@testing-library/dom':
-        specifier: 'catalog:'
-        version: 10.4.2
-      '@testing-library/jest-dom':
-        specifier: 'catalog:'
-        version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2(@types/node@26.6.12)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))
-      '@testing-library/react':
-        specifier: 'catalog:'
-        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@testing-library/user-event':
-        specifier: 'catalog:'
-        version: 14.6.1(@testing-library/dom@10.4.2)
-      '@turbo/gen':
-        specifier: 'catalog:'
-        version: 2.11.17(@types/node@26.6.12)
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.12
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-      jsdom:
-        specifier: 'catalog:'
-        version: 31.3.0
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@types/node@26.6.12)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
 
   packages/browser-capture:
     dependencies:
@@ -780,6 +713,73 @@ importers:
       react:
         specifier: 'catalog:'
         version: 19.3.1
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
+
+  packages/web:
+    dependencies:
+      '@repo/ui':
+        specifier: workspace:*
+        version: link:../ui
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      rxjs:
+        specifier: 7.8.2
+        version: 7.8.2
+      tailwind-merge:
+        specifier: 'catalog:'
+        version: 3.7.0
+      tailwind-variants:
+        specifier: 'catalog:'
+        version: 3.3.1(tailwind-merge@3.7.0)(tailwindcss@4.3.5)
+      tailwindcss:
+        specifier: 'catalog:'
+        version: 4.3.5
+      ts-kraken:
+        specifier: 4.0.14
+        version: 4.0.14(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
+      zustand:
+        specifier: 5.1.0
+        version: 5.1.0(@types/react@19.3.4)(react@19.3.1)
+    devDependencies:
+      '@repo/oxlint-config':
+        specifier: workspace:*
+        version: link:../oxlint-config
+      '@repo/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@testing-library/dom':
+        specifier: 'catalog:'
+        version: 10.4.2
+      '@testing-library/jest-dom':
+        specifier: 'catalog:'
+        version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2(@types/node@26.6.12)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))
+      '@testing-library/react':
+        specifier: 'catalog:'
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@testing-library/user-event':
+        specifier: 'catalog:'
+        version: 14.6.1(@testing-library/dom@10.4.2)
+      '@turbo/gen':
+        specifier: 'catalog:'
+        version: 2.11.17(@types/node@26.6.12)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+      jsdom:
+        specifier: 'catalog:'
+        version: 31.3.0
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))

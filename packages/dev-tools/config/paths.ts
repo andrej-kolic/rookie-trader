@@ -10,8 +10,8 @@ const __dirname = process.cwd();
 
 const pathResolve = (pathEntry: string) => path.resolve(__dirname, pathEntry);
 
-const appCorePublic = pathResolve('./node_modules/@repo/app-core/public');
+const webPublic = pathResolve('./node_modules/@repo/web/public');
 const distPath = pathResolve('./dist');
-const appCoreEnvDir = pathResolve('./node_modules/@repo/app-core/');
+const webEnvDir = pathResolve('./node_modules/@repo/web/');
 
-export { appCorePublic, appCoreEnvDir, distPath, workspaceRoot };
+export { webPublic, webEnvDir, distPath, workspaceRoot };

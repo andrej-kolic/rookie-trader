@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import { AppCore } from '@repo/app-core';
+import { WebApp } from '@repo/web';
 import './index.css';
 
 const rootNode = document.getElementById('app');
@@ -9,7 +9,7 @@ if (!rootNode) {
 }
 
 createRoot(rootNode).render(
-  <AppCore href="#" title="app-webpack">
+  <WebApp href="#" title="app-webpack">
     Content!
-  </AppCore>,
+  </WebApp>,
 );

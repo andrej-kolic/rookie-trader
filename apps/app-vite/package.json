@@ -15,7 +15,7 @@
     "clear:output": "rm -rf ./dist"
   },
   "dependencies": {
-    "@repo/app-core": "workspace:*",
+    "@repo/web": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

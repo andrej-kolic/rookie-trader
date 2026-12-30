@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { AppCore } from '@repo/app-core';
+import { WebApp } from '@repo/web';
 import './index.css';
 // import './index.html';
 
@@ -12,8 +12,8 @@ if (!root) {
 
 ReactDOM.createRoot(root).render(
   <React.StrictMode>
-    <AppCore title="app-esbuild" href="#">
+    <WebApp title="app-esbuild" href="#">
       <div>trt</div>
-    </AppCore>
+    </WebApp>
   </React.StrictMode>,
 );

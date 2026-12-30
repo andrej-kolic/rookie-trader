@@ -4,11 +4,11 @@ How the app is put together and why. For what each part of the page does, see [F
 
 ## Packages
 
-The app lives in `packages/app-core`, a React library. Three thin apps (`apps/app-vite`, `apps/app-webpack`, `apps/app-esbuild`) bundle the same library with different tools. Presentational components live in `packages/ui` (`@repo/ui`) and are developed in Storybook (`apps/ui-storybook`); they take formatted strings as props and know nothing about Kraken.
+The app lives in `packages/web`, a React library. Three thin apps (`apps/app-vite`, `apps/app-webpack`, `apps/app-esbuild`) bundle the same library with different tools. Presentational components live in `packages/ui` (`@repo/ui`) and are developed in Storybook (`apps/ui-storybook`); they take formatted strings as props and know nothing about Kraken.
 
-## Layers in app-core
+## Layers in `packages/web`
 
-Data flows from Kraken inward, then out to the UI. Each layer only imports the ones listed above it. Paths are relative to `packages/app-core/src/`.
+Data flows from Kraken inward, then out to the UI. Each layer only imports the ones listed above it. Paths are relative to `packages/web/src/`.
 
 | Layer      | Folder        | Job                                                                                                                                                                                          |
 | ---------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -46,7 +46,7 @@ When you measure memory on the History page, turn off the React Developer Tools 
 
 ## Sign-in
 
-Kraken's private REST API sends no CORS headers, so a browser page cannot call it directly. Sign-in therefore goes through **kraken-proxy**, a small backend kept outside this repo. Its URL is set by `APP_REACT_KRAKEN_PROXY_URL` in `packages/app-core/.env.*`.
+Kraken's private REST API sends no CORS headers, so a browser page cannot call it directly. Sign-in therefore goes through **kraken-proxy**, a small backend kept outside this repo. Its URL is set by `APP_REACT_KRAKEN_PROXY_URL` in `packages/web/.env.*`.
 
 1. The login dialog sends the API key and secret to the proxy's `POST /login`.
 2. The proxy encrypts them into a token and returns it. It stores nothing, so the token is the session.
@@ -62,6 +62,6 @@ Tailwind v4, with theme colours defined as CSS tokens and component variants wri
 
 ## Pages
 
-`AppCore` shows one of the components in `pages/`, chosen by `hooks/use-route.ts` from the part of the URL after `#`: `#/history` opens History, anything else opens Trade. Leaving Trade closes its subscriptions.
+`WebApp` shows one of the components in `pages/`, chosen by `hooks/use-route.ts` from the part of the URL after `#`: `#/history` opens History, anything else opens Trade. Leaving Trade closes its subscriptions.
 
 The page name comes after `#` because the site is hosted as plain files. There is no file for an address such as `/history`, so reloading it would show the 404 page.

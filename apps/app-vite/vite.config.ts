@@ -6,7 +6,7 @@ import path from 'path';
 
 const debuglog = util.debuglog('app-vite');
 
-import { appCorePublic, appCoreEnvDir } from '@repo/dev-tools/config/paths';
+import { webPublic, webEnvDir } from '@repo/dev-tools/config/paths';
 import pkg from './package.json' with { type: 'json' };
 
 // NOTE on environments: Vite's mode should be set to the same as
@@ -32,7 +32,7 @@ export default defineConfig((configEnv) => {
     // behavior is same as in getEnvVariables()
     // NOTE: alternatively use loadEnvironmentVariables for consistency across
     // all apps
-    envDir: appCoreEnvDir,
+    envDir: webEnvDir,
     envPrefix: 'APP_REACT',
     define: {
       'import.meta.env.BUNDLER': JSON.stringify('app-vite'),
@@ -45,7 +45,7 @@ export default defineConfig((configEnv) => {
 
     plugins: [react(), tailwindcss()],
 
-    publicDir: appCorePublic,
+    publicDir: webPublic,
 
     server: { port: pkg.devPort },
     preview: { port: pkg.previewPort },

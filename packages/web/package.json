@@ -1,5 +1,5 @@
 {
-  "name": "@repo/app-core",
+  "name": "@repo/web",
   "version": "0.0.0",
   "type": "module",
   "main": "./src/index.tsx",

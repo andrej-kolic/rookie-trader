@@ -29,7 +29,7 @@ catalog:
   '@tailwindcss/vite': 4.3.5
   '@tailwindcss/postcss': 4.3.5
   postcss: 8.5.35
-  # Class names (@repo/app-core, @repo/ui)
+  # Class names (@repo/web, @repo/ui)
   tailwind-merge: 3.7.0
   tailwind-variants: 3.3.1
 

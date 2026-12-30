@@ -68,7 +68,6 @@ Placing and cancelling orders is not built yet.
 
 ### Packages
 
-- **`app-core`**: Core React application logic (developed as a library).
 - **`browser-tools`**: CLI that checks the running page (`pnpm browser snapshot`, `validate`, `read`): [commands](packages/browser-tools/README.md).
 - **`browser-capture`**: CLI that records network requests, traces and load speed (`pnpm capture`): [commands](packages/browser-capture/README.md).
 - **`commons`**: Shared utility library (built with tsdown).
@@ -76,6 +75,7 @@ Placing and cancelling orders is not built yet.
 - **`@repo/ui`**: Shared React component library.
 - **`@repo/oxlint-config`**: Shared oxlint configurations.
 - **`@repo/typescript-config`**: Shared TypeScript configurations.
+- **`web`**: The React app, which the three apps above bundle.
 
 ### Infrastructure
 

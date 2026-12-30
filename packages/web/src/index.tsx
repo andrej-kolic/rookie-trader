@@ -11,7 +11,7 @@ import { LoginContainer } from './containers/LoginContainer';
 import { HistoryPage } from './pages/HistoryPage';
 import { TradePage } from './pages/TradePage';
 
-export function AppCore(_props: {
+export function WebApp(_props: {
   className?: string;
   title: string;
   children: React.ReactNode;
