@@ -3,11 +3,7 @@ import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 import CopyWebpackPlugin from 'copy-webpack-plugin';
 import webpack from 'webpack';
 import { loadEnvironmentVariables } from '@repo/dev-tools/config/environment';
-import {
-  appCorePublic,
-  appCoreEnvDir,
-  distPath,
-} from '@repo/dev-tools/config/paths';
+import { webPublic, webEnvDir, distPath } from '@repo/dev-tools/config/paths';
 
 import 'webpack-dev-server';
 import util from 'util';
@@ -41,11 +37,12 @@ const webpackConfig = (
   }
 
   const environmentVariables = loadEnvironmentVariables({
-    envDir: appCoreEnvDir,
+    envDir: webEnvDir,
     buildEnvironment: process.env.BUILD_ENVIRONMENT,
     customEnvVars: {
       BUNDLER: 'app-webpack',
       MODE: options.mode, // should be set to 'development' or 'production'
+      PROD: options.mode === 'production',
     },
   });
 
@@ -93,7 +90,7 @@ const webpackConfig = (
       new CopyWebpackPlugin({
         patterns: [
           {
-            from: appCorePublic,
+            from: webPublic,
             to: distPath,
           },
         ],

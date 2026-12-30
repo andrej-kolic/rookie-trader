@@ -46,7 +46,8 @@ body {
 /* Tailwind colour names for the tokens above, e.g. `bg-surface`,
    `text-muted`, `border-border`, `text-rise`. `inline` keeps them resolving
    through the --theme-* variables. Takes effect only when imported from a
-   Tailwind entry stylesheet (app-core's styles.css, Storybook's preview.css). */
+   Tailwind entry stylesheet (@repo/web's styles.css, Storybook's
+   preview.css). */
 @theme inline {
   --color-void: var(--theme-void);
   --color-bg: var(--theme-bg);

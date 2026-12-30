@@ -4,49 +4,108 @@ How the app is put together and why. For what each part of the page does, see [F
 
 ## Packages
 
-The app lives in `packages/app-core`, a React library. Three thin apps (`apps/app-vite`, `apps/app-webpack`, `apps/app-esbuild`) bundle the same library with different tools. Presentational components live in `packages/ui` (`@repo/ui`) and are developed in Storybook (`apps/ui-storybook`); they take formatted strings as props and know nothing about Kraken.
+- **`packages/core`** (`@repo/core`) holds everything that needs no React and no browser: Kraken's streams, backend calls, models and stores. It is plain TypeScript, so a mobile app or a CLI could use it too. A browser or Node API used in it fails `pnpm check:type` or `pnpm lint`. Why: [T0019-shared-core-package](template/decisions/T0019-shared-core-package.md).
+- **`packages/web`** (`@repo/web`) is the React app. Three thin apps (`apps/app-vite`, `apps/app-webpack`, `apps/app-esbuild`) bundle it with different tools.
+- **`packages/ui`** (`@repo/ui`) holds the presentational components, developed in Storybook (`apps/ui-storybook`). They take formatted strings as props and know nothing about Kraken.
+- **`packages/client-types`** (`@repo/client-types`) lists the environment variables a build accepts ([Environment variables](#environment-variables)).
 
-## Layers in app-core
+Data flows from Kraken through `core`, then `web`'s hooks, then `ui`.
 
-Data flows from Kraken inward, then out to the UI. Each layer only imports the ones listed above it. Paths are relative to `packages/app-core/src/`.
+## Inside `packages/core`
 
-| Layer      | Folder        | Job                                                                                                                                                                                          |
-| ---------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| API        | `api/`        | Talks to Kraken (`kraken-ws-api.ts`, `kraken-rest-api.ts`) and the backend (`auth-api.ts` for sign-in, `trade-history-api.ts` for past trades). Returns Kraken's own types from `ts-kraken`. |
-| Domain     | `domain/`     | Classes with business methods, no framework code: `TradingPair`, `Ticker`, `OrderBook`, `Candle`, `SystemStatus`, `AuthSession`, `Balance`, `Order`, `Trade`.                                |
-| Mappers    | `mappers/`    | Turn Kraken responses into domain objects; merge incremental updates.                                                                                                                        |
-| State      | `state/`      | Zustand stores: the selected pair, the auth session. Setters only.                                                                                                                           |
-| Services   | `services/`   | Business logic that isn't tied to React: `auth-service.ts` (login, logout, session storage).                                                                                                 |
-| Hooks      | `hooks/`      | Open and close subscriptions for React components; return domain objects plus `loading` and `error`.                                                                                         |
-| Containers | `containers/` | Map domain objects to `@repo/ui` props.                                                                                                                                                      |
+One folder per feature in `packages/core/src/`. Other packages import only what `index.ts` exports.
+
+| Folder           | What it holds                                                                                              |
+| ---------------- | ---------------------------------------------------------------------------------------------------------- |
+| `kraken/`        | The connection to Kraken's WebSocket: `kraken-ws-api.ts` (reconnecting streams)                            |
+| `markets/`       | `watchTradingPairs`, `TradingPair`, and the store of the selected pair                                     |
+| `ticker/`        | `watchTicker`, `Ticker`                                                                                    |
+| `order-book/`    | `watchOrderBook`, `OrderBook` and `OrderBookLevel`, and how an update is merged into the book              |
+| `candles/`       | `candleQueries`, `Candle`, and how new candles are merged into the loaded ones                             |
+| `trade-history/` | Past trades: `createTradeHistory`, `tradeHistoryQueries`, `HistoricalTrade`, the History page's filter     |
+| `account/`       | `watchBalances`, `watchExecutions`, `Balance`, `Order`, `Trade`                                            |
+| `auth/`          | Sign-in: the backend requests, `AuthSession`, and the store that signs in, signs out and saves the session |
+| `system-status/` | `watchSystemStatus`, `SystemStatus`                                                                        |
+
+A `…-mapper.ts` file turns Kraken's or the backend's data into these models. What differs per client is passed in: the backend's URL to each function that calls it, the session's token to the account streams, and the storage to `createAuthStore`.
+
+## Inside `packages/web`
+
+Paths are relative to `packages/web/src/`.
+
+| Folder        | What it holds                                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `config/`     | Values set when the app is built, such as the backend's URL                                                        |
+| `stores/`     | The app's one instance of each `core` store, and the hook that reads it. The sign-in store saves to `localStorage` |
+| `hooks/`      | Read `core`'s streams and requests for React components; return models plus `loading` and `error`                  |
+| `containers/` | Map models to `@repo/ui` props                                                                                     |
+| `pages/`      | The Trade and History pages                                                                                        |
+
+## Environment variables
+
+`APP_REACT_*` values come from `packages/web/.env*` or the shell, and are built into the JavaScript the browser downloads, so never put a secret in one. Every build and dev server first checks them against `packages/client-types/env-schema.ts`, and stops when one is missing, wrong or not in that file:
+
+```
+✖ must be a URL such as https://api.example.com
+  → at APP_REACT_KRAKEN_PROXY_URL
+```
+
+To add a variable, set it in the env file, then add it to `env-schema.ts`, to `packages/web/src/config/environment.ts`, and to `globalEnv` in `turbo.json`. After changing an env file, stop the dev server and start it again; pressing `r` in Vite keeps the old values. Why: [T0007-env-validated-at-build](template/decisions/T0007-env-validated-at-build.md).
 
 ## Live data
 
-Live data comes over Kraken's WebSocket v2 API through `ts-kraken`, as RxJS observables. The price chart is the exception: it polls Kraken's REST OHLC endpoint.
+Live data comes over Kraken's WebSocket v2 API through `ts-kraken`, as RxJS observables. The price chart is the exception: it polls Kraken's REST OHLC endpoint ([Requests](#requests)).
 
-- **Reconnects**: every subscription is wrapped by `withRetryAndShare` in `api/kraken-ws-api.ts`. It resubscribes 3 seconds after the socket fails or closes, and shares one socket subscription between components that ask for the same data.
-- **Snapshot, then updates**: the order book, instruments and executions channels first send a full snapshot, then changes. Mappers apply changes to the last known state; for the order book, a quantity of 0 removes a price level.
-- **Pair switch**: hooks drop the old pair's data when the selected pair changes, so the page never shows one pair's book under another's name.
+Each kind of data has one `watch…()` function in `core`, in its feature's `…-stream.ts` file (`account-streams.ts` for the account). It returns an observable of ready models, so any client can use it, and `web` reads it with one hook, `useStream`:
+
+```ts
+watchOrderBook('BTC/USD', 25).subscribe((book) =>
+  console.log(book.getSpread()),
+);
+
+const { data, loading, error } = useStream(
+  useMemo(() => watchTicker(symbol), [symbol]),
+);
+```
+
+- **Reconnects**: every stream is wrapped by `withReconnect` in `core`'s `kraken/kraken-ws-api.ts`. It resubscribes 3 seconds after the socket fails or closes, and logs a warning for each failure (and each subscribe, close and unsubscribe at `debug` level).
+- **Snapshot, then updates**: the order book, instruments, balances and executions channels first send a full snapshot, then changes. The stream applies each change to the last state, and starts again from Kraken's new snapshot after a reconnect. For the order book, a quantity of 0 removes a price level.
+- **Shared subscriptions**: subscribers to the same market data share one Kraken subscription, and a later one gets the latest value at once. Account streams are not shared: each `watchBalances` or `watchExecutions` call opens its own.
+- **One market per stream**: `ts-kraken` passes the messages of every subscribed market to each subscriber, so the ticker and order book streams keep only their own market's.
+- **Pair switch**: `useStream` drops the old stream's data when the stream changes, so the page never shows one pair's book under another's name.
+
+## Requests
+
+The candles and the total of past trades are plain requests, cached by [TanStack Query](https://tanstack.com/query/latest). Each is defined once in `core`, in its feature's `queries.ts`: what to request, how often, and the key it is cached under. Any client can use the definition; `web` reads it with `useQuery` in `hooks/`. Why: [T0037-query-definitions-in-core](template/decisions/T0037-query-definitions-in-core.md).
+
+- **Candles** (`candleQueries.list`): the first request loads the newest 721 candles, and each refresh only the new ones. Refreshes stop while the browser tab is hidden, and one runs when it is shown again. If more than 721 candles were missed, the new ones replace the old ones, so the chart never has a hole.
+- **Total of past trades** (`tradeHistoryQueries.count`): requested once per market and period, because the stored days are over and the total never changes.
+
+The backend's replies to sign-in, `GET /ws-token` and `GET /trades/count`, and the session saved in the browser, are checked with Zod before they are used. A wrong reply shows an error such as "The server did not send a sign-in token.", and a wrong saved session is removed, so the user signs in again. Single trades and Kraken's messages are not checked: there are thousands of them, and a check on each may be slow.
+
+A failed request is retried three times, over about 7 seconds, before the page shows that it failed. The chart keeps showing the error until a request succeeds or the user presses Retry. While the browser is offline, requests wait for the connection instead of failing.
+
+Data stays cached for five minutes after the page stops showing it, so going back to a pair shows its candles at once and then refreshes them.
 
 ## Past trades
 
 The History page reads `GET /trades` from the same backend as sign-in. The response has one JSON trade per line, and the page reads it while it is still arriving:
 
-1. `utils/json-lines.ts` reads the response in chunks. A chunk can end in the middle of a line, so the unfinished rest waits for the next chunk.
-2. `api/trade-history-api.ts` checks for the last line, `{"done":true}`. Without it the response broke off, even if it looks complete, and the page shows an error.
-3. `hooks/use-trade-history.ts` collects the trades. It requests 10,000 at a time, each request continuing after the time and id of the last trade, and the table asks for more 2,000 rows before the end. A jump requests the trades before and after that time in parallel. Earlier trades arrive newest first, so the ones next to the jump time show up at once. Their rows are reserved when the request starts and show "…" until the trade arrives, because adding rows above in many small steps would move the scroll position each time. Reserved rows that stay unused are removed at the start of the period. A new market or period aborts the requests, so trades of the old one never appear.
+1. `core`'s `trade-history/json-lines.ts` reads the response in chunks. A chunk can end in the middle of a line, so the unfinished rest waits for the next chunk.
+2. `core`'s `trade-history/trade-history-api.ts` checks for the last line, `{"done":true}`. Without it the response broke off, even if it looks complete, and the page shows an error.
+3. `createTradeHistory`, in `core`'s `trade-history/trade-history.ts`, collects the trades, and `web` reads them with `useTradeHistory`. It requests 10,000 at a time, each request continuing after the time and id of the last trade, and the table asks for more 2,000 rows before the end. A jump requests the trades before and after that time in parallel. Earlier trades arrive newest first, so the ones next to the jump time show up at once. Their rows are reserved when the request starts and show "…" until the trade arrives, because adding rows above in many small steps would move the scroll position each time. Reserved rows that stay unused are removed at the start of the period. A new market or period aborts the requests, so trades of the old one never appear.
 
-The total in the period comes from a separate request, `GET /trades/count` (`hooks/use-trade-count.ts`), so a slow count never delays the trades.
+The total in the period comes from a separate request, `GET /trades/count` ([Requests](#requests)), so a slow count never delays the trades.
 
 ## Performance limits
 
-The order book can send many updates per second. Every update is merged into a ref, but React state changes at most twice per second (`THROTTLE_MS` in `hooks/use-order-book.ts`). The price chart keeps at most 1,000 candles (`MAX_CANDLES` in `mappers/candle-mapper.ts`). Past trades update the History table at most ten times per second (`UPDATE_INTERVAL_MS` in `hooks/use-trade-history.ts`), and the table draws only the rows on the screen. The list stops at 500,000 trades (`MAX_TRADES`), because browsers limit the height of a scrolling area.
+The order book can send many updates per second. Every update is merged into the book, but `watchOrderBook` emits it at most twice per second, unless the client passes another `intervalMs`; 0 emits every update. The price chart keeps at most 1,000 candles (`MAX_CANDLES` in `core`'s `candles/candle-mapper.ts`). `createTradeHistory` updates its state at most ten times per second while trades arrive, unless the client passes another `intervalMs`, and the History table draws only the rows on the screen. It has no limit on the number of trades unless the client passes `maxTrades`; `web` passes 500,000 (`MAX_TRADES` in `hooks/use-trade-history.ts`), because browsers limit the height of a scrolling area.
 
 When you measure memory on the History page, turn off the React Developer Tools extension or use an Incognito window. The extension keeps every row the table has removed, so DOM nodes grow past a million while scrolling. Without it they fall back to about 1,000.
 
 ## Sign-in
 
-Kraken's private REST API sends no CORS headers, so a browser page cannot call it directly. Sign-in therefore goes through **kraken-proxy**, a small backend kept outside this repo. Its URL is set by `APP_REACT_KRAKEN_PROXY_URL` in `packages/app-core/.env.*`.
+Kraken's private REST API sends no CORS headers, so a browser page cannot call it directly. Sign-in therefore goes through **kraken-proxy**, a small backend kept outside this repo. Its URL is set by `APP_REACT_KRAKEN_PROXY_URL` in `packages/web/.env.*`.
 
 1. The login dialog sends the API key and secret to the proxy's `POST /login`.
 2. The proxy encrypts them into a token and returns it. It stores nothing, so the token is the session.
@@ -56,12 +115,20 @@ Kraken's private REST API sends no CORS headers, so a browser page cannot call i
 
 Logout clears the stored token and cancels private subscriptions; there is no server-side session to end.
 
+## Logging
+
+Code in `packages/core` and `packages/web` logs with a named logger from `@repo/commons`, never with `console`: `getLogger('core:kraken:kraken-ws-api').debug('ticker BTC/USD subscribing')` prints `[debug] [core:kraken:kraken-ws-api] ticker BTC/USD subscribing`. The name is `core:<feature>:<file>` or `web:<folder>:<file>`.
+
+A dev server logs everything, a build only warnings and errors (`packages/web/src/app/logging.ts`). To see more on the live site, run `localStorage.logLevels = 'core:kraken=debug'` in the browser console and reload. Chrome shows `debug` lines only with "Verbose" ticked in the console's level filter.
+
+Why: [T0039-logger-in-commons](template/decisions/T0039-logger-in-commons.md).
+
 ## Styling
 
 Tailwind v4, with theme colours defined as CSS tokens and component variants written with `tailwind-variants`.
 
 ## Pages
 
-`AppCore` shows one of the components in `pages/`, chosen by `hooks/use-route.ts` from the part of the URL after `#`: `#/history` opens History, anything else opens Trade. Leaving Trade closes its subscriptions.
+`WebApp` shows one of the components in `web`'s `pages/`, chosen by `web`'s `hooks/use-route.ts` from the part of the URL after `#`: `#/history` opens History, anything else opens Trade. Leaving Trade closes its subscriptions.
 
 The page name comes after `#` because the site is hosted as plain files. There is no file for an address such as `/history`, so reloading it would show the 404 page.

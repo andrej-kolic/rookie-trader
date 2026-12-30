@@ -2,7 +2,7 @@
   "extends": "@repo/typescript-config/vite.json",
   "compilerOptions": {
     "paths": {
-      "~app-core/*": ["../../packages/app-core/src/*"],
+      "~web/*": ["../../packages/web/src/*"],
       "~ui/*": ["../../packages/ui/src/*"]
     }
   },

@@ -29,10 +29,6 @@
 			"path": "infra/netlify"
 		},
 		{
-			"name": "📦 @repo/app-core",
-			"path": "packages/app-core"
-		},
-		{
 			"name": "📦 @repo/browser-capture",
 			"path": "packages/browser-capture"
 		},
@@ -43,6 +39,10 @@
 		{
 			"name": "📦 @repo/commons",
 			"path": "packages/commons"
+		},
+		{
+			"name": "📦 @repo/core",
+			"path": "packages/core"
 		},
 		{
 			"name": "📦 @repo/dev-tools",
@@ -59,6 +59,10 @@
 		{
 			"name": "📦 @repo/ui",
 			"path": "packages/ui"
+		},
+		{
+			"name": "📦 @repo/web",
+			"path": "packages/web"
 		}
 	],
 	"settings": {

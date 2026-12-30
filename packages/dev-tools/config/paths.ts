@@ -10,8 +10,10 @@ const __dirname = process.cwd();
 
 const pathResolve = (pathEntry: string) => path.resolve(__dirname, pathEntry);
 
-const appCorePublic = pathResolve('./node_modules/@repo/app-core/public');
+// These don't depend on the current folder, because knip loads the apps'
+// bundler configs from the monorepo root.
+const webEnvDir = path.join(workspaceRoot, 'packages/web');
+const webPublic = path.join(webEnvDir, 'public');
 const distPath = pathResolve('./dist');
-const appCoreEnvDir = pathResolve('./node_modules/@repo/app-core/');
 
-export { appCorePublic, appCoreEnvDir, distPath, workspaceRoot };
+export { webPublic, webEnvDir, distPath, workspaceRoot };

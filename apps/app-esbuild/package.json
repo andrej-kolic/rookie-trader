@@ -21,11 +21,12 @@
     "clear:output": "rm -rf ./dist ./dev"
   },
   "dependencies": {
-    "@repo/app-core": "workspace:*",
+    "@repo/web": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@repo/client-types": "workspace:*",
     "@repo/dev-tools": "workspace:*",
     "@repo/oxlint-config": "workspace:*",
     "@types/node": "catalog:",

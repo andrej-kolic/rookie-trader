@@ -2,7 +2,7 @@ import * as esbuild from 'esbuild';
 import { copy } from 'esbuild-plugin-copy';
 import { tailwindPlugin } from '@repo/dev-tools/config/esbuild-tailwind';
 import { loadEnvironmentVariables } from '@repo/dev-tools/config/environment';
-import { appCoreEnvDir } from '@repo/dev-tools/config/paths';
+import { webEnvDir } from '@repo/dev-tools/config/paths';
 import util from 'util';
 import { fileURLToPath } from 'url';
 import path from 'path';
@@ -20,20 +20,19 @@ if (!process.env.BUILD_ENVIRONMENT) {
 
 const DEV_DIR = 'dev';
 const publicDir = path.join(
-  path.dirname(
-    path.dirname(fileURLToPath(import.meta.resolve('@repo/app-core'))),
-  ),
+  path.dirname(path.dirname(fileURLToPath(import.meta.resolve('@repo/web')))),
   'public',
   '**',
   '*',
 );
 
 const environmentVariables = loadEnvironmentVariables({
-  envDir: appCoreEnvDir,
+  envDir: webEnvDir,
   buildEnvironment: process.env.BUILD_ENVIRONMENT,
   customEnvVars: {
     BUNDLER: 'app-esbuild',
     MODE: 'N/A', // esbuild does not have modes like vite/webpack,
+    PROD: false,
   },
 });
 

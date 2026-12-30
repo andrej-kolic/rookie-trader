@@ -1,14 +1,14 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { AppCore } from '@repo/app-core';
+import { WebApp } from '@repo/web';
 import './index.css';
 
 // TODO: // remove
 export const Wrapper = () => {
   return (
-    <AppCore title="app-vite" href="#">
+    <WebApp title="app-vite" href="#">
       <div>trt</div>
-    </AppCore>
+    </WebApp>
   );
 };
 

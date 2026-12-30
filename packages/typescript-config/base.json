@@ -14,7 +14,7 @@
     "skipLibCheck": true,
     "strict": true,
     "noImplicitOverride": true,
-    // Off while the domain classes in app-core use constructor parameter
+    // Off while the domain classes in @repo/core use constructor parameter
     // properties, such as `constructor(public readonly bids: Level[])`.
     "erasableSyntaxOnly": false,
     "target": "ES2022",

@@ -1,4 +1,4 @@
-/* Tailwind entry for Storybook: same setup as app-core's styles.css, but
+/* Tailwind entry for Storybook: same setup as @repo/web's styles.css, but
    scans only the ui package. */
 @import 'tailwindcss';
 @import '@repo/ui/theme.css';

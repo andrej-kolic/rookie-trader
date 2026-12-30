@@ -23,12 +23,14 @@
   "author": "",
   "license": "MIT",
   "devDependencies": {
+    "@repo/client-types": "workspace:*",
     "@repo/oxlint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@types/node": "catalog:",
     "dotenv-flow": "4.1.0",
     "esbuild": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "zod": "catalog:"
   },
   "dependencies": {
     "@tailwindcss/postcss": "catalog:",

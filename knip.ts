@@ -5,6 +5,9 @@ import type { KnipConfig } from 'knip';
 const polyfills = 'src/polyfills/*.js';
 
 export default {
+  // Code kept on purpose with no user yet: `@deprecated` when a replacement
+  // exists, `@unused` when none does.
+  tags: ['-deprecated', '-unused'],
   workspaces: {
     '.': {
       // Run by the `browser:ensure-app` script through dev-tools-app-target,
@@ -29,9 +32,20 @@ export default {
       // Run by tools/deploy-netlify.sh, which knip can't follow.
       ignoreDependencies: ['netlify-cli'],
     },
+    'packages/core': {
+      // Kept with their @deprecated functions; nothing imports the files.
+      ignore: [
+        'src/markets/trading-pair-api.ts',
+        'src/markets/trading-pair-mapper.ts',
+      ],
+    },
     'packages/dev-tools': {
       // bin/app-target.js loads it by file name through run-ts.js.
       entry: ['bin/*.ts'],
+    },
+    'packages/web': {
+      // Only named in tests, in vi.mock('ts-kraken'), which knip can't follow.
+      ignoreDependencies: ['ts-kraken'],
     },
   },
 } satisfies KnipConfig;
