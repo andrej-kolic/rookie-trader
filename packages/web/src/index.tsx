@@ -9,9 +9,9 @@ import '@repo/ui/fonts';
 import './styles.css';
 import { appLayout } from './app.styles';
 import { Header } from './components/Header';
-import { LoginContainer } from './containers/LoginContainer';
-import { HistoryPage } from './pages/HistoryPage';
-import { TradePage } from './pages/TradePage';
+import { LoginContainer } from './components/LoginContainer';
+import { HistoryPage } from './pages/history';
+import { TradePage } from './pages/trade';
 
 const queryClient = new QueryClient();
 

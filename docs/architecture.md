@@ -33,13 +33,14 @@ A `…-mapper.ts` file turns Kraken's or the backend's data into these models. W
 
 Paths are relative to `packages/web/src/`.
 
-| Folder        | What it holds                                                                                                      |
-| ------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `config/`     | Values set when the app is built, such as the backend's URL                                                        |
-| `stores/`     | The app's one instance of each `core` store, and the hook that reads it. The sign-in store saves to `localStorage` |
-| `hooks/`      | Read `core`'s streams and requests for React components; return models plus `loading` and `error`                  |
-| `containers/` | Map models to `@repo/ui` props                                                                                     |
-| `pages/`      | The Trade and History pages                                                                                        |
+| Folder        | What it holds                                                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pages/`      | The Trade and History pages, each put together from features                                                                                                  |
+| `features/`   | One folder per feature, named as in `core`: hooks that read `core`'s streams and requests, and `…Container` components that turn models into `@repo/ui` props |
+| `components/` | What every page shows: the header, sign-in and system status                                                                                                  |
+| `hooks/`      | Hooks that several features or every page use, such as `useStream` and `useAuth`                                                                              |
+| `stores/`     | The app's one instance of each `core` store, and the hook that reads it. The sign-in store saves to `localStorage`                                            |
+| `config/`     | Values set when the app is built, such as the backend's URL                                                                                                   |
 
 `packages/web/polyfills/` holds small stand-ins for the Node modules that `ts-kraken` imports and the browser doesn't have, such as `ws`. `packages/web/src/tooling.ts` lists them, and all three bundlers use that list.
 
@@ -76,7 +77,7 @@ const { data, loading, error } = useStream(
 
 ## Requests
 
-The candles and the total of past trades are plain requests, cached by [TanStack Query](https://tanstack.com/query/latest). Each is defined once in `core`, in its feature's `queries.ts`: what to request, how often, and the key it is cached under. Any client can use the definition; `web` reads it with `useQuery` in `hooks/`. Why: [T0037-query-definitions-in-core](template/decisions/T0037-query-definitions-in-core.md).
+The candles and the total of past trades are plain requests, cached by [TanStack Query](https://tanstack.com/query/latest). Each is defined once in `core`, in its feature's `queries.ts`: what to request, how often, and the key it is cached under. Any client can use the definition; `web` reads it with `useQuery` in the feature's folder. Why: [T0037-query-definitions-in-core](template/decisions/T0037-query-definitions-in-core.md).
 
 - **Candles** (`candleQueries.list`): the first request loads the newest 721 candles, and each refresh only the new ones. Refreshes stop while the browser tab is hidden, and one runs when it is shown again. If more than 721 candles were missed, the new ones replace the old ones, so the chart never has a hole.
 - **Total of past trades** (`tradeHistoryQueries.count`): requested once per market and period, because the stored days are over and the total never changes.
@@ -99,7 +100,7 @@ The total in the period comes from a separate request, `GET /trades/count` ([Req
 
 ## Performance limits
 
-The order book can send many updates per second. Every update is merged into the book, but `watchOrderBook` emits it at most twice per second, unless the client passes another `intervalMs`; 0 emits every update. The price chart keeps at most 1,000 candles (`MAX_CANDLES` in `core`'s `candles/candle-mapper.ts`). `createTradeHistory` updates its state at most ten times per second while trades arrive, unless the client passes another `intervalMs`, and the History table draws only the rows on the screen. It has no limit on the number of trades unless the client passes `maxTrades`; `web` passes 500,000 (`MAX_TRADES` in `hooks/use-trade-history.ts`), because browsers limit the height of a scrolling area.
+The order book can send many updates per second. Every update is merged into the book, but `watchOrderBook` emits it at most twice per second, unless the client passes another `intervalMs`; 0 emits every update. The price chart keeps at most 1,000 candles (`MAX_CANDLES` in `core`'s `candles/candle-mapper.ts`). `createTradeHistory` updates its state at most ten times per second while trades arrive, unless the client passes another `intervalMs`, and the History table draws only the rows on the screen. It has no limit on the number of trades unless the client passes `maxTrades`; `web` passes 500,000 (`MAX_TRADES` in `features/trade-history/use-trade-history.ts`), because browsers limit the height of a scrolling area.
 
 When you measure memory on the History page, turn off the React Developer Tools extension or use an Incognito window. The extension keeps every row the table has removed, so DOM nodes grow past a million while scrolling. Without it they fall back to about 1,000.
 

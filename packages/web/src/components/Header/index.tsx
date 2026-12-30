@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import LogoIcon from './assets/idea.svg'; // TODO: report for bad path
 import { Button, IconButton, tab, useDismiss } from '@repo/ui';
-import { SystemStatusContainer } from '../../containers/SystemStatusContainer';
+import { SystemStatusContainer } from '../SystemStatusContainer';
 import { pageHref, PAGES, type Page } from '../../hooks/use-route';
 import { header } from './styles';
 import { GithubIcon } from './GithubIcon';
