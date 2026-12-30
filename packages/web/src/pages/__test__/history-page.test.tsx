@@ -1,18 +1,19 @@
 import React from 'react';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   clearRequests,
   countRequests,
   getRequest,
 } from '../../../test/fake-trade-server';
+import { renderWithQueries } from '../../../test/render-with-queries';
 import { HistoryPage } from '../HistoryPage';
 
 beforeEach(clearRequests);
 
 function openPage(url: string) {
   window.history.replaceState(null, '', url);
-  render(<HistoryPage />);
+  renderWithQueries(<HistoryPage />);
 }
 
 /** The browser reports an address change a moment after it happens. */

@@ -16,12 +16,12 @@ One folder per feature in `packages/core/src/`. Other packages import only what 
 
 | Folder           | What it holds                                                                                              |
 | ---------------- | ---------------------------------------------------------------------------------------------------------- |
-| `kraken/`        | The connection to Kraken: `kraken-ws-api.ts` (reconnecting streams), `kraken-rest-api.ts` (requests)       |
+| `kraken/`        | The connection to Kraken's WebSocket: `kraken-ws-api.ts` (reconnecting streams)                            |
 | `markets/`       | `watchTradingPairs`, `TradingPair`, and the store of the selected pair                                     |
 | `ticker/`        | `watchTicker`, `Ticker`                                                                                    |
 | `order-book/`    | `watchOrderBook`, `OrderBook` and `OrderBookLevel`, and how an update is merged into the book              |
-| `candles/`       | `Candle`, and how new candles are merged into the loaded ones                                              |
-| `trade-history/` | Past trades: the backend requests, `HistoricalTrade`, and the filter of the History page                   |
+| `candles/`       | `candleQueries`, `Candle`, and how new candles are merged into the loaded ones                             |
+| `trade-history/` | Past trades: `createTradeHistory`, `tradeHistoryQueries`, `HistoricalTrade`, the History page's filter     |
 | `account/`       | `watchBalances`, `watchExecutions`, `Balance`, `Order`, `Trade`                                            |
 | `auth/`          | Sign-in: the backend requests, `AuthSession`, and the store that signs in, signs out and saves the session |
 | `system-status/` | `watchSystemStatus`, `SystemStatus`                                                                        |
@@ -42,7 +42,7 @@ Paths are relative to `packages/web/src/`.
 
 ## Live data
 
-Live data comes over Kraken's WebSocket v2 API through `ts-kraken`, as RxJS observables. The price chart is the exception: it polls Kraken's REST OHLC endpoint.
+Live data comes over Kraken's WebSocket v2 API through `ts-kraken`, as RxJS observables. The price chart is the exception: it polls Kraken's REST OHLC endpoint ([Requests](#requests)).
 
 Each kind of data has one `watch…()` function in `core`, in its feature's `…-stream.ts` file (`account-streams.ts` for the account). It returns an observable of ready models, so any client can use it, and `web` reads it with one hook, `useStream`:
 
@@ -62,6 +62,17 @@ const { data, loading, error } = useStream(
 - **One market per stream**: `ts-kraken` passes the messages of every subscribed market to each subscriber, so the ticker and order book streams keep only their own market's.
 - **Pair switch**: `useStream` drops the old stream's data when the stream changes, so the page never shows one pair's book under another's name.
 
+## Requests
+
+The candles and the total of past trades are plain requests, cached by [TanStack Query](https://tanstack.com/query/latest). Each is defined once in `core`, in its feature's `queries.ts`: what to request, how often, and the key it is cached under. Any client can use the definition; `web` reads it with `useQuery` in `hooks/`. Why: [T0037-query-definitions-in-core](template/decisions/T0037-query-definitions-in-core.md).
+
+- **Candles** (`candleQueries.list`): the first request loads the newest 721 candles, and each refresh only the new ones. Refreshes stop while the browser tab is hidden, and one runs when it is shown again. If more than 721 candles were missed, the new ones replace the old ones, so the chart never has a hole.
+- **Total of past trades** (`tradeHistoryQueries.count`): requested once per market and period, because the stored days are over and the total never changes.
+
+A failed request is retried three times, over about 7 seconds, before the page shows that it failed. The chart keeps showing the error until a request succeeds or the user presses Retry. While the browser is offline, requests wait for the connection instead of failing.
+
+Data stays cached for five minutes after the page stops showing it, so going back to a pair shows its candles at once and then refreshes them.
+
 ## Past trades
 
 The History page reads `GET /trades` from the same backend as sign-in. The response has one JSON trade per line, and the page reads it while it is still arriving:
@@ -70,7 +81,7 @@ The History page reads `GET /trades` from the same backend as sign-in. The respo
 2. `core`'s `trade-history/trade-history-api.ts` checks for the last line, `{"done":true}`. Without it the response broke off, even if it looks complete, and the page shows an error.
 3. `createTradeHistory`, in `core`'s `trade-history/trade-history.ts`, collects the trades, and `web` reads them with `useTradeHistory`. It requests 10,000 at a time, each request continuing after the time and id of the last trade, and the table asks for more 2,000 rows before the end. A jump requests the trades before and after that time in parallel. Earlier trades arrive newest first, so the ones next to the jump time show up at once. Their rows are reserved when the request starts and show "…" until the trade arrives, because adding rows above in many small steps would move the scroll position each time. Reserved rows that stay unused are removed at the start of the period. A new market or period aborts the requests, so trades of the old one never appear.
 
-The total in the period comes from a separate request, `GET /trades/count` (`web`'s `hooks/use-trade-count.ts`), so a slow count never delays the trades.
+The total in the period comes from a separate request, `GET /trades/count` ([Requests](#requests)), so a slow count never delays the trades.
 
 ## Performance limits
 

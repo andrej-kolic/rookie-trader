@@ -1,4 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { createQueryWrapper } from '../../../test/render-with-queries';
+import { focusManager, onlineManager } from '@tanstack/react-query';
 import { useOHLC } from '../use-ohlc';
 import { publicRestRequest } from '../../../test/fake-kraken';
 import type { OHLCInterval } from '@repo/core';
@@ -6,6 +8,7 @@ import type { OHLCInterval } from '@repo/core';
 interface Pending {
   pair: string;
   resolve: (close: number) => void;
+  reject: (error: Error) => void;
 }
 const pending: Pending[] = [];
 
@@ -14,9 +17,10 @@ const pending: Pending[] = [];
 vi.mock('ts-kraken', () => import('../../../test/fake-kraken'));
 publicRestRequest.mockImplementation((request) => {
   const { pair } = (request as { params: { pair: string } }).params;
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     pending.push({
       pair,
+      reject,
       resolve: (close) => {
         resolve({
           [pair]: [[1, '1', '1', '1', String(close), '1', '1', 1]],
@@ -29,17 +33,27 @@ publicRestRequest.mockImplementation((request) => {
 
 async function respond(pair: string, close: number) {
   const request = pending.find((p) => p.pair === pair);
-  // Async act flushes the hook's awaited response before returning
-  await act(() => {
+  // The answer passes through several promises before it is rendered
+  await act(async () => {
     request?.resolve(close);
-    return Promise.resolve();
+    await new Promise((resolve) => setTimeout(resolve));
   });
 }
 
 function renderOHLC(pair: string, interval: OHLCInterval = 60) {
-  return renderHook((props) => useOHLC({ ...props, autoRefresh: false }), {
+  return renderHook((props) => useOHLC(props), {
     initialProps: { pair, interval },
+    wrapper: createQueryWrapper(),
   });
+}
+
+/** Stops the clock, and returns a function that moves it forward. */
+function stopClock() {
+  vi.useFakeTimers();
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  return (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 }
 
 beforeEach(() => {
@@ -81,5 +95,111 @@ describe('useOHLC', () => {
     await waitFor(() => {
       expect(result.current.candles[0]?.close).toBe(3000);
     });
+  });
+
+  it('requestsNothing_whileNoPairIsSelected', () => {
+    const { result } = renderOHLC('');
+
+    expect(pending).toHaveLength(0);
+    expect(result.current.loading).toBe(true);
+  });
+
+  it('showsError_untilARetryStarts', async () => {
+    const { result } = renderOHLC('XBTUSD');
+    await act(() => {
+      pending[0]?.reject(new Error('Broken'));
+      return Promise.resolve();
+    });
+    await waitFor(() => {
+      expect(result.current.error?.message).toBe('Broken');
+    });
+
+    act(() => {
+      result.current.refetch();
+    });
+
+    await waitFor(() => {
+      expect(result.current.error).toBeNull();
+    });
+    expect(result.current.loading).toBe(true);
+  });
+
+  it('dropsOldIntervalsCandles_whileOffline_untilTheNewOnesArrive', async () => {
+    onTestFinished(() => {
+      onlineManager.setOnline(true);
+    });
+    const { result, rerender } = renderOHLC('XBTUSD', 60);
+    await respond('XBTUSD', 60000);
+
+    act(() => {
+      onlineManager.setOnline(false);
+    });
+    expect(result.current.candles).toHaveLength(1);
+    rerender({ pair: 'XBTUSD', interval: 1 });
+    expect(result.current.candles).toHaveLength(0);
+    expect(result.current.loading).toBe(true);
+
+    act(() => {
+      onlineManager.setOnline(true);
+    });
+    await waitFor(() => {
+      expect(pending).toHaveLength(2);
+    });
+    pending[1]?.resolve(61000);
+    await waitFor(() => {
+      expect(result.current.candles[0]?.close).toBe(61000);
+    });
+  });
+
+  it.each([
+    ['candles were loaded before', true],
+    ['nothing was ever loaded', false],
+  ])(
+    'keepsError_whileTimedRefreshRuns_untilItSucceeds: %s',
+    async (_name, isLoadedFirst) => {
+      const pass = stopClock();
+      const { result } = renderOHLC('XBTUSD', 1);
+      if (isLoadedFirst) {
+        pending.at(-1)?.resolve(60000);
+        await pass(15_000);
+      }
+      pending.at(-1)?.reject(new Error('Broken'));
+      await pass(0);
+      expect(result.current.error?.message).toBe('Broken');
+
+      const requestCount = pending.length;
+      await pass(15_000);
+      expect(pending).toHaveLength(requestCount + 1);
+      expect(result.current.error?.message).toBe('Broken');
+
+      pending.at(-1)?.resolve(61000);
+      await pass(0);
+      expect(result.current.error).toBeNull();
+      expect(result.current.candles[0]?.close).toBe(61000);
+    },
+  );
+
+  it('stopsRefreshingWhileTabIsHidden_andCatchesUpWhenShown', async () => {
+    const pass = stopClock();
+    onTestFinished(() => {
+      focusManager.setFocused(undefined);
+    });
+    const answerLast = async () => {
+      pending.at(-1)?.resolve(60000);
+      await pass(0);
+    };
+    renderOHLC('XBTUSD', 1);
+    await answerLast();
+    await pass(15_000);
+    await answerLast();
+    expect(pending).toHaveLength(2);
+
+    focusManager.setFocused(false);
+    await pass(10 * 60_000);
+    expect(pending).toHaveLength(2);
+
+    focusManager.setFocused(true);
+    await pass(0);
+    expect(pending).toHaveLength(3);
   });
 });

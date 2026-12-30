@@ -36,33 +36,25 @@ function mapCandles(entries: OHLCEntry[]): Candle[] {
 }
 
 /**
- * Maps full OHLC API response to Candles
- * Extracts the pair data from the result object
+ * Returns the candles of Kraken's answer, oldest first. The last one is still
+ * changing.
  */
 export function mapOHLCResponse(
   result: PublicRestTypes.PublicRestEndpoints.OHLC.Result,
-): { candles: Candle[]; last: number } {
+): Candle[] {
   // Extract pair key (first key that isn't 'last')
   const pairKey = Object.keys(result).find((key) => key !== 'last');
 
   if (!pairKey) {
-    return { candles: [], last: 0 };
+    return [];
   }
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- ts-kraken types every key alike
   const entries = result[
     pairKey as keyof typeof result
   ] as unknown as OHLCEntry[];
-  const last = result.last || 0;
 
-  if (!Array.isArray(entries)) {
-    return { candles: [], last };
-  }
-
-  return {
-    candles: mapCandles(entries),
-    last,
-  };
+  return Array.isArray(entries) ? mapCandles(entries) : [];
 }
 
 /**
@@ -72,14 +64,23 @@ export function mapOHLCResponse(
 const MAX_CANDLES = 1000;
 
 /**
- * Merge existing candles with new candle updates
- * Used for incremental updates with 'since' parameter
- * Implements sliding window to prevent memory leaks
+ * Adds the candles of a refresh to the loaded ones, and replaces those that
+ * changed: 10:00, 10:01 + 10:01, 10:02 → 10:00, 10:01, 10:02.
+ *
+ * Kraken sends at most the newest 721 candles, so after a long pause the new
+ * ones can start later than the loaded ones end. Then only the new ones are
+ * returned, because the chart would otherwise join the two across the hole.
  */
 export function mergeCandles(
   existing: Candle[],
   newCandles: Candle[],
 ): Candle[] {
+  const lastLoaded = existing.at(-1);
+  const firstNew = newCandles[0];
+  if (lastLoaded && firstNew && firstNew.timestamp > lastLoaded.timestamp) {
+    return newCandles;
+  }
+
   const candleMap = new Map(existing.map((c) => [c.timestamp, c]));
 
   // Update or add new candles

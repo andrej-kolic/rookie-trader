@@ -1,6 +1,6 @@
 import type { MockInstance } from 'vitest';
 import React from 'react';
-import { act, render, screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { TradeHistoryTableProps } from '@repo/ui';
 import {
@@ -8,6 +8,7 @@ import {
   getCountRequest as countRequest,
   getRequest as request,
 } from '../../../../test/fake-trade-server';
+import { renderWithQueries as render } from '../../../../test/render-with-queries';
 import type { TradeHistoryFilter } from '@repo/core';
 import { MAX_TRADES } from '../../../hooks/use-trade-history';
 import { TradeHistoryContainer } from '..';
@@ -244,7 +245,6 @@ describe('TradeHistoryContainer total and time to the first trade', () => {
     rerender(<TradeHistoryContainer filter={next} />);
     await sendPiece(1, 450);
 
-    expect(countRequest(0).signal.aborted).toBe(true);
     expect(figure('Total')).toBe('Loading…');
     await countRequest(1).answer(20_000);
     expect(figure('Total')).toBe((20_000).toLocaleString());
@@ -263,13 +263,14 @@ describe('TradeHistoryContainer total and time to the first trade', () => {
     expect(figure('Latency')).toBe(`${(0.45).toLocaleString()} s`);
   });
 
-  it('ignoresOldTotal_whenItArrivesAfterAChange', async () => {
+  it('stopsOldTotalRequest_andIgnoresItsAnswer_afterAChange', async () => {
     const { rerender } = render(<TradeHistoryContainer filter={MARCH} />);
     rerender(
       <TradeHistoryContainer filter={{ ...MARCH, market: 'ETH/USD' }} />,
     );
     await sendPiece(1, 450);
 
+    expect(countRequest(0).signal.aborted).toBe(true);
     await countRequest(0).answer(30_000);
 
     expect(figure('Total')).toBe('Loading…');

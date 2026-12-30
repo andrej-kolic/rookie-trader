@@ -41,6 +41,11 @@ catalog:
   ts-kraken: 4.0.14
   zustand: 5.1.0
 
+  # Server state (@repo/core, @repo/web): react-query depends on query-core at
+  # its own exact version, so the two move together.
+  '@tanstack/query-core': 5.108.9
+  '@tanstack/react-query': 5.108.9
+
   # Validation
   zod: 4.6.7
 

@@ -11,7 +11,6 @@ export function PriceChartContainer() {
   const { candles, loading, error, refetch } = useOHLC({
     pair: selectedPair?.id ?? '',
     interval,
-    autoRefresh: true,
   });
 
   // Handle interval change

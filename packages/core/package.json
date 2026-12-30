@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@repo/commons": "workspace:*",
+    "@tanstack/query-core": "catalog:",
     "rxjs": "catalog:",
     "ts-kraken": "catalog:",
     "zustand": "catalog:"

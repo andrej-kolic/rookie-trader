@@ -1,13 +1,11 @@
 /**
- * Logic shared by every client: Kraken's streams, API functions, models and
- * stores.
+ * Logic shared by every client: Kraken's streams, API functions, models,
+ * TanStack Query definitions and stores.
  * Plain TypeScript with no React, DOM or Node APIs, so a web app, mobile app,
  * CLI or MCP server can use it.
  */
 
 export { toError } from './error-utils';
-
-export { fetchOHLC, type OHLCInterval } from './kraken/kraken-rest-api';
 
 export type { Balance } from './account/Balance';
 export type { Order } from './account/Order';
@@ -18,7 +16,8 @@ export { createAuthStore, type AuthState } from './auth/auth-store';
 export type { AccountAuth } from './auth/ws-token';
 
 export type { Candle } from './candles/Candle';
-export { mapOHLCResponse, mergeCandles } from './candles/candle-mapper';
+export type { OHLCInterval } from './candles/candle-api';
+export { candleQueries } from './candles/queries';
 
 export { TradingPair } from './markets/TradingPair';
 export { createTradingStore, type TradingState } from './markets/trading-store';
@@ -54,4 +53,4 @@ export {
   NO_TRADE_HISTORY,
   type TradeHistoryState,
 } from './trade-history/trade-history';
-export { countTrades } from './trade-history/trade-history-api';
+export { tradeHistoryQueries } from './trade-history/queries';

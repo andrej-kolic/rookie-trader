@@ -21,6 +21,7 @@
     "@repo/commons": "workspace:*",
     "@repo/core": "workspace:*",
     "@repo/ui": "workspace:*",
+    "@tanstack/react-query": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "rxjs": "catalog:",

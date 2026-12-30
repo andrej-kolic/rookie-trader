@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
+import { renderWithQueries } from '../../../test/render-with-queries';
 import { OrderBookDisplayContainer } from '../OrderBookDisplayContainer';
 import { TickerDisplayContainer } from '../TickerDisplayContainer';
 import { PriceChartContainer } from '../PriceChartContainer';
@@ -28,7 +29,7 @@ describe('market data while markets are loading', () => {
   });
 
   it('showsChartLoading_whenNoPairYet', () => {
-    render(<PriceChartContainer />);
+    renderWithQueries(<PriceChartContainer />);
 
     expect(screen.getByText('Loading...')).toBeTruthy();
     expect(screen.queryByText(/Select a trading pair/)).toBeNull();

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { countTrades, getNextDay, type TradeHistoryFilter } from '@repo/core';
+import { useQuery } from '@tanstack/react-query';
+import { tradeHistoryQueries, type TradeHistoryFilter } from '@repo/core';
 import { apiBaseUrl } from '../config/api';
 
 /**
@@ -12,42 +12,20 @@ import { apiBaseUrl } from '../config/api';
  * - `retry` requests the total again after it failed, and otherwise does
  *   nothing.
  */
-export function useTradeCount({ market, from, to }: TradeHistoryFilter): {
+export function useTradeCount(filter: TradeHistoryFilter): {
   total: number | null;
   loading: boolean;
   retry: () => void;
 } {
-  const periodId = [market, from, to].join();
-  const [result, setResult] = useState<{
-    periodId: string;
-    /** `null` when the request failed. */
-    total: number | null;
-  } | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const { data, isPending, isError, refetch } = useQuery(
+    tradeHistoryQueries.count(apiBaseUrl, filter),
+  );
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    void countTrades(apiBaseUrl, { market, from, to: getNextDay(to) }, signal)
-      .catch(() => null)
-      .then((total) => {
-        if (!signal.aborted) setResult({ periodId, total });
-      });
-    return () => {
-      controller.abort();
-    };
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- attempt restarts the count
-  }, [market, from, to, periodId, attempt]);
-
-  // Right after a change, the result still belongs to the previous period.
-  const current = result?.periodId === periodId ? result : null;
-  const hasFailed = current?.total === null;
-
-  const retry = useCallback(() => {
-    if (!hasFailed) return;
-    setResult(null);
-    setAttempt((previous) => previous + 1);
-  }, [hasFailed]);
-
-  return { total: current?.total ?? null, loading: current === null, retry };
+  return {
+    total: data ?? null,
+    loading: isPending,
+    retry: () => {
+      if (isError) void refetch();
+    },
+  };
 }

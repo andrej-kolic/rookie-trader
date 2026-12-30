@@ -33,8 +33,11 @@ export default {
       ignoreDependencies: ['netlify-cli'],
     },
     'packages/core': {
-      // Kept with its @deprecated functions; nothing imports the file.
-      ignore: ['src/markets/trading-pair-mapper.ts'],
+      // Kept with their @deprecated functions; nothing imports the files.
+      ignore: [
+        'src/markets/trading-pair-api.ts',
+        'src/markets/trading-pair-mapper.ts',
+      ],
     },
     'packages/dev-tools': {
       // bin/app-target.js loads it by file name through run-ts.js.
