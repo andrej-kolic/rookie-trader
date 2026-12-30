@@ -1,4 +1,4 @@
-import { OrderBookLevel } from './order-book-level';
+import type { OrderBookLevel } from './order-book';
 
 export interface PriceLevelUpdate {
   price: number;
@@ -38,7 +38,11 @@ export function mergePriceLevels(
       levelMap.delete(update.price);
     } else {
       // Add or update level
-      levelMap.set(update.price, new OrderBookLevel(update.price, update.qty));
+      levelMap.set(update.price, {
+        price: update.price,
+        quantity: update.qty,
+        total: 0,
+      });
     }
   });
 
@@ -67,7 +71,7 @@ export function calculateCumulativeTotals(
   let cumulative = 0;
   return levels.map((level) => {
     cumulative += level.quantity;
-    return level.withTotal(cumulative);
+    return { ...level, total: cumulative };
   });
 }
 

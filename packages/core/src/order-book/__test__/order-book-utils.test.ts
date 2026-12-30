@@ -1,4 +1,4 @@
-import { OrderBookLevel } from '../order-book-level';
+import type { OrderBookLevel } from '../order-book';
 import {
   mergePriceLevels,
   calculateCumulativeTotals,
@@ -11,9 +11,9 @@ describe('order-book-utils', () => {
     describe('bid side (descending)', () => {
       it('should maintain descending order for bids', () => {
         const currentBids = [
-          new OrderBookLevel(100, 1.5),
-          new OrderBookLevel(99, 2.0),
-          new OrderBookLevel(98, 1.0),
+          { price: 100, quantity: 1.5, total: 0 },
+          { price: 99, quantity: 2.0, total: 0 },
+          { price: 98, quantity: 1.0, total: 0 },
         ];
 
         const updates: PriceLevelUpdate[] = [
@@ -33,8 +33,8 @@ describe('order-book-utils', () => {
 
       it('should update existing bid levels', () => {
         const currentBids = [
-          new OrderBookLevel(100, 1.5),
-          new OrderBookLevel(99, 2.0),
+          { price: 100, quantity: 1.5, total: 0 },
+          { price: 99, quantity: 2.0, total: 0 },
         ];
 
         const updates: PriceLevelUpdate[] = [
@@ -50,9 +50,9 @@ describe('order-book-utils', () => {
 
       it('should remove bid levels when qty is 0', () => {
         const currentBids = [
-          new OrderBookLevel(100, 1.5),
-          new OrderBookLevel(99, 2.0),
-          new OrderBookLevel(98, 1.0),
+          { price: 100, quantity: 1.5, total: 0 },
+          { price: 99, quantity: 2.0, total: 0 },
+          { price: 98, quantity: 1.0, total: 0 },
         ];
 
         const updates: PriceLevelUpdate[] = [
@@ -83,7 +83,7 @@ describe('order-book-utils', () => {
       });
 
       it('should maintain descending order even after removing all levels and adding new ones', () => {
-        const currentBids = [new OrderBookLevel(100, 1.5)];
+        const currentBids = [{ price: 100, quantity: 1.5, total: 0 }];
 
         const updates: PriceLevelUpdate[] = [
           { price: 100, qty: 0 }, // Remove existing
@@ -102,9 +102,9 @@ describe('order-book-utils', () => {
     describe('ask side (ascending)', () => {
       it('should maintain ascending order for asks', () => {
         const currentAsks = [
-          new OrderBookLevel(101, 1.5),
-          new OrderBookLevel(102, 2.0),
-          new OrderBookLevel(103, 1.0),
+          { price: 101, quantity: 1.5, total: 0 },
+          { price: 102, quantity: 2.0, total: 0 },
+          { price: 103, quantity: 1.0, total: 0 },
         ];
 
         const updates: PriceLevelUpdate[] = [
@@ -124,8 +124,8 @@ describe('order-book-utils', () => {
 
       it('should update existing ask levels', () => {
         const currentAsks = [
-          new OrderBookLevel(101, 1.5),
-          new OrderBookLevel(102, 2.0),
+          { price: 101, quantity: 1.5, total: 0 },
+          { price: 102, quantity: 2.0, total: 0 },
         ];
 
         const updates: PriceLevelUpdate[] = [
@@ -141,9 +141,9 @@ describe('order-book-utils', () => {
 
       it('should remove ask levels when qty is 0', () => {
         const currentAsks = [
-          new OrderBookLevel(101, 1.5),
-          new OrderBookLevel(102, 2.0),
-          new OrderBookLevel(103, 1.0),
+          { price: 101, quantity: 1.5, total: 0 },
+          { price: 102, quantity: 2.0, total: 0 },
+          { price: 103, quantity: 1.0, total: 0 },
         ];
 
         const updates: PriceLevelUpdate[] = [
@@ -174,7 +174,7 @@ describe('order-book-utils', () => {
       });
 
       it('should maintain ascending order even after removing all levels and adding new ones', () => {
-        const currentAsks = [new OrderBookLevel(101, 1.5)];
+        const currentAsks = [{ price: 101, quantity: 1.5, total: 0 }];
 
         const updates: PriceLevelUpdate[] = [
           { price: 101, qty: 0 }, // Remove existing
@@ -194,9 +194,9 @@ describe('order-book-utils', () => {
   describe('calculateCumulativeTotals', () => {
     it('should calculate cumulative totals correctly', () => {
       const levels = [
-        new OrderBookLevel(100, 1.0),
-        new OrderBookLevel(99, 2.0),
-        new OrderBookLevel(98, 1.5),
+        { price: 100, quantity: 1.0, total: 0 },
+        { price: 99, quantity: 2.0, total: 0 },
+        { price: 98, quantity: 1.5, total: 0 },
       ];
 
       const result = calculateCumulativeTotals(levels);
@@ -204,6 +204,7 @@ describe('order-book-utils', () => {
       expect(result.at(0)?.total).toBe(1.0);
       expect(result.at(1)?.total).toBe(3.0); // 1.0 + 2.0
       expect(result.at(2)?.total).toBe(4.5); // 1.0 + 2.0 + 1.5
+      expect(levels.at(0)?.total).toBe(0); // Given levels unchanged
     });
 
     it('should handle empty array', () => {
@@ -215,7 +216,7 @@ describe('order-book-utils', () => {
     });
 
     it('should handle single level', () => {
-      const levels = [new OrderBookLevel(100, 5.0)];
+      const levels = [{ price: 100, quantity: 5.0, total: 0 }];
 
       const result = calculateCumulativeTotals(levels);
 
@@ -227,9 +228,9 @@ describe('order-book-utils', () => {
   describe('getMaxCumulativeTotal', () => {
     it('should return the last level total', () => {
       const levels = [
-        new OrderBookLevel(100, 1.0, 1.0),
-        new OrderBookLevel(99, 2.0, 3.0),
-        new OrderBookLevel(98, 1.5, 4.5),
+        { price: 100, quantity: 1.0, total: 1.0 },
+        { price: 99, quantity: 2.0, total: 3.0 },
+        { price: 98, quantity: 1.5, total: 4.5 },
       ];
 
       const result = getMaxCumulativeTotal(levels);
@@ -246,7 +247,7 @@ describe('order-book-utils', () => {
     });
 
     it('should return total even if it is 0', () => {
-      const levels = [new OrderBookLevel(100, 1.0, 0)];
+      const levels = [{ price: 100, quantity: 1.0, total: 0 }];
 
       const result = getMaxCumulativeTotal(levels);
 
@@ -256,7 +257,10 @@ describe('order-book-utils', () => {
 
   describe('integration: merge and validate', () => {
     it('should produce valid sorted bids after multiple merges', () => {
-      let bids = [new OrderBookLevel(100, 1.0), new OrderBookLevel(99, 2.0)];
+      let bids = [
+        { price: 100, quantity: 1.0, total: 0 },
+        { price: 99, quantity: 2.0, total: 0 },
+      ];
 
       // First update: add levels
       bids = mergePriceLevels(
@@ -284,7 +288,10 @@ describe('order-book-utils', () => {
     });
 
     it('should produce valid sorted asks after multiple merges', () => {
-      let asks = [new OrderBookLevel(101, 1.0), new OrderBookLevel(102, 2.0)];
+      let asks = [
+        { price: 101, quantity: 1.0, total: 0 },
+        { price: 102, quantity: 2.0, total: 0 },
+      ];
 
       // First update: add levels
       asks = mergePriceLevels(
@@ -312,8 +319,8 @@ describe('order-book-utils', () => {
     });
 
     it('should maintain valid spread after merges', () => {
-      let bids = [new OrderBookLevel(99, 1.0)];
-      let asks = [new OrderBookLevel(101, 1.0)];
+      let bids = [{ price: 99, quantity: 1.0, total: 0 }];
+      let asks = [{ price: 101, quantity: 1.0, total: 0 }];
 
       // Multiple updates
       bids = mergePriceLevels(bids, [{ price: 99.5, qty: 2.0 }], 'bid');

@@ -59,9 +59,7 @@ Live data comes over Kraken's WebSocket v2 API through `ts-kraken`, as RxJS obse
 Each kind of data has one `watch…()` function in `core`, in its feature's `…-stream.ts` file (`account-streams.ts` for the account). It returns an observable of ready models, so any client can use it, and `web` reads it with one hook, `useStream`:
 
 ```ts
-watchOrderBook('BTC/USD', 25).subscribe((book) =>
-  console.log(book.getSpread()),
-);
+watchOrderBook('BTC/USD', 25).subscribe((book) => console.log(getSpread(book)));
 
 const { data, loading, error } = useStream(
   useMemo(() => watchTicker(symbol), [symbol]),

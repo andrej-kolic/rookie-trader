@@ -29,6 +29,7 @@ export {
 export { createTradingStore, type TradingState } from './markets/trading-store';
 export { watchTradingPairs } from './markets/trading-pairs-stream';
 
+export { formatSpreadPercentage, getSpread } from './order-book/order-book';
 export {
   watchOrderBook,
   type OrderBookDepth,

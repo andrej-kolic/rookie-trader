@@ -6,7 +6,13 @@ import {
 } from '@repo/ui';
 import { useOrderBook } from '../../hooks/use-order-book';
 import { useTradingStore } from '../../stores/trading';
-import { getMaxCumulativeTotal } from '@repo/core';
+import {
+  formatPrice,
+  formatQuantity,
+  formatSpreadPercentage,
+  getMaxCumulativeTotal,
+  getSpread,
+} from '@repo/core';
 
 /**
  * Container component for order book display
@@ -42,11 +48,13 @@ export function OrderBookDisplayContainer() {
 
   // Max over the visible levels only, so the deepest visible row fills its bar
   const currentMaxBidTotal = useMemo(
-    () => (orderBook ? getMaxCumulativeTotal(orderBook.getBidDepth(rows)) : 0),
+    () =>
+      orderBook ? getMaxCumulativeTotal(orderBook.bids.slice(0, rows)) : 0,
     [orderBook, rows],
   );
   const currentMaxAskTotal = useMemo(
-    () => (orderBook ? getMaxCumulativeTotal(orderBook.getAskDepth(rows)) : 0),
+    () =>
+      orderBook ? getMaxCumulativeTotal(orderBook.asks.slice(0, rows)) : 0,
     [orderBook, rows],
   );
 
@@ -116,22 +124,22 @@ export function OrderBookDisplayContainer() {
       };
     }
 
-    const bids = orderBook
-      .getBidDepth(rows)
+    const bids = orderBook.bids
+      .slice(0, rows)
       .map((bid): OrderBookLevelProps => ({
-        price: bid.formatPrice(selectedPair.pricePrecision),
-        quantity: bid.formatQuantity(selectedPair.qtyPrecision),
-        total: bid.formatTotal(selectedPair.qtyPrecision),
+        price: formatPrice(selectedPair, bid.price),
+        quantity: formatQuantity(selectedPair, bid.quantity),
+        total: formatQuantity(selectedPair, bid.total),
         depthPercentage:
           maxDepth.bid > 0 ? (bid.total / maxDepth.bid) * 100 : 0,
       }));
 
-    const asks = orderBook
-      .getAskDepth(rows)
+    const asks = orderBook.asks
+      .slice(0, rows)
       .map((ask): OrderBookLevelProps => ({
-        price: ask.formatPrice(selectedPair.pricePrecision),
-        quantity: ask.formatQuantity(selectedPair.qtyPrecision),
-        total: ask.formatTotal(selectedPair.qtyPrecision),
+        price: formatPrice(selectedPair, ask.price),
+        quantity: formatQuantity(selectedPair, ask.quantity),
+        total: formatQuantity(selectedPair, ask.total),
         depthPercentage:
           maxDepth.ask > 0 ? (ask.total / maxDepth.ask) * 100 : 0,
       }));
@@ -141,8 +149,8 @@ export function OrderBookDisplayContainer() {
       symbol: orderBook.symbol,
       bids,
       asks,
-      spread: orderBook.formatSpread(selectedPair.pricePrecision),
-      spreadPct: orderBook.formatSpreadPercentage(),
+      spread: formatPrice(selectedPair, getSpread(orderBook)),
+      spreadPct: formatSpreadPercentage(orderBook),
       loading: false,
     };
   }, [orderBook, selectedPair, loading, error, maxDepth, rows]);
