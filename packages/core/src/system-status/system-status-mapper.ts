@@ -1,4 +1,4 @@
-import type { StatusUpdate } from '../kraken/kraken-ws-api';
+import type { Status } from 'ts-kraken/dist/types/ws';
 import { SystemStatus } from './SystemStatus';
 
 /**
@@ -6,7 +6,7 @@ import { SystemStatus } from './SystemStatus';
  * @param dto Raw status update from WebSocket
  * @returns SystemStatus domain model instance
  */
-export function mapSystemStatus(dto: StatusUpdate): SystemStatus {
+export function mapSystemStatus(dto: Status.Update): SystemStatus {
   const statusData = dto.data[0];
 
   return new SystemStatus(

@@ -1,37 +1,23 @@
-import { useMemo, useCallback } from 'react';
-import { useTradingPairs } from './use-trading-pairs';
-import type { TradingPair } from '@repo/core';
-
-export interface TradingPairListState {
-  pairs: TradingPair[];
-  loading: boolean;
-  error: Error | null;
-  getPairById: (pairId: string) => TradingPair | null;
-}
+import { useCallback, useMemo } from 'react';
+import { type TradingPair, watchTradingPairs } from '@repo/core';
+import { useStream } from './use-stream';
 
 /**
- * Business logic hook for trading pairs list
- * Returns filtered and sorted domain models
+ * Kraken's markets that can be traded now. `getPairById` finds any market, also
+ * one that can't be traded.
  */
-export function useTradingPairList(): TradingPairListState {
-  const { pairs: pairsMap, loading, error } = useTradingPairs();
+export function useTradingPairList() {
+  const { data, loading, error } = useStream(watchTradingPairs());
 
-  const pairs = useMemo(() => {
-    return Array.from(pairsMap.values()).filter((pair) => pair.isTradeable());
-    // .sort((a, b) => a.getDisplayName().localeCompare(b.getDisplayName()));
-  }, [pairsMap]);
-
-  const getPairById = useCallback(
-    (pairId: string): TradingPair | null => {
-      return pairsMap.get(pairId) ?? null;
-    },
-    [pairsMap],
+  const pairs = useMemo(
+    () => [...(data?.values() ?? [])].filter((pair) => pair.isTradeable()),
+    [data],
   );
 
-  return {
-    pairs,
-    loading,
-    error,
-    getPairById,
-  };
+  const getPairById = useCallback(
+    (pairId: string): TradingPair | null => data?.get(pairId) ?? null,
+    [data],
+  );
+
+  return { pairs, loading, error, getPairById };
 }

@@ -7,47 +7,33 @@
 
 export { toError } from './error-utils';
 
-export {
-  subscribeToBalances,
-  subscribeToExecutions,
-  subscribeToInstrument,
-  subscribeToOrderBook,
-  subscribeToStatus,
-  subscribeToTicker,
-} from './kraken/kraken-ws-api';
 export { fetchOHLC, type OHLCInterval } from './kraken/kraken-rest-api';
 
 export type { Balance } from './account/Balance';
 export type { Order } from './account/Order';
 export type { Trade } from './account/Trade';
-export { mapBalance } from './account/balance-mapper';
-export {
-  applyExecutions,
-  EMPTY_EXECUTIONS,
-  type ExecutionsState,
-} from './account/execution-mapper';
+export { watchBalances, watchExecutions } from './account/account-streams';
 
 export { createAuthStore, type AuthState } from './auth/auth-store';
+export type { AccountAuth } from './auth/ws-token';
 
 export type { Candle } from './candles/Candle';
 export { mapOHLCResponse, mergeCandles } from './candles/candle-mapper';
 
 export { TradingPair } from './markets/TradingPair';
-export { mapInstrumentPairs } from './markets/instrument-mapper';
 export { createTradingStore, type TradingState } from './markets/trading-store';
+export { watchTradingPairs } from './markets/trading-pairs-stream';
 
-export type { OrderBook } from './order-book/OrderBook';
 export {
-  mapOrderBook,
-  mergeOrderBookUpdate,
-} from './order-book/order-book-mapper';
+  watchOrderBook,
+  type OrderBookDepth,
+} from './order-book/order-book-stream';
 export { getMaxCumulativeTotal } from './order-book/order-book-utils';
 
 export { SystemStatus } from './system-status/SystemStatus';
-export { mapSystemStatus } from './system-status/system-status-mapper';
+export { watchSystemStatus } from './system-status/system-status-stream';
 
-export type { Ticker } from './ticker/Ticker';
-export { mapTicker } from './ticker/ticker-mapper';
+export { watchTicker } from './ticker/ticker-stream';
 
 export type { HistoricalTrade } from './trade-history/HistoricalTrade';
 export {

@@ -4,7 +4,7 @@ import { useSystemStatus } from '../../hooks/use-system-status';
 export function SystemStatusContainer() {
   const { status, loading, error } = useSystemStatus();
 
-  // useSystemStatus already logs the error
+  // core already logs connection failures
   if (error) {
     return null;
   }

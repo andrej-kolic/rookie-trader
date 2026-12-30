@@ -5,9 +5,10 @@
 
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { getLogger } from '@repo/commons';
-import { resetWsToken } from '../kraken/kraken-ws-api';
+
 import { AuthSession } from './AuthSession';
 import * as authApi from './auth-api';
+import { resetWsToken } from './ws-token';
 
 const log = getLogger('core:auth:auth-store');
 
