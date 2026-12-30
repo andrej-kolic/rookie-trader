@@ -9,5 +9,5 @@ export function SystemStatusContainer() {
     return null;
   }
 
-  return <SystemStatus status={status?.system ?? null} loading={loading} />;
+  return <SystemStatus status={status} loading={loading} />;
 }

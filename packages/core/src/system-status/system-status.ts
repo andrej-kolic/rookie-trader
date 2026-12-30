@@ -1,99 +1,102 @@
-export type SystemStatusType =
+type SystemStatusType =
   | 'online'
   | 'cancel_only'
   | 'maintenance'
   | 'post_only'
   | 'offline';
 
+/** The state of Kraken's trading engine. */
+export interface SystemStatus {
+  readonly system: SystemStatusType;
+  /** The version of Kraken's WebSocket API: `v2`. */
+  readonly apiVersion: string;
+  readonly connectionId: number;
+  /** The version of Kraken's WebSocket server: `2.0.10`. */
+  readonly version: string;
+  /** When the message arrived, in milliseconds since 1970. */
+  readonly timestamp: number;
+}
+
 /**
- * System Status Domain Model
- * Represents the current status of Kraken's trading engine
- * Received automatically on WebSocket connection and when status changes
+ * Tells whether trading works without restrictions.
+ *
+ * @unused Clients read `system`.
  */
-export class SystemStatus {
-  constructor(
-    public readonly system: SystemStatusType,
-    public readonly apiVersion: string,
-    public readonly connectionId: number,
-    public readonly version: string,
-    public readonly timestamp: Date,
-  ) {}
+export const isOnline = (status: SystemStatus) => status.system === 'online';
 
-  /**
-   * Check if system is fully online and operating normally
-   */
-  isOnline(): boolean {
-    return this.system === 'online';
-  }
+/**
+ * Tells whether new orders can be placed: always, except in maintenance.
+ *
+ * @unused No client places orders yet.
+ */
+export const canPlaceOrders = (status: SystemStatus) =>
+  status.system !== 'maintenance';
 
-  /**
-   * Check if new orders can be placed
-   * Returns false only during maintenance
-   */
-  canPlaceOrders(): boolean {
-    return this.system !== 'maintenance';
-  }
+/**
+ * Tells whether orders can be cancelled: always, except in maintenance.
+ *
+ * @unused No client places orders yet.
+ */
+export const canCancelOrders = (status: SystemStatus) =>
+  status.system !== 'maintenance';
 
-  /**
-   * Check if existing orders can be cancelled
-   * Returns false only during maintenance
-   */
-  canCancelOrders(): boolean {
-    return this.system !== 'maintenance';
-  }
+/**
+ * Tells whether only limit orders that wait in the book are allowed.
+ *
+ * @unused No client places orders yet.
+ */
+export const isPostOnly = (status: SystemStatus) =>
+  status.system === 'post_only';
 
-  /**
-   * Check if only limit orders with post_only flag are allowed
-   */
-  isPostOnly(): boolean {
-    return this.system === 'post_only';
-  }
+/**
+ * Tells whether orders can only be cancelled.
+ *
+ * @unused No client places orders yet.
+ */
+export const isCancelOnly = (status: SystemStatus) =>
+  status.system === 'cancel_only';
 
-  /**
-   * Check if only order cancellations are allowed
-   */
-  isCancelOnly(): boolean {
-    return this.system === 'cancel_only';
-  }
+/**
+ * Tells whether Kraken is down for maintenance.
+ *
+ * @unused Clients read `system`.
+ */
+export const isMaintenance = (status: SystemStatus) =>
+  status.system === 'maintenance';
 
-  /**
-   * Check if system is under maintenance
-   */
-  isMaintenance(): boolean {
-    return this.system === 'maintenance';
-  }
+/**
+ * Tells whether there is no network connection.
+ *
+ * @unused Clients read `system`.
+ */
+export const isOffline = (status: SystemStatus) => status.system === 'offline';
 
-  /**
-   * Check if network is offline
-   */
-  isOffline(): boolean {
-    return this.system === 'offline';
-  }
-
-  /**
-   * Get human-readable status message
-   */
-  getStatusMessage(): string {
-    switch (this.system) {
-      case 'online':
-        return 'All systems operational';
-      case 'cancel_only':
-        return 'Cancel only - no new orders';
-      case 'post_only':
-        return 'Post-only limit orders allowed';
-      case 'maintenance':
-        return 'System maintenance in progress';
-      case 'offline':
-        return 'Network offline';
-      default:
-        return 'Unknown status';
-    }
-  }
-
-  /**
-   * Get formatted timestamp
-   */
-  getFormattedTimestamp(locale = 'en-US'): string {
-    return this.timestamp.toLocaleString(locale);
+/**
+ * Returns the state as text to show: `Cancel only - no new orders`.
+ *
+ * @unused The status badge has its own texts.
+ */
+export function getStatusMessage(status: SystemStatus) {
+  switch (status.system) {
+    case 'online':
+      return 'All systems operational';
+    case 'cancel_only':
+      return 'Cancel only - no new orders';
+    case 'post_only':
+      return 'Post-only limit orders allowed';
+    case 'maintenance':
+      return 'System maintenance in progress';
+    case 'offline':
+      return 'Network offline';
+    default:
+      return 'Unknown status';
   }
 }
+
+/**
+ * Formats when the message arrived: `12/3/2025, 10:00:00 AM`
+ *
+ * @unused No client shows it yet.
+ */
+export const getFormattedTimestamp = (status: SystemStatus, locale = 'en-US') =>
+  new Date(status.timestamp).toLocaleString(locale);

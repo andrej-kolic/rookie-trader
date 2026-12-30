@@ -36,7 +36,6 @@ export {
 } from './order-book/order-book-stream';
 export { getMaxCumulativeTotal } from './order-book/order-book-utils';
 
-export { SystemStatus } from './system-status/system-status';
 export { watchSystemStatus } from './system-status/system-status-stream';
 
 export { formatChangePct, isPriceRising } from './ticker/ticker';

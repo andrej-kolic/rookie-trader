@@ -1,19 +1,14 @@
 import type { Status } from 'ts-kraken/dist/types/ws';
-import { SystemStatus } from './system-status';
+import type { SystemStatus } from './system-status';
 
-/**
- * Maps Kraken WebSocket status update to SystemStatus domain model
- * @param dto Raw status update from WebSocket
- * @returns SystemStatus domain model instance
- */
+/** Turns a status message from Kraken into the model. */
 export function mapSystemStatus(dto: Status.Update): SystemStatus {
-  const statusData = dto.data[0];
-
-  return new SystemStatus(
-    statusData.system,
-    statusData.api_version,
-    statusData.connection_id,
-    statusData.version,
-    new Date(), // Current timestamp when status received
-  );
+  const status = dto.data[0];
+  return {
+    system: status.system,
+    apiVersion: status.api_version,
+    connectionId: status.connection_id,
+    version: status.version,
+    timestamp: Date.now(),
+  };
 }

@@ -7,7 +7,7 @@ import * as z from 'zod';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { getLogger } from '@repo/commons';
 
-import { AuthSession } from './auth-session';
+import type { AuthSession } from './auth-session';
 import * as authApi from './auth-api';
 import { resetWsToken } from './ws-token';
 
@@ -79,14 +79,7 @@ export function createAuthStore({ baseUrl, getStorage }: AuthStoreOptions) {
       const stored = getStorage().getItem(AUTH_STORAGE_KEY);
       if (!stored) return null;
 
-      const session = AuthSession.fromJSON(
-        savedSessionSchema.parse(JSON.parse(stored)),
-      );
-      if (session?.isExpired()) {
-        removeSavedSession();
-        return null;
-      }
-      return session;
+      return savedSessionSchema.parse(JSON.parse(stored));
     } catch (error) {
       log.error('Failed to load session from storage:', error);
       removeSavedSession();
@@ -96,7 +89,7 @@ export function createAuthStore({ baseUrl, getStorage }: AuthStoreOptions) {
 
   function saveSession(session: AuthSession): void {
     try {
-      getStorage().setItem(AUTH_STORAGE_KEY, JSON.stringify(session.toJSON()));
+      getStorage().setItem(AUTH_STORAGE_KEY, JSON.stringify(session));
     } catch (error) {
       log.error('Failed to save session to storage:', error);
     }
@@ -106,7 +99,7 @@ export function createAuthStore({ baseUrl, getStorage }: AuthStoreOptions) {
     const setSession = (session: AuthSession | null) => {
       set({
         session,
-        isAuthenticated: session?.isAuthenticated() ?? false,
+        isAuthenticated: session !== null,
         isLoading: false,
       });
     };
@@ -126,7 +119,7 @@ export function createAuthStore({ baseUrl, getStorage }: AuthStoreOptions) {
         set({ isLoading: true, error: null });
         try {
           const { token } = await authApi.login(baseUrl, { apiKey, apiSecret });
-          const session = new AuthSession(token);
+          const session = { token, createdAt: Date.now() };
           saveSession(session);
           setSession(session);
         } catch (error) {
@@ -171,7 +164,12 @@ export function getAuthToken(store: StoreApi<AuthState>): string | null {
   return store.getState().session?.token ?? null;
 }
 
-/** @deprecated Read `session` from the store's state: `getAuthHeader()`. */
+/**
+ * Returns `Bearer <token>`, or `null` when signed out.
+ *
+ * @deprecated Read `session` from the store's state and use its `token`.
+ */
 export function getAuthHeader(store: StoreApi<AuthState>): string | null {
-  return store.getState().session?.getAuthHeader() ?? null;
+  const { session } = store.getState();
+  return session && `Bearer ${session.token}`;
 }
