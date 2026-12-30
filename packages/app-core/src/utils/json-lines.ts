@@ -1,9 +1,10 @@
 /**
- * Reads a response body with one JSON value per line, while it is still arriving.
+ * Reads a response body with one JSON value per line, while it is still
+ * arriving.
  * Each result holds the lines completed since the last one.
  *
- * A chunk can end anywhere, even in the middle of a line, so the unfinished rest
- * is kept and joined with the next chunk:
+ * A chunk can end anywhere, even in the middle of a line, so the unfinished
+ * rest is kept and joined with the next chunk:
  *
  * `{"id":1}\n{"i` and then `d":2}\n` → `[{ id: 1 }]` and then `[{ id: 2 }]`
  */

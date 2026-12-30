@@ -2,7 +2,7 @@ import React from 'react';
 import { formatSeconds } from './format';
 import { tradeHistoryStats } from './styles';
 
-type TradeHistoryStatsProps = {
+interface TradeHistoryStatsProps {
   loadedCount: number;
   /** Whether trades are arriving, which shows the spinner. */
   isLoading: boolean;
@@ -11,7 +11,7 @@ type TradeHistoryStatsProps = {
   isTotalLoading: boolean;
   /** Milliseconds to the first trade, or `null` before it arrives. */
   firstTradeMs: number | null;
-};
+}
 
 /**
  * Shows the figures above the History table, such as `Loaded 20,000`,

@@ -122,8 +122,8 @@ export class Ticker {
   }
 
   /**
-   * Format bid quantity with smart adaptive decimal places and thousands separators
-   * Large quantities (>= 100): max 2 decimals
+   * Format bid quantity with smart adaptive decimal places and thousands
+   * separators. Large quantities (>= 100): max 2 decimals
    * Medium quantities (>= 1): max 4 decimals
    * Small quantities (< 1): max decimals (up to specified limit)
    */
@@ -143,8 +143,8 @@ export class Ticker {
   }
 
   /**
-   * Format ask quantity with smart adaptive decimal places and thousands separators
-   * Large quantities (>= 100): max 2 decimals
+   * Format ask quantity with smart adaptive decimal places and thousands
+   * separators. Large quantities (>= 100): max 2 decimals
    * Medium quantities (>= 1): max 4 decimals
    * Small quantities (< 1): max decimals (up to specified limit)
    */
@@ -178,7 +178,8 @@ export class Ticker {
   }
 
   /**
-   * Private helper to format numbers with thousands separators and remove trailing zeros
+   * Private helper to format numbers with thousands separators and remove
+   * trailing zeros
    */
   private formatNumberWithCommas(value: number, decimals: number): string {
     // Format with fixed decimals first

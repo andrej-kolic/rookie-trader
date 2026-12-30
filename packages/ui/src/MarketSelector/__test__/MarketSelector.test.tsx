@@ -10,9 +10,9 @@ describe('MarketSelector dropdown', () => {
       <MarketSelector
         items={[]}
         selectedId=""
-        onSelect={jest.fn()}
+        onSelect={vi.fn<() => void>()}
         favorites={[]}
-        onToggleFavorite={jest.fn()}
+        onToggleFavorite={vi.fn<() => void>()}
         initialOpen
       />,
     );
@@ -30,14 +30,14 @@ const ITEMS: MarketItem[] = ['BTC/USD', 'ETH/USD', 'SOL/USD'].map((symbol) => {
 });
 
 function renderOpen(selectedId = '') {
-  const onSelect = jest.fn();
+  const onSelect = vi.fn<() => void>();
   render(
     <MarketSelector
       items={ITEMS}
       selectedId={selectedId}
       onSelect={onSelect}
       favorites={[]}
-      onToggleFavorite={jest.fn()}
+      onToggleFavorite={vi.fn<() => void>()}
       initialOpen
     />,
   );
@@ -103,9 +103,9 @@ describe('MarketSelector "/" shortcut', () => {
         <MarketSelector
           items={ITEMS}
           selectedId=""
-          onSelect={jest.fn()}
+          onSelect={vi.fn<() => void>()}
           favorites={[]}
-          onToggleFavorite={jest.fn()}
+          onToggleFavorite={vi.fn<() => void>()}
         />
       </>,
     );

@@ -5,16 +5,16 @@ import { useDismiss } from '../hooks/useDismiss';
 import { useHotkey } from '../hooks/useHotkey';
 import { marketSelector, marketRow } from './styles';
 
-export type MarketItem = {
+export interface MarketItem {
   id: string;
   symbol: string; // e.g. "BTC/USD"
   base: string;
   quote: string;
   isMarginable: boolean;
   leverage?: string; // e.g. "5x"
-};
+}
 
-export type MarketSelectorProps = {
+export interface MarketSelectorProps {
   items: MarketItem[];
   selectedId: string;
   onSelect: (id: string) => void;
@@ -22,7 +22,7 @@ export type MarketSelectorProps = {
   onToggleFavorite: (id: string) => void;
   placeholder?: string;
   initialOpen?: boolean;
-};
+}
 
 type TabId = 'favorites' | 'all' | 'spot' | 'margin';
 
@@ -74,10 +74,13 @@ export function MarketSelector({
       // but for now let's just show all non-margin or just all?
       // Usually "Spot" implies standard trading.
       // If we treat "Spot" as "All" in this context or specific subset?
-      // Let's treat Spot as everything for now, or maybe exclude futures if we had them.
+      // Let's treat Spot as everything for now, or maybe exclude futures if we
+      // had them.
       // Given the data, let's just show all for Spot too, or maybe non-margin?
-      // Let's stick to "All" showing everything, and "Spot" showing everything (since it's a spot market app).
-      // Actually, let's make "Spot" show everything for now to avoid confusion, or maybe just hide the tab if redundant.
+      // Let's stick to "All" showing everything, and "Spot" showing everything
+      // (since it's a spot market app).
+      // Actually, let's make "Spot" show everything for now to avoid confusion,
+      // or maybe just hide the tab if redundant.
       // Let's keep it simple: Spot = All for this dataset.
     }
 
@@ -191,6 +194,7 @@ export function MarketSelector({
                 setActiveIndex(0);
               }}
               onKeyDown={handleSearchKeyDown}
+              // oxlint-disable-next-line jsx-a11y/no-autofocus -- the user opened the list to search it
               autoFocus
             />
           </div>
@@ -232,6 +236,7 @@ export function MarketSelector({
                     active: index === activeIndex,
                   });
                   return (
+                    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the search field handles the arrow keys and Enter
                     <div
                       className={row.row()}
                       onClick={() => {

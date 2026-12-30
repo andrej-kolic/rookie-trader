@@ -1,6 +1,9 @@
 import { tv } from 'tailwind-variants';
 
-/** Selector and ticker side by side; stacked on phones so the ticker gets the full width */
+/**
+ * Selector and ticker side by side; stacked on phones so the ticker gets the
+ * full width
+ */
 export const tradingHeader = tv({
   slots: {
     root: 'flex h-[60px] w-full max-w-full min-w-0 items-stretch gap-4 rounded-lg max-sm:h-auto max-sm:flex-col max-sm:gap-3',

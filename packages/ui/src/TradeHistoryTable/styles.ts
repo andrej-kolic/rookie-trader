@@ -3,7 +3,8 @@ import { caption } from '../Caption';
 
 export const tradeHistoryTable = tv({
   slots: {
-    // Columns keep their width while rows load. A narrow screen scrolls sideways.
+    // Columns keep their width while rows load. A narrow screen scrolls
+    // sideways.
     table: 'w-full min-w-[710px] table-fixed',
     headRow: 'bg-surface',
     headCell: `${caption} px-4 pt-3 pb-1.5 text-left whitespace-nowrap`,

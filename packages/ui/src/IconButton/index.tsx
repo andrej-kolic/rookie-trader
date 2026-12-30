@@ -1,7 +1,7 @@
 import React from 'react';
 import { tv, type VariantProps } from 'tailwind-variants';
 
-export const iconButton = tv({
+const iconButton = tv({
   base: 'relative flex size-8 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-current text-ink opacity-75 transition-[opacity,background] duration-150 hover:bg-white/8 hover:opacity-100 [&_svg]:size-4',
   variants: {
     // Small dot on the ring's top-right edge, e.g. to show a live connection
@@ -15,7 +15,10 @@ export const iconButton = tv({
 export type IconButtonProps = React.ComponentProps<'button'> &
   VariantProps<typeof iconButton>;
 
-/** Round outlined button holding a single 16px icon, sized to match the GitHub mark */
+/**
+ * Round outlined button holding a single 16px icon, sized to match the GitHub
+ * mark
+ */
 export function IconButton({
   dot,
   className,

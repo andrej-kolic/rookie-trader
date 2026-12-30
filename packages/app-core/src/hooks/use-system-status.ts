@@ -5,16 +5,17 @@ import { mapSystemStatus } from '../mappers/system-status-mapper';
 import { toError } from '../utils/error-utils';
 import { SystemStatus } from '../domain/SystemStatus';
 
-export type SystemStatusState = {
+export interface SystemStatusState {
   status: SystemStatus | null;
   loading: boolean;
   error: Error | null;
-};
+}
 
 /**
  * Business hook: Subscribe to real-time system status updates
- * Automatically receives status on WebSocket connection and when trading engine status changes
- * No manual subscription needed - status is pushed automatically by Kraken
+ * Automatically receives status on WebSocket connection and when trading engine
+ * status changes. No manual subscription needed - status is pushed
+ * automatically by Kraken
  *
  * @returns System status state with loading and error handling
  */
@@ -26,7 +27,8 @@ export function useSystemStatus(): SystemStatusState {
 
   const status = isOnline
     ? wsStatus
-    : new SystemStatus('offline', 'N/A', 0, 'N/A', new Date());
+    : // oxlint-disable-next-line react/purity -- nothing records when the browser went offline
+      new SystemStatus('offline', 'N/A', 0, 'N/A', new Date());
 
   useEffect(() => {
     let isMounted = true;
@@ -54,10 +56,10 @@ export function useSystemStatus(): SystemStatusState {
       error: (err) => {
         if (!isMounted) return;
 
-        const error = toError(err);
-        // eslint-disable-next-line no-console
-        console.error('System status error:', error);
-        setError(error);
+        const streamError = toError(err);
+        // oxlint-disable-next-line no-console -- the only trace of the failure
+        console.error('System status error:', streamError);
+        setError(streamError);
         setLoading(false);
       },
     });

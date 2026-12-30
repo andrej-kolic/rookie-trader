@@ -6,11 +6,11 @@ import type { Balance } from '../domain/Balance';
 import type { Subscription } from 'rxjs';
 import { useAuthStore } from '../state/auth-store';
 
-export type BalancesState = {
+export interface BalancesState {
   balances: Balance[];
   loading: boolean;
   error: Error | null;
-};
+}
 
 /**
  * Business hook: Subscribe to real-time balance updates
@@ -35,7 +35,7 @@ export function useBalances(): BalancesState {
     if (!isAuthenticated) {
       // WebSocket subscription legitimately requires setting state
       // This syncs React state with external WebSocket system
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+      // oxlint-disable-next-line react/set-state-in-effect -- syncs with the stream it opens
       setBalancesMap(new Map());
       setLoading(false);
       setError(null);
@@ -51,14 +51,11 @@ export function useBalances(): BalancesState {
         subscription = null;
       }
 
-      console.log(' * Subscribing to balances updates');
       subscription = subscribeToBalances(
         () => useAuthStore.getState().session?.token ?? null,
       ).subscribe({
         next: (update) => {
           if (!isMounted) return;
-
-          console.log('Balances update:', update);
 
           const newBalances = update.data.map(mapBalance);
 
@@ -74,6 +71,7 @@ export function useBalances(): BalancesState {
         },
         error: (err) => {
           if (!isMounted) return;
+          // oxlint-disable-next-line no-console -- the only trace of a failed stream
           console.error('Balances subscription error:', err);
           setError(toError(err));
           setLoading(false);

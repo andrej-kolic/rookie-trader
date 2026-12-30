@@ -39,6 +39,9 @@ on:
         description: Run tests
         default: true
 
+permissions:
+  contents: read
+
 env:
   HUSKY: 0
 
@@ -47,41 +50,36 @@ jobs:
     name: Build project
     timeout-minutes: 15
     runs-on: ubuntu-latest
-    # To use Remote Caching, uncomment the next lines and follow the steps below.
-    # env:
-    #  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-    #  TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
     steps:
-      - name: Set BUNDLER environment variable
+      - name: Choose the build filter
         id: set-bundler
+        env:
+          BUNDLER: ${{ inputs.bundler }}
+          DEFAULT_BUNDLER: ${{ vars.DEFAULT_BUNDLER }}
         run: |
-          if [ "${{ github.event.inputs.bundler }}" == "all" ]; then
-            echo "bundler=" >> $GITHUB_OUTPUT
-          elif [ "${{ github.event.inputs.bundler }}" == "default" ]; then
-            echo "bundler=${{ vars.DEFAULT_BUNDLER }}" >> $GITHUB_OUTPUT
-          elif [ -n "${{ github.event.inputs.bundler }}" ]; then
-            echo "bundler=${{ github.event.inputs.bundler }}" >> $GITHUB_OUTPUT
+          if [ "$BUNDLER" = "all" ]; then
+            echo "bundler=" >> "$GITHUB_OUTPUT"
+          elif [ "$BUNDLER" = "default" ]; then
+            if [ -z "$DEFAULT_BUNDLER" ]; then
+              echo "::warning::DEFAULT_BUNDLER variable is not set."
+            fi
+            echo "bundler=$DEFAULT_BUNDLER" >> "$GITHUB_OUTPUT"
           else
-            echo "bundler=${{ vars.DEFAULT_BUNDLER }}" >> $GITHUB_OUTPUT
+            echo "bundler=$BUNDLER" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Check DEFAULT_BUNDLER
-        if: ${{ !vars.DEFAULT_BUNDLER }}
-        run: |
-          echo "::warning::DEFAULT_BUNDLER variable is not set."
-
       - name: Check out code
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 2
+          persist-credentials: false
 
       - name: Build project
         uses: ./.github/actions/build-project
         with:
           build-filter: ${{ steps.set-bundler.outputs.bundler }}
-          build-environment: ${{ github.event.inputs.build_environment }}
-          check-dependencies: ${{ github.event.inputs.check_dependencies }}
-          check-format: ${{ github.event.inputs.check_format }}
-          run-lint: ${{ github.event.inputs.run_lint }}
-          run-tests: ${{ github.event.inputs.run_tests }}
+          build-environment: ${{ inputs.build_environment }}
+          check-dependencies: ${{ inputs.check_dependencies }}
+          check-format: ${{ inputs.check_format }}
+          run-lint: ${{ inputs.run_lint }}
+          run-tests: ${{ inputs.run_tests }}

@@ -4,10 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { LoginForm } from '../LoginForm';
 
 function renderLoginForm() {
-  const onClose = jest.fn();
+  const onClose = vi.fn<() => void>();
   render(
     <LoginForm
-      onSubmit={jest.fn()}
+      onSubmit={vi.fn<() => Promise<void>>()}
       onClose={onClose}
       isLoading={false}
       error={null}

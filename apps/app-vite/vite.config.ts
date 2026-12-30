@@ -6,14 +6,11 @@ import path from 'path';
 
 const debuglog = util.debuglog('app-vite');
 
-// TODO: fix import when fix is available
-// must be local path, or vite complains (for now). See https://github.com/vitejs/vite/issues/5370
-import {
-  appCorePublic,
-  appCoreEnvDir,
-} from './node_modules/@repo/dev-tools/config/paths';
+import { appCorePublic, appCoreEnvDir } from '@repo/dev-tools/config/paths';
+import pkg from './package.json' with { type: 'json' };
 
-// NOTE on environments: Vite's mode should be set to the same as BUILD_ENVIRONMENT
+// NOTE on environments: Vite's mode should be set to the same as
+// BUILD_ENVIRONMENT
 
 if (!process.env.BUILD_ENVIRONMENT) {
   const errorMsg =
@@ -30,9 +27,11 @@ export default defineConfig((configEnv) => {
   return {
     base: '', // generate relative paths
 
-    // do not use loadEnvironmentVariables from '@repo/dev-tools/config/environment', but Vite's native mechanism
+    // do not use loadEnvironmentVariables from
+    // '@repo/dev-tools/config/environment', but Vite's native mechanism
     // behavior is same as in getEnvVariables()
-    // NOTE: alternatively use loadEnvironmentVariables for consistency across all apps
+    // NOTE: alternatively use loadEnvironmentVariables for consistency across
+    // all apps
     envDir: appCoreEnvDir,
     envPrefix: 'APP_REACT',
     define: {
@@ -48,14 +47,19 @@ export default defineConfig((configEnv) => {
 
     publicDir: appCorePublic,
 
+    server: { port: pkg.devPort },
+    preview: { port: pkg.previewPort },
+
     resolve: {
       alias: {
-        // Polyfill Node.js modules that ts-kraken tries to import but doesn't actually need in browser
-        dotenv: path.resolve(__dirname, 'src/polyfills/empty.js'),
+        // Polyfill Node.js modules that ts-kraken tries to import but doesn't
+        // actually need in browser
+        dotenv: path.resolve(import.meta.dirname, 'src/polyfills/empty.js'),
         // Replace Node.js 'ws' module with browser's native WebSocket
-        ws: path.resolve(__dirname, 'src/polyfills/ws.js'),
-        // Polyfill crypto module (used by ts-kraken for private API, not needed in browser)
-        crypto: path.resolve(__dirname, 'src/polyfills/crypto.js'),
+        ws: path.resolve(import.meta.dirname, 'src/polyfills/ws.js'),
+        // Polyfill crypto module (used by ts-kraken for private API, not needed
+        // in browser)
+        crypto: path.resolve(import.meta.dirname, 'src/polyfills/crypto.js'),
       },
     },
 

@@ -7,7 +7,7 @@ const props = {
   volumeData: [],
   error: null,
   interval: 60 as const,
-  onIntervalChange: jest.fn(),
+  onIntervalChange: vi.fn<() => void>(),
 };
 
 describe('PriceChart states', () => {

@@ -2,30 +2,33 @@ import React from 'react';
 import { TableVirtuoso } from 'react-virtuoso';
 import { tradeHistoryTable } from './styles';
 
-// Set here, not by the text, because the text height changes when the font loads.
+// Set here, not by the text, because the text height changes when the font
+// loads.
 // Many thousands of rows would then turn a small difference into a wrong scroll
 // position, and the last rows could not be reached.
 const ROW_HEIGHT = 29;
 // The list needs row positions above 0, but row numbers can be negative.
 const POSITION_OFFSET = 1_000_000;
-// Rows this far outside the screen are drawn too, so fast scrolling shows no gaps.
+// Rows this far outside the screen are drawn too, so fast scrolling shows no
+// gaps.
 const EXTRA_PIXELS = 600;
 const ROWS_ABOVE_HIGHLIGHTED = 3;
 const rowStyle = { height: ROW_HEIGHT };
 
-export type TradeHistoryRow = {
+export interface TradeHistoryRow {
   id: number;
   side: 'buy' | 'sell';
   price: string;
   amount: string;
   type: string;
   time: string;
-};
+}
 
-export type TradeHistoryTableProps = {
+export interface TradeHistoryTableProps {
   /**
-   * The number of the first row, usually 1. Lower it by 50 when 50 rows are added
-   * at the start: the rows on the screen then keep their numbers and their place.
+   * The number of the first row, usually 1. Lower it by 50 when 50 rows are
+   * added at the start: the rows on the screen then keep their numbers and
+   * their place.
    */
   firstRow: number;
   rowCount: number;
@@ -36,13 +39,17 @@ export type TradeHistoryTableProps = {
   getRow: (rowNumber: number) => TradeHistoryRow | null;
   /** The table opens at this row, with three earlier rows above it. */
   highlightedRow?: number;
-  /** Called with the numbers of the first and last drawn row, also while scrolling. */
+  /**
+   * Called with the numbers of the first and last drawn row, also while
+   * scrolling.
+   */
   onDrawnRowsChange?: (first: number, last: number) => void;
-};
+}
 
 /**
- * Lists trades and draws only the rows on the screen, so it stays fast with many
- * thousands of them. It fills the height of its parent, which must have one.
+ * Lists trades and draws only the rows on the screen, so it stays fast with
+ * many thousands of them. It fills the height of its parent, which must have
+ * one.
  */
 export function TradeHistoryTable({
   firstRow,
@@ -57,8 +64,8 @@ export function TradeHistoryTable({
       className="h-full"
       firstItemIndex={POSITION_OFFSET + firstRow}
       totalCount={rowCount}
-      // Not `fixedItemHeight`: with it, react-virtuoso 4.17.0 crashes when rows are
-      // added at the start.
+      // Not `fixedItemHeight`: with it, react-virtuoso 4.17.0 crashes when rows
+      // are added at the start.
       defaultItemHeight={ROW_HEIGHT}
       increaseViewportBy={EXTRA_PIXELS}
       initialTopMostItemIndex={
@@ -122,7 +129,8 @@ export function TradeHistoryTable({
   );
 }
 
-// Defined outside the component: a new one on every render would rebuild the table.
+// Defined outside the component: a new one on every render would rebuild the
+// table.
 function Table(props: React.ComponentProps<'table'>) {
   return <table {...props} className={tradeHistoryTable().table()} />;
 }

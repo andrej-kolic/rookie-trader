@@ -2,13 +2,13 @@ import React from 'react';
 import { LoadingRows } from './LoadingRows';
 import { footer, footerTable } from './styles';
 
-export type Column<Row> = {
+export interface Column<Row> {
   label: string;
   numeric?: boolean;
   render: (row: Row) => React.ReactNode;
-};
+}
 
-type FooterTableProps<Row> = {
+interface FooterTableProps<Row> {
   columns: Column<Row>[];
   rows: Row[];
   rowKey: (row: Row) => string;
@@ -16,7 +16,7 @@ type FooterTableProps<Row> = {
   loadingLabel: string;
   error: Error | null;
   emptyMessage: string;
-};
+}
 
 /** Table for a footer tab, with its loading, error and empty states */
 export function FooterTable<Row>({

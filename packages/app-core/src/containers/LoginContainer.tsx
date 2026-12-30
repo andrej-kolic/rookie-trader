@@ -2,10 +2,10 @@ import React from 'react';
 import { LoginForm } from '../components/LoginForm';
 import { useAuth } from '../hooks/use-auth';
 
-type LoginContainerProps = {
+interface LoginContainerProps {
   isOpen: boolean;
   onClose: () => void;
-};
+}
 
 export const LoginContainer: React.FC<LoginContainerProps> = ({
   isOpen,
@@ -19,6 +19,7 @@ export const LoginContainer: React.FC<LoginContainerProps> = ({
       onClose();
     } catch (err) {
       // Error is already set in the store
+      // oxlint-disable-next-line no-console -- keeps the stack, which the store drops
       console.error('Login failed:', err);
     }
   };

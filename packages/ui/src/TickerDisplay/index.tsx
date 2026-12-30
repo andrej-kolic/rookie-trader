@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { ticker } from './styles';
 
-export type TickerDisplayProps = {
+export interface TickerDisplayProps {
   symbol: string;
   lastPrice?: string;
   bid?: string;
@@ -15,7 +15,7 @@ export type TickerDisplayProps = {
   isPriceRising?: boolean;
   loading?: boolean;
   error?: string;
-};
+}
 
 function Stat({
   label,

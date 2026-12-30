@@ -13,7 +13,8 @@ const DEFAULT_PREFIX = 'APP_REACT';
  * 4. Enhance with BUILD_ENVIRONMENT and customEnvVars
  *
  * @param envDir directory where .env files are located
- * @param buildEnvironment environment name, e.g. 'development', 'production', 'staging'
+ * @param buildEnvironment environment name, e.g. 'development', 'production',
+ *   'staging'
  * @param bundler bundler name, e.g. 'vite', 'webpack', 'esbuild'
  *
  * @returns object with environment variables to be used in the app

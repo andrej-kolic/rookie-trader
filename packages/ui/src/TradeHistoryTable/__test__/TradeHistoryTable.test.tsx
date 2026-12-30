@@ -12,8 +12,9 @@ const getRow = (index: number): TradeHistoryRow => ({
   amount: '2.0',
 });
 
-// The test browser has no layout, so the sizes are given here. 300 pixels show 10
-// full rows of 29 pixels and part of row 11. Another 21 are drawn below them.
+// The test browser has no layout, so the sizes are given here. 300 pixels show
+// 10 full rows of 29 pixels and part of row 11. Another 21 are drawn below
+// them.
 const wrapper = ({ children }: React.PropsWithChildren) => (
   <VirtuosoMockContext.Provider value={{ viewportHeight: 300, itemHeight: 29 }}>
     {children}
@@ -25,8 +26,8 @@ const numberOf = (time: string) =>
 
 describe('TradeHistoryTable', () => {
   it('readsAndDrawsOnlyRowsOnScreen_whenThereAreThousands', () => {
-    const read = jest.fn(getRow);
-    const onDrawnRowsChange = jest.fn();
+    const read = vi.fn<typeof getRow>(getRow);
+    const onDrawnRowsChange = vi.fn<() => void>();
     render(
       <TradeHistoryTable
         firstRow={1}
@@ -44,7 +45,7 @@ describe('TradeHistoryTable', () => {
   });
 
   it('numbersRowsFromTheFirstOne_whenItIsNegative', () => {
-    const onDrawnRowsChange = jest.fn();
+    const onDrawnRowsChange = vi.fn<() => void>();
     render(
       <TradeHistoryTable
         firstRow={-2}

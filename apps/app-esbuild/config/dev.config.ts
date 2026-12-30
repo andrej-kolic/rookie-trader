@@ -6,6 +6,7 @@ import { appCoreEnvDir } from '@repo/dev-tools/config/paths';
 import util from 'util';
 import { fileURLToPath } from 'url';
 import path from 'path';
+import pkg from '../package.json' with { type: 'json' };
 
 const debuglog = util.debuglog('app-esbuild');
 
@@ -54,11 +55,13 @@ async function dev() {
     format: 'esm',
     logLevel: 'info',
     alias: {
-      // Polyfill Node.js modules that ts-kraken tries to import but doesn't actually need in browser
+      // Polyfill Node.js modules that ts-kraken tries to import but doesn't
+      // actually need in browser
       dotenv: './src/polyfills/empty.js',
       // Replace Node.js 'ws' module with browser's native WebSocket
       ws: './src/polyfills/ws.js',
-      // Polyfill crypto module (used by ts-kraken for private API, not needed in browser)
+      // Polyfill crypto module (used by ts-kraken for private API, not needed
+      // in browser)
       crypto: './src/polyfills/crypto.js',
     },
     plugins: [
@@ -81,6 +84,7 @@ async function dev() {
 
   const { hosts, port } = await ctx.serve({
     servedir: DEV_DIR,
+    port: pkg.devPort,
   });
 
   debuglog(`Dev server running at: http://${hosts[0]}:${String(port)}`);

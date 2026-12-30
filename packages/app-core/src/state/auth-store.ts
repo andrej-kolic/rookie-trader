@@ -9,7 +9,7 @@
 import { create } from 'zustand';
 import { AuthSession } from '../domain/AuthSession';
 
-type AuthState = {
+interface AuthState {
   // State
   session: AuthSession | null;
   isLoading: boolean;
@@ -22,7 +22,7 @@ type AuthState = {
   setSession: (session: AuthSession | null) => void;
   setLoading: (isLoading: boolean) => void;
   setError: (error: string | null) => void;
-};
+}
 
 export const useAuthStore = create<AuthState>()((set) => ({
   // Initial state

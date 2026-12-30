@@ -1,7 +1,7 @@
 import React from 'react';
 import { tv, type VariantProps } from 'tailwind-variants';
 
-export const button = tv({
+const button = tv({
   base: 'cursor-pointer font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60',
   variants: {
     intent: {
@@ -23,7 +23,10 @@ export const button = tv({
 export type ButtonProps = React.ComponentProps<'button'> &
   VariantProps<typeof button>;
 
-/** Text button: solid accent or danger, or an outlined danger for quiet destructive actions */
+/**
+ * Text button: solid accent or danger, or an outlined danger for quiet
+ * destructive actions
+ */
 export function Button({
   intent,
   size,

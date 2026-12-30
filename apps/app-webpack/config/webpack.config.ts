@@ -13,17 +13,18 @@ import 'webpack-dev-server';
 import util from 'util';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import pkg from '../package.json' with { type: 'json' };
 
 const debuglog = util.debuglog('app-webpack');
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 //
 
-type WebpackConfigOptions = {
+interface WebpackConfigOptions {
   mode: 'development' | 'production';
   config: string;
   env: Record<string, string>;
-};
+}
 
 const webpackConfig = (
   env: Record<string, string>,
@@ -62,11 +63,13 @@ const webpackConfig = (
     resolve: {
       extensions: ['.ts', '.tsx', '.js', '.jsx'],
       alias: {
-        // Polyfill Node.js modules that ts-kraken tries to import but doesn't actually need in browser
+        // Polyfill Node.js modules that ts-kraken tries to import but doesn't
+        // actually need in browser
         dotenv: path.resolve(__dirname, '../src/polyfills/empty.js'),
         // Replace Node.js 'ws' module with browser's native WebSocket
         ws: path.resolve(__dirname, '../src/polyfills/ws.js'),
-        // Polyfill crypto module (used by ts-kraken for private API, not needed in browser)
+        // Polyfill crypto module (used by ts-kraken for private API, not needed
+        // in browser)
         crypto: path.resolve(__dirname, '../src/polyfills/crypto.js'),
       },
     },
@@ -101,7 +104,8 @@ const webpackConfig = (
       rules: [
         {
           test: /\.tsx?$/,
-          use: 'ts-loader',
+          loader: 'esbuild-loader',
+          options: { target: 'es2022', jsx: 'automatic' },
           exclude: /node_modules/,
         },
         {
@@ -139,6 +143,7 @@ const webpackConfig = (
     },
 
     devServer: {
+      port: pkg.devPort,
       historyApiFallback: true, // proxy requests through a specified index page (enable reload without 404)
       hot: true,
       open: false,

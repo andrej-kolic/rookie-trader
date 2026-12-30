@@ -10,8 +10,8 @@ import { getMaxCumulativeTotal } from '../../utils/order-book-utils';
 
 /**
  * Container component for order book display
- * Connects business layer (useOrderBook hook) to presentation layer (OrderBookDisplay)
- * Maps domain model to UI props
+ * Connects business layer (useOrderBook hook) to presentation layer
+ * (OrderBookDisplay). Maps domain model to UI props
  */
 /** Levels fetched per side; the panel shows as many of them as fit */
 const DEPTH = 25;
@@ -50,7 +50,8 @@ export function OrderBookDisplayContainer() {
     [orderBook, rows],
   );
 
-  // Update rolling max when symbol or visible row count changes, or depth increases
+  // Update rolling max when symbol or visible row count changes, or depth
+  // increases
   const sameView =
     orderBook !== null &&
     maxDepth.symbol === orderBook.symbol &&
@@ -74,7 +75,8 @@ export function OrderBookDisplayContainer() {
   }
 
   const displayProps: OrderBookDisplayProps = useMemo(() => {
-    // No pair yet: markets are still loading (a pair is always set once they have)
+    // No pair yet: markets are still loading (a pair is always set once they
+    // have)
     if (!selectedPair) {
       return {
         symbol: '',
@@ -114,28 +116,26 @@ export function OrderBookDisplayContainer() {
       };
     }
 
-    const bids = orderBook.getBidDepth(rows).map(
-      (bid): OrderBookLevelProps => ({
+    const bids = orderBook
+      .getBidDepth(rows)
+      .map((bid): OrderBookLevelProps => ({
         price: bid.formatPrice(selectedPair.pricePrecision),
         quantity: bid.formatQuantity(selectedPair.qtyPrecision),
         total: bid.formatTotal(selectedPair.qtyPrecision),
         depthPercentage:
           maxDepth.bid > 0 ? (bid.total / maxDepth.bid) * 100 : 0,
-      }),
-    );
+      }));
 
     const asks = orderBook
       .getAskDepth(rows)
-      .map(
-        (ask): OrderBookLevelProps => ({
-          price: ask.formatPrice(selectedPair.pricePrecision),
-          quantity: ask.formatQuantity(selectedPair.qtyPrecision),
-          total: ask.formatTotal(selectedPair.qtyPrecision),
-          depthPercentage:
-            maxDepth.ask > 0 ? (ask.total / maxDepth.ask) * 100 : 0,
-        }),
-      )
-      .reverse(); // Reverse for display (lowest ask at bottom)
+      .map((ask): OrderBookLevelProps => ({
+        price: ask.formatPrice(selectedPair.pricePrecision),
+        quantity: ask.formatQuantity(selectedPair.qtyPrecision),
+        total: ask.formatTotal(selectedPair.qtyPrecision),
+        depthPercentage:
+          maxDepth.ask > 0 ? (ask.total / maxDepth.ask) * 100 : 0,
+      }));
+    asks.reverse(); // Reverse for display (lowest ask at bottom)
 
     return {
       symbol: orderBook.symbol,

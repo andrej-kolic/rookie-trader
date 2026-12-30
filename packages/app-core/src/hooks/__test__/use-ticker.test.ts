@@ -5,7 +5,7 @@ import { useTicker } from '../use-ticker';
 const streams = new Map<string, Subject<unknown>>();
 
 // Ticker updates arrive over the public Kraken WebSocket, one stream per symbol
-jest.mock('../../api/kraken-ws-api', () => ({
+vi.mock('../../api/kraken-ws-api', () => ({
   subscribeToTicker: ([symbol]: [string]) => {
     const stream = new Subject<unknown>();
     streams.set(symbol, stream);

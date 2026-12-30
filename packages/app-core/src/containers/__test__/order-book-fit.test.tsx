@@ -9,7 +9,7 @@ const levels = (start: number, step: number) =>
   Array.from({ length: 25 }, (_, i) => ({ price: start + i * step, qty: 1 }));
 
 // The order book arrives over the Kraken WebSocket
-jest.mock('../../api/kraken-ws-api', () => ({
+vi.mock('../../api/kraken-ws-api', () => ({
   subscribeToOrderBook: () =>
     concat(
       of({
@@ -44,16 +44,16 @@ beforeAll(() => {
         );
       };
     }
-    unobserve = jest.fn();
-    disconnect = jest.fn();
+    unobserve = vi.fn<() => void>();
+    disconnect = vi.fn<() => void>();
   };
-  jest
-    .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
-    .mockImplementation(function (this: HTMLElement) {
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(
+    function (this: HTMLElement) {
       if (this.hasAttribute('data-spread')) return SPREAD_HEIGHT;
       if (this.hasAttribute('data-level')) return ROW_HEIGHT;
       return 0;
-    });
+    },
+  );
 });
 
 beforeEach(() => {

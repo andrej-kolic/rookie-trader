@@ -276,21 +276,21 @@ describe('Candle', () => {
 
     describe('formatPrice', () => {
       it('should format price with specified decimals', () => {
-        const candle = createTestCandle({ close: 50000.123456 });
-        expect(candle.formatPrice(50000.123456, 2)).toBe('50000.12');
-        expect(candle.formatPrice(50000.123456, 4)).toBe('50000.1235');
+        const precise = createTestCandle({ close: 50000.123456 });
+        expect(precise.formatPrice(50000.123456, 2)).toBe('50000.12');
+        expect(precise.formatPrice(50000.123456, 4)).toBe('50000.1235');
       });
     });
 
     describe('formatVolume', () => {
       it('should format volume with default 2 decimals', () => {
-        const candle = createTestCandle({ volume: 125.567 });
-        expect(candle.formatVolume()).toBe('125.57');
+        const precise = createTestCandle({ volume: 125.567 });
+        expect(precise.formatVolume()).toBe('125.57');
       });
 
       it('should format volume with custom decimals', () => {
-        const candle = createTestCandle({ volume: 125.567 });
-        expect(candle.formatVolume(1)).toBe('125.6');
+        const precise = createTestCandle({ volume: 125.567 });
+        expect(precise.formatVolume(1)).toBe('125.6');
       });
     });
   });

@@ -10,13 +10,13 @@ const balances$ = new Subject<unknown>();
 const executions$ = new Subject<unknown>();
 
 // Account data arrives over the private Kraken WebSocket
-jest.mock('../../../api/kraken-ws-api', () => ({
+vi.mock('../../../api/kraken-ws-api', () => ({
   subscribeToBalances: () => balances$,
   subscribeToExecutions: () => executions$,
 }));
 
 // Login goes over HTTP; these tests start from a stored session instead
-jest.mock('../../../api/auth-api', () => ({}));
+vi.mock('../../../api/auth-api', () => ({}));
 
 function signIn() {
   localStorage.setItem(
@@ -57,7 +57,8 @@ describe('FooterContainer balances', () => {
     signIn();
     useAuthStore.setState(useAuthStore.getInitialState(), true);
 
-    // Server rendering runs no effects, so this is the markup before initialize()
+    // Server rendering runs no effects, so this is the markup before
+    // initialize()
     const html = renderToStaticMarkup(<FooterContainer />);
 
     expect(html).toContain('aria-label="Loading account"');

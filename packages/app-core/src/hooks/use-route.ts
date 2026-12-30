@@ -7,15 +7,16 @@ export const PAGES = {
 
 export type Page = keyof typeof PAGES;
 
-export type Route = {
+export interface Route {
   page: Page;
   params: URLSearchParams;
-};
+}
 
 /**
  * Reads the part of the address after `#`. An unknown page opens Trade.
  *
- * `#/history?market=BTC/USD` → `{ page: 'history', params: { market: 'BTC/USD' } }`
+ * `#/history?market=BTC/USD` →
+ * `{ page: 'history', params: { market: 'BTC/USD' } }`
  */
 export function parseRoute(hash: string): Route {
   const [path = '', query = ''] = hash.replace(/^#/, '').split('?');
@@ -34,7 +35,8 @@ export function pageHref(
   page: Page,
   params: Record<string, string> = {},
 ): string {
-  // `/` and `:` are allowed here, and `BTC/USD` is easier to read than `BTC%2FUSD`.
+  // `/` and `:` are allowed here, and `BTC/USD` is easier to read than
+  // `BTC%2FUSD`.
   const query = new URLSearchParams(params)
     .toString()
     .replaceAll('%2F', '/')
@@ -44,8 +46,8 @@ export function pageHref(
 
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange);
-  // Going back from `/?pair=BTC/USD` to `/#/history` fires no `hashchange` in Chrome,
-  // because the part before `#` differs too.
+  // Going back from `/?pair=BTC/USD` to `/#/history` fires no `hashchange` in
+  // Chrome, because the part before `#` differs too.
   window.addEventListener('popstate', onChange);
   return () => {
     window.removeEventListener('hashchange', onChange);

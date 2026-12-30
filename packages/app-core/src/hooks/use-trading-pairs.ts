@@ -5,15 +5,16 @@ import { mapInstrumentPairs } from '../mappers/instrument-mapper';
 import { toError } from '../utils/error-utils';
 import type { TradingPair } from '../domain/TradingPair';
 
-export type TradingPairsState = {
+export interface TradingPairsState {
   pairs: Map<string, TradingPair>;
   loading: boolean;
   error: Error | null;
-};
+}
 
 /**
- * Hook to fetch and manage trading pairs from Kraken WebSocket instrument channel
- * Subscribes to instrument channel on mount and maintains real-time pair data
+ * Hook to fetch and manage trading pairs from Kraken WebSocket instrument
+ * channel. Subscribes to instrument channel on mount and maintains real-time
+ * pair data
  */
 export function useTradingPairs(): TradingPairsState {
   const [pairs, setPairs] = useState<Map<string, TradingPair>>(new Map());

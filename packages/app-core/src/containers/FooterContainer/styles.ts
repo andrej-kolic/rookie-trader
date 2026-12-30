@@ -6,7 +6,8 @@ export const footer = tv({
     // Fixed height (a quarter of the window, within bounds) so switching tabs
     // or data arriving never resizes the chart above; tables scroll inside
     root: 'flex h-[clamp(160px,25vh,200px)] shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-surface',
-    // Stretch the tabs to full height so the active underline sits on the divider
+    // Stretch the tabs to full height so the active underline sits on the
+    // divider
     tabs: `${cardHeader} items-stretch gap-4`,
     content: 'flex-1 overflow-auto text-ink',
     message: 'px-4 py-8 text-center text-sm text-dim',

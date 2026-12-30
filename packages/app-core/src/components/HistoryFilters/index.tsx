@@ -12,23 +12,25 @@ import {
 import { Button } from '@repo/ui';
 import { historyFilters } from './styles';
 
-// Typing 20 as the day is reported as day 2 first, so a change waits for the next key.
+// Typing 20 as the day is reported as day 2 first, so a change waits for the
+// next key.
 const APPLY_PERIOD_AFTER_MS = 500;
 
-type HistoryFiltersProps = {
+interface HistoryFiltersProps {
   value: TradeHistoryFilter;
   onChange: (value: TradeHistoryFilter) => void;
-};
+}
 
 /**
- * Shows the market, period and "Jump to" fields of the History page. `onChange` is
- * called only with a valid period, half a second after the last change to it. Until
- * then the fields keep what was typed, and a message says what is wrong. A jump
- * starts with the button or Enter, and an empty day goes back to the start of the
- * period. While the list is there, the "Jump to" fields suggest noon on the last day.
+ * Shows the market, period and "Jump to" fields of the History page. `onChange`
+ * is called only with a valid period, half a second after the last change to
+ * it. Until then the fields keep what was typed, and a message says what is
+ * wrong. A jump starts with the button or Enter, and an empty day goes back to
+ * the start of the period. While the list is there, the "Jump to" fields
+ * suggest noon on the last day.
  *
- * The day and time to jump to are separate fields because the browser's picker for
- * both together stays open after a day is chosen.
+ * The day and time to jump to are separate fields because the browser's picker
+ * for both together stays open after a day is chosen.
  */
 export function HistoryFilters({
   value,

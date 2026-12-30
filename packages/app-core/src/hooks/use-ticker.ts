@@ -5,11 +5,11 @@ import { toError } from '../utils/error-utils';
 import type { Ticker } from '../domain/Ticker';
 import type { Subscription } from 'rxjs';
 
-export type TickerState = {
+export interface TickerState {
   ticker: Ticker | null;
   loading: boolean;
   error: Error | null;
-};
+}
 
 /**
  * Business hook: Subscribe to real-time ticker updates for given symbol
@@ -34,7 +34,7 @@ export function useTicker(symbol: string | null): TickerState {
 
     // WebSocket subscription legitimately requires setting loading state
     // This syncs React state with external WebSocket system
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react/set-state-in-effect -- syncs with the stream it opens
     setLoading(true);
     setError(null);
 
@@ -51,7 +51,6 @@ export function useTicker(symbol: string | null): TickerState {
 
           const tickerData = update.data[0];
 
-          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
           if (!tickerData) return;
 
           const domainTicker = mapTicker(tickerData);

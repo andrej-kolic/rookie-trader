@@ -10,7 +10,13 @@ import {
 } from 'lightweight-charts';
 import { readChartTheme, withAlpha, type ChartTheme } from './chartTheme';
 
-type UsePriceChartOptions = {
+/** lightweight-charts marks its own seconds with a type of their own. */
+function toChartTime(seconds: number) {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a plain number of seconds is a valid Time
+  return seconds as Time;
+}
+
+interface UsePriceChartOptions {
   symbol: string;
   candles: {
     time: number;
@@ -24,7 +30,7 @@ type UsePriceChartOptions = {
     value: number;
     color?: string;
   }[];
-};
+}
 
 export function usePriceChart({
   symbol,
@@ -128,7 +134,7 @@ export function usePriceChart({
 
     if (candles.length > 0) {
       const chartData: CandlestickData[] = candles.map((c) => ({
-        time: c.time as Time,
+        time: toChartTime(c.time),
         open: c.open,
         high: c.high,
         low: c.low,
@@ -144,7 +150,7 @@ export function usePriceChart({
           candles.map((c) => [c.time, c.close > c.open]),
         );
         const volData: HistogramData[] = volumeData.map((v) => ({
-          time: v.time as Time,
+          time: toChartTime(v.time),
           value: v.value,
           color:
             v.color ??
@@ -163,8 +169,8 @@ export function usePriceChart({
 
         if (firstCandle && lastCandle) {
           chartRef.current.timeScale().setVisibleRange({
-            from: firstCandle.time as Time,
-            to: lastCandle.time as Time,
+            from: toChartTime(firstCandle.time),
+            to: toChartTime(lastCandle.time),
           });
         }
       }

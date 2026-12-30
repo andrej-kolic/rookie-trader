@@ -11,14 +11,14 @@ import { useAuthStore } from '../state/auth-store';
 import type { Order } from '../domain/Order';
 import type { Trade } from '../domain/Trade';
 
-export type ExecutionsHookState = {
+export interface ExecutionsHookState {
   /** Open orders, newest first */
   openOrders: Order[];
   /** Recent fills, newest first */
   trades: Trade[];
   loading: boolean;
   error: Error | null;
-};
+}
 
 /**
  * Business hook: open orders and recent fills of the signed-in account,
@@ -33,7 +33,7 @@ export function useExecutions(): ExecutionsHookState {
   useEffect(() => {
     if (!isAuthenticated) {
       // Syncs React state with the external WebSocket system
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+      // oxlint-disable-next-line react/set-state-in-effect -- syncs with the stream it opens
       setState(EMPTY_EXECUTIONS);
       setLoading(false);
       setError(null);
@@ -61,10 +61,11 @@ export function useExecutions(): ExecutionsHookState {
     };
   }, [isAuthenticated]);
 
+  const openOrders = Array.from(state.orders.values());
+  openOrders.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+
   return {
-    openOrders: Array.from(state.orders.values()).sort(
-      (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
-    ),
+    openOrders,
     trades: [...state.trades],
     loading,
     error,

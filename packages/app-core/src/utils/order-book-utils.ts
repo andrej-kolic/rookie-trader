@@ -1,9 +1,9 @@
 import { OrderBookLevel } from '../domain/OrderBookLevel';
 
-export type PriceLevelUpdate = {
+export interface PriceLevelUpdate {
   price: number;
   qty: number;
-};
+}
 
 export type OrderBookSide = 'bid' | 'ask';
 
@@ -45,17 +45,18 @@ export function mergePriceLevels(
   // Convert map back to sorted array
   const merged = Array.from(levelMap.values());
 
-  // Sort based on side: bids descending (highest first), asks ascending (lowest first)
+  // Sort based on side: bids descending (highest first), asks ascending (lowest
+  // first)
   const isDescending = side === 'bid';
 
-  return merged.sort((a, b) =>
-    isDescending ? b.price - a.price : a.price - b.price,
-  );
+  merged.sort((a, b) => (isDescending ? b.price - a.price : a.price - b.price));
+  return merged;
 }
 
 /**
  * Calculate cumulative totals for price levels
- * Each level's total is the sum of all quantities up to and including that level
+ * Each level's total is the sum of all quantities up to and including that
+ * level
  *
  * @param levels Price levels to calculate totals for
  * @returns New array of levels with cumulative totals

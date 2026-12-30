@@ -9,6 +9,7 @@ const PRICE_DECIMALS: Record<HistoryMarket, number> = {
   'SOL/USD': 2,
 };
 
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- fromEntries drops the key type
 const priceFormats = Object.fromEntries(
   Object.entries(PRICE_DECIMALS).map(([market, decimals]) => [
     market,
@@ -34,7 +35,10 @@ const secondsFormat = new Intl.NumberFormat(undefined, {
 export const formatSeconds = (milliseconds: number) =>
   `${secondsFormat.format(milliseconds / 1000)} s`;
 
-/** Shows a time to the millisecond: `2026-03-01T00:00:00.037811Z` → `2026-03-01 00:00:00.037` */
+/**
+ * Shows a time to the millisecond:
+ * `2026-03-01T00:00:00.037811Z` → `2026-03-01 00:00:00.037`
+ */
 const formatTime = (time: string) => time.slice(0, 23).replace('T', ' ');
 
 export function formatTrade(

@@ -1,4 +1,4 @@
-export type EnvironmentVariables = {
+export interface EnvironmentVariables {
   // set by bundler
   readonly BUILD_ENVIRONMENT: string;
   readonly BUNDLER: string;
@@ -12,7 +12,7 @@ export type EnvironmentVariables = {
 
   readonly APP_REACT_TITLE: string;
   readonly APP_REACT_KRAKEN_PROXY_URL: string;
-};
+}
 
 const environmentVariables: EnvironmentVariables = {
   BUILD_ENVIRONMENT: import.meta.env.BUILD_ENVIRONMENT,
