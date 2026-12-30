@@ -16,7 +16,7 @@ export AWS_PAGER=""
 ACTION=${1}
 ENVIRONMENT=${2}
 CONFIG_FILE="${ROOT_DIR}/deploy-config.json"
-BUNDLER_NAME="${BUNDLER:-app-vite}"
+BUNDLER_NAME="${BUNDLER:-web-vite}"
 
 get_aws_account_id() {
     print_info "Checking AWS credentials..."
@@ -148,8 +148,8 @@ sync_site_content() {
 
     # Replace this with your actual site build/output directory
     # SITE_DIR="./www"
-    # SITE_DIR="../../apps/app-vite/dist"
-    # SITE_DIR="../../apps/app-webpack/dist"
+    # SITE_DIR="../../apps/web-vite/dist"
+    # SITE_DIR="../../apps/web-rspack/dist"
     print_debug "PWD (deploy.sh): $PWD"
     SITE_DIR="$(realpath "${MONOREPO_ROOT_DIR}/apps/${BUNDLER_NAME}/dist")"
     print_debug "Distribution dir: $SITE_DIR"

@@ -38,7 +38,7 @@ inputs:
     default: 'true'
 
   build-filter:
-    description: 'Build filter for specific packages/apps (e.g., app-vite)'
+    description: 'Build filter for specific packages/apps (e.g., web-vite)'
     required: false
 
   build-environment:

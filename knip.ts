@@ -16,17 +16,15 @@ export default {
       // Its bin runs through dev-tools-app-target in the `capture` script.
       ignoreDependencies: ['@repo/browser-capture'],
     },
-    'apps/app-esbuild': {
+    'apps/web-esbuild': {
       entry: ['src/index.tsx', polyfills],
     },
-    'apps/app-vite': {
+    'apps/web-vite': {
       entry: [polyfills],
     },
-    'apps/app-webpack': {
+    'apps/web-rspack': {
       entry: [polyfills],
-      // Named as a string in postcss-loader's options.
-      ignoreDependencies: ['@tailwindcss/postcss'],
-      webpack: { config: ['config/webpack.config.ts'] },
+      rspack: { config: ['config/rspack.config.ts'] },
     },
     'infra/netlify': {
       // Run by tools/deploy-netlify.sh, which knip can't follow.

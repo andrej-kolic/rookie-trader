@@ -11,9 +11,9 @@ on:
         options:
           - all
           - default
-          - app-vite
-          - app-webpack
-          - app-esbuild
+          - web-vite
+          - web-rspack
+          - web-esbuild
       build_environment:
         type: choice
         description: Build Environment

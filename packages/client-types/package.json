@@ -8,7 +8,10 @@
     "./env": {
       "types": "./env.d.ts"
     },
-    "./env-schema": "./env-schema.ts"
+    "./env-schema": "./env-schema.ts",
+    "./assets": {
+      "types": "./assets.d.ts"
+    }
   },
   "scripts": {
     "lint": "oxlint --type-aware",

@@ -2,13 +2,17 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { loadEnvironmentVariables } from '../environment';
+import {
+  defineEnvironmentVariables,
+  loadEnvironmentVariables,
+  readBuildEnvironment,
+} from '../environment';
 
 const REQUIRED = [
   'APP_REACT_ENV_FILE=".env"',
   'APP_REACT_KRAKEN_PROXY_URL="https://api.test"',
 ].join('\n');
-const BUNDLER_VALUES = { BUNDLER: 'app-vite', MODE: 'staging', PROD: true };
+const BUNDLER_VALUES = { BUNDLER: 'web-vite', MODE: 'staging', PROD: true };
 
 let envDir: string;
 let originalEnv: NodeJS.ProcessEnv;
@@ -116,7 +120,38 @@ describe('loadEnvironmentVariables', () => {
     writeEnvFile(REQUIRED);
 
     expect(() =>
-      load({ customEnvVars: { BUNDLER: 'app-vite', MODE: 'staging' } }),
+      load({ customEnvVars: { BUNDLER: 'web-vite', MODE: 'staging' } }),
     ).toThrow(/PROD/);
+  });
+});
+
+describe('readBuildEnvironment', () => {
+  it('returns BUILD_ENVIRONMENT', () => {
+    process.env.BUILD_ENVIRONMENT = 'staging';
+
+    expect(readBuildEnvironment()).toBe('staging');
+  });
+
+  it('says where to set it when it is empty', () => {
+    process.env.BUILD_ENVIRONMENT = '';
+
+    expect(() => readBuildEnvironment()).toThrow(/edit .env file/);
+  });
+});
+
+describe('defineEnvironmentVariables', () => {
+  it('defines each key as its value in code form, and a missing one as undefined', () => {
+    const defined = defineEnvironmentVariables({
+      BUILD_ENVIRONMENT: 'staging',
+      BUNDLER: 'web-esbuild',
+      MODE: 'staging',
+      PROD: false,
+      APP_REACT_ENV_FILE: '.env',
+      APP_REACT_KRAKEN_PROXY_URL: 'https://api.test',
+    });
+
+    expect(defined['import.meta.env.BUNDLER']).toBe('"web-esbuild"');
+    expect(defined['import.meta.env.PROD']).toBe('false');
+    expect(defined['import.meta.env.APP_REACT_TITLE']).toBe('undefined');
   });
 });

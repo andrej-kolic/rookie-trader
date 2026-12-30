@@ -5,7 +5,7 @@ How the app is put together and why. For what each part of the page does, see [F
 ## Packages
 
 - **`packages/core`** (`@repo/core`) holds everything that needs no React and no browser: Kraken's streams, backend calls, models and stores. It is plain TypeScript, so a mobile app or a CLI could use it too. A browser or Node API used in it fails `pnpm check:type` or `pnpm lint`. Why: [T0019-shared-core-package](template/decisions/T0019-shared-core-package.md).
-- **`packages/web`** (`@repo/web`) is the React app. Three thin apps (`apps/app-vite`, `apps/app-webpack`, `apps/app-esbuild`) bundle it with different tools.
+- **`packages/web`** (`@repo/web`) is the React app. Three thin apps (`apps/web-vite`, `apps/web-rspack`, `apps/web-esbuild`) bundle it with different tools.
 - **`packages/ui`** (`@repo/ui`) holds the presentational components, developed in Storybook (`apps/ui-storybook`). They take formatted strings as props and know nothing about Kraken.
 - **`packages/client-types`** (`@repo/client-types`) lists the environment variables a build accepts ([Environment variables](#environment-variables)).
 

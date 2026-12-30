@@ -7,8 +7,7 @@
   "exports": {
     "./config/app-port": "./config/app-port.ts",
     "./config/environment": "./config/environment.ts",
-    "./config/esbuild-tailwind": "./config/esbuild-tailwind.ts",
-    "./config/paths": "./config/paths.ts"
+    "./config/package-dir": "./config/package-dir.ts"
   },
   "bin": {
     "dev-tools-app-target": "./bin/app-target.js"
@@ -28,13 +27,10 @@
     "@repo/typescript-config": "workspace:*",
     "@types/node": "catalog:",
     "dotenv-flow": "4.1.0",
-    "esbuild": "catalog:",
     "vitest": "catalog:",
     "zod": "catalog:"
   },
   "dependencies": {
-    "@tailwindcss/postcss": "catalog:",
-    "postcss": "catalog:",
     "tsx": "catalog:"
   }
 }

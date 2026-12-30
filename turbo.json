@@ -45,6 +45,10 @@
       "cache": false
     },
     "clear:output": {
+      "cache": false,
+      "dependsOn": ["clear:dist"]
+    },
+    "clear:dist": {
       "cache": false
     }
   }

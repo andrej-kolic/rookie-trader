@@ -5,16 +5,16 @@
 			"path": "."
 		},
 		{
-			"name": "🚀 app-esbuild",
-			"path": "apps/app-esbuild"
+			"name": "🚀 web-esbuild",
+			"path": "apps/web-esbuild"
 		},
 		{
-			"name": "🚀 app-vite",
-			"path": "apps/app-vite"
+			"name": "🚀 web-vite",
+			"path": "apps/web-vite"
 		},
 		{
-			"name": "🚀 app-webpack",
-			"path": "apps/app-webpack"
+			"name": "🚀 web-rspack",
+			"path": "apps/web-rspack"
 		},
 		{
 			"name": "🚀 ui-storybook",

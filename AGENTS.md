@@ -6,7 +6,7 @@ Kraken trading front end in a pnpm + Turborepo monorepo. Start with [README.md](
 
 - `pnpm quality-checks` — dependencies, unused code, agent files, links, format, types, lint and tests; run before proposing a commit.
 - `pnpm check:format`, `pnpm format:code` — oxfmt, including Markdown.
-- `pnpm dev:app` — run the app on the bundler set by `BUNDLER` in `.env`: `app-vite`, `app-webpack` or `app-esbuild`.
+- `pnpm dev:app` — run the app on the bundler set by `BUNDLER` in `.env`: `web-vite`, `web-rspack` or `web-esbuild`.
 
 Use Node 26 (`nvm use`), as in `.nvmrc` and CI.
 
