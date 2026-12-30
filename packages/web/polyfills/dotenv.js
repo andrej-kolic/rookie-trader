@@ -1,5 +1,4 @@
 // Polyfill for dotenv module that ts-kraken imports but doesn't need in browser
-// Using ES module exports for webpack compatibility
 
 export function config() {
   return {

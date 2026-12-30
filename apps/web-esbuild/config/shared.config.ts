@@ -14,6 +14,13 @@ export const buildEnvironment = readBuildEnvironment();
 const webDir = packageDir('@repo/web/tooling', import.meta.url);
 export const webEnvDir = path.join(webDir, webTooling.envDir);
 const publicFiles = path.join(webDir, webTooling.publicDir, '**', '*');
+// Module name → full path, such as `ws` → `/…/packages/web/polyfills/ws.js`.
+const polyfills = Object.fromEntries(
+  Object.entries(webTooling.polyfills).map(([name, file]) => [
+    name,
+    path.join(webDir, file),
+  ]),
+);
 
 /**
  * The esbuild options the dev server and the build share, writing to `outdir`:
@@ -50,13 +57,7 @@ export function sharedOptions(
       '.woff': 'file',
       '.woff2': 'file',
     },
-    alias: {
-      // ts-kraken imports these Node modules but doesn't need them in the
-      // browser.
-      dotenv: './src/polyfills/empty.js',
-      ws: './src/polyfills/ws.js',
-      crypto: './src/polyfills/crypto.js',
-    },
+    alias: polyfills,
     // Puts each dynamic import() in its own file, as Vite and Rspack do, so
     // lazy-loaded code, such as a page, loads after the app.
     splitting: true,

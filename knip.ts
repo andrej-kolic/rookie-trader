@@ -1,9 +1,5 @@
 import type { KnipConfig } from 'knip';
 
-// The bundler configs swap Node modules ts-kraken imports for these files, by
-// path: `ws: './src/polyfills/ws.js'`.
-const polyfills = 'src/polyfills/*.js';
-
 export default {
   // Code kept on purpose with no user yet: `@deprecated` when a replacement
   // exists, `@unused` when none does.
@@ -17,13 +13,9 @@ export default {
       ignoreDependencies: ['@repo/browser-capture'],
     },
     'apps/web-esbuild': {
-      entry: ['src/index.tsx', polyfills],
-    },
-    'apps/web-vite': {
-      entry: [polyfills],
+      entry: ['src/index.tsx'],
     },
     'apps/web-rspack': {
-      entry: [polyfills],
       rspack: { config: ['config/rspack.config.ts'] },
     },
     'infra/netlify': {
@@ -42,6 +34,8 @@ export default {
       entry: ['bin/*.ts'],
     },
     'packages/web': {
+      // The bundler configs swap Node modules for these files, by path.
+      entry: ['polyfills/*.js'],
       // Only named in tests, in vi.mock('ts-kraken'), which knip can't follow.
       ignoreDependencies: ['ts-kraken'],
     },

@@ -9,3 +9,13 @@ export const envDir = '.';
 
 /** The files every bundler copies into the build unchanged. */
 export const publicDir = 'public';
+
+/**
+ * Node modules that `ts-kraken` imports and the browser doesn't have, and the
+ * file each bundler puts in their place.
+ */
+export const polyfills = {
+  ws: 'polyfills/ws.js',
+  crypto: 'polyfills/crypto.js',
+  dotenv: 'polyfills/dotenv.js',
+} as const;

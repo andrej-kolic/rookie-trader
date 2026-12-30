@@ -16,6 +16,13 @@ import * as webTooling from '@repo/web/tooling';
 const webDir = packageDir('@repo/web/tooling', import.meta.url);
 const webEnvDir = path.join(webDir, webTooling.envDir);
 const webPublic = path.join(webDir, webTooling.publicDir);
+// Module name → full path, such as `ws` → `/…/packages/web/polyfills/ws.js`.
+const polyfills = Object.fromEntries(
+  Object.entries(webTooling.polyfills).map(([name, file]) => [
+    name,
+    path.join(webDir, file),
+  ]),
+);
 
 const distPath = path.resolve('dist');
 
@@ -89,13 +96,7 @@ const rspackConfig = (
 
     resolve: {
       extensions: ['.ts', '.tsx', '.js', '.jsx'],
-      alias: {
-        // ts-kraken imports these Node modules but doesn't need them in the
-        // browser.
-        dotenv: path.resolve(import.meta.dirname, '../src/polyfills/empty.js'),
-        ws: path.resolve(import.meta.dirname, '../src/polyfills/ws.js'),
-        crypto: path.resolve(import.meta.dirname, '../src/polyfills/crypto.js'),
-      },
+      alias: polyfills,
     },
 
     plugins: [

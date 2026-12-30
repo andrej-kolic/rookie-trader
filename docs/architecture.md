@@ -41,6 +41,8 @@ Paths are relative to `packages/web/src/`.
 | `containers/` | Map models to `@repo/ui` props                                                                                     |
 | `pages/`      | The Trade and History pages                                                                                        |
 
+`packages/web/polyfills/` holds small stand-ins for the Node modules that `ts-kraken` imports and the browser doesn't have, such as `ws`. `packages/web/src/tooling.ts` lists them, and all three bundlers use that list.
+
 ## Environment variables
 
 `APP_REACT_*` values come from `packages/web/.env*` or the shell, and are built into the JavaScript the browser downloads, so never put a secret in one. Every build and dev server first checks them against `packages/client-types/env-schema.ts`, and stops when one is missing, wrong or not in that file:
