@@ -1,3 +1,4 @@
+import type { MockInstance } from 'vitest';
 import React from 'react';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -12,15 +13,16 @@ import { MAX_TRADES } from '../../../hooks/use-trade-history';
 import { TradeHistoryContainer } from '..';
 
 // Trades come from the server; each request waits for what the test sends
-jest.mock('../../../api/trade-history-api', () =>
-  jest.requireActual<object>('../../../api/__test__/fake-trade-stream'),
+vi.mock('../../../api/trade-history-api', () =>
+  vi.importActual<object>('../../../api/__test__/fake-trade-stream'),
 );
 
-// The test browser has no layout, so scrolling reports no rows. The real table is
-// shown, and a test calls this function to report the rows on the screen itself.
+// The test browser has no layout, so scrolling reports no rows. The real table
+// is shown, and a test calls this function to report the rows on the screen
+// itself.
 let reportDrawnRows: TradeHistoryTableProps['onDrawnRowsChange'];
-jest.mock('@repo/ui', () => {
-  const ui = jest.requireActual<typeof import('@repo/ui')>('@repo/ui');
+vi.mock('@repo/ui', async () => {
+  const ui = await vi.importActual<typeof import('@repo/ui')>('@repo/ui');
   return {
     ...ui,
     TradeHistoryTable: (props: TradeHistoryTableProps) => {
@@ -127,7 +129,7 @@ describe('TradeHistoryContainer', () => {
     // Updates less than 100 ms apart are skipped, so the clock moves a second
     // every time it is read.
     let now = 0;
-    const clock = jest.spyOn(Date, 'now').mockImplementation(() => {
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => {
       now += 1000;
       return now;
     });
@@ -186,17 +188,19 @@ describe('TradeHistoryContainer', () => {
 describe('TradeHistoryContainer total and time to the first trade', () => {
   const PIECE = 10_000;
   let now = 0;
-  let clock: jest.SpyInstance;
+  let clock: MockInstance;
 
   beforeEach(() => {
     now = 0;
-    clock = jest.spyOn(performance, 'now').mockImplementation(() => now);
+    clock = vi.spyOn(performance, 'now').mockImplementation(() => now);
   });
   afterEach(() => {
     clock.mockRestore();
   });
 
-  /** Sends a full piece whose first trade arrives after this many milliseconds. */
+  /**
+   * Sends a full piece whose first trade arrives after this many milliseconds.
+   */
   async function sendPiece(index: number, milliseconds: number) {
     now += milliseconds;
     await request(index).send({ rows: 1 });
@@ -286,7 +290,7 @@ describe('TradeHistoryContainer total and time to the first trade', () => {
     await request(2).send({ end: true });
     await sendPiece(1, 21_300);
 
-    expect(() => countRequest(1)).toThrow();
+    expect(() => countRequest(1)).toThrow('was not made');
     expect(figure('Total')).toBe((30_000).toLocaleString());
     expect(figure('Latency')).toBe(
       `${(21.3).toLocaleString(undefined, { minimumFractionDigits: 2 })} s`,
@@ -318,7 +322,7 @@ describe('TradeHistoryContainer total and time to the first trade', () => {
     await retry();
     await sendPiece(2, 450);
 
-    expect(() => countRequest(2)).toThrow();
+    expect(() => countRequest(2)).toThrow('was not made');
     expect(figure('Total')).toBe((30_000).toLocaleString());
   });
 

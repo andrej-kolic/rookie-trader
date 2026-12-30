@@ -1,11 +1,11 @@
 import React from 'react';
 import { useAuth } from '../hooks/use-auth';
 
-type AuthGuardProps = {
+interface AuthGuardProps {
   children: React.ReactNode;
   fallback?: React.ReactNode;
   loading?: React.ReactNode;
-};
+}
 
 /**
  * AuthGuard Component
@@ -14,8 +14,10 @@ type AuthGuardProps = {
  * If user is not authenticated, renders a fallback UI instead.
  *
  * @param children - Content to render when authenticated
- * @param fallback - Content to render when not authenticated (defaults to login message)
- * @param loading - Content to render while sign-in is in progress (defaults to "Loading...")
+ * @param fallback - Content to render when not authenticated (defaults to login
+ *   message)
+ * @param loading - Content to render while sign-in is in progress (defaults to
+ *   "Loading...")
  */
 export function AuthGuard({ children, fallback, loading }: AuthGuardProps) {
   const { isAuthenticated, isLoading } = useAuth();

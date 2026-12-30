@@ -15,8 +15,10 @@ export function TradingPairSelectorContainer() {
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem('rookie-trader-favorites');
-      const parsed = saved ? (JSON.parse(saved) as unknown) : [];
-      return Array.isArray(parsed) ? (parsed as string[]) : [];
+      const parsed: unknown = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed)
+        ? parsed.filter((id) => typeof id === 'string')
+        : [];
     } catch {
       return [];
     }

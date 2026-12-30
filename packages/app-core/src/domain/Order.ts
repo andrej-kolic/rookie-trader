@@ -36,7 +36,10 @@ export class Order {
     return OPEN_STATUSES.has(this.status);
   }
 
-  /** Copy with the fields a later execution report changed, e.g. a fill or an amend */
+  /**
+   * Copy with the fields a later execution report changed, e.g. a fill or an
+   * amend
+   */
   withChanges(
     changes: Partial<
       Pick<Order, 'limitPrice' | 'quantity' | 'filled' | 'status'>

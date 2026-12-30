@@ -8,8 +8,8 @@ import type { TradeHistoryFilter } from '../../domain/TradeHistoryFilter';
 import { MAX_TRADES, useTradeHistory } from '../use-trade-history';
 
 // Trades come from the server; each request waits for what the test sends
-jest.mock('../../api/trade-history-api', () =>
-  jest.requireActual<object>('../../api/__test__/fake-trade-stream'),
+vi.mock('../../api/trade-history-api', () =>
+  vi.importActual<object>('../../api/__test__/fake-trade-stream'),
 );
 
 const MARCH: TradeHistoryFilter = {

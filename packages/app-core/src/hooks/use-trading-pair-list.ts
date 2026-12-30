@@ -2,12 +2,12 @@ import { useMemo, useCallback } from 'react';
 import { useTradingPairs } from './use-trading-pairs';
 import type { TradingPair } from '../domain/TradingPair';
 
-export type TradingPairListState = {
+export interface TradingPairListState {
   pairs: TradingPair[];
   loading: boolean;
   error: Error | null;
   getPairById: (pairId: string) => TradingPair | null;
-};
+}
 
 /**
  * Business logic hook for trading pairs list

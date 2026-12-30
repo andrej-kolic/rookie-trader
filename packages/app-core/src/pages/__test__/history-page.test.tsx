@@ -9,8 +9,8 @@ import {
 import { HistoryPage } from '../HistoryPage';
 
 // The trades come from the server, which answers only when a test tells it to
-jest.mock('../../api/trade-history-api', () =>
-  jest.requireActual<object>('../../api/__test__/fake-trade-stream'),
+vi.mock('../../api/trade-history-api', () =>
+  vi.importActual<object>('../../api/__test__/fake-trade-stream'),
 );
 
 beforeEach(clearRequests);

@@ -2,6 +2,7 @@
 
 # dependencies
 node_modules/
+.pnpm-store/
 .pnp
 .pnp.js
 
@@ -27,6 +28,10 @@ yarn-error.log*
 .env.local
 .env.*.local
 
+# The Sentry CLI reads a .sentryclirc in any parent folder: each repo's own
+# holds its org and project
+.sentryclirc
+
 # turbo
 .turbo/
 
@@ -40,8 +45,14 @@ yarn-error.log*
 # output
 dist/
 
+# Antigravity CLI (local project link / config)
+.antigravitycli/
+
 # other
 _local/
 
-# rulesync's fetched copy of the playbook rules; the generated .claude/ and .cursor/ ones are committed
+# rulesync's fetched copy of the playbook rules; the generated ones are committed
 .rulesync/rules/.curated/
+
+# TanStack router generator scratch files (tmpDir default .tanstack/tmp)
+.tanstack/

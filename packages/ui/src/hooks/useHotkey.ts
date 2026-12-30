@@ -22,12 +22,12 @@ export function useHotkey(
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== key) return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
-      const target = event.target as HTMLElement | null;
+      const target = event.target;
       if (
         target instanceof HTMLInputElement ||
         target instanceof HTMLTextAreaElement ||
         target instanceof HTMLSelectElement ||
-        target?.isContentEditable
+        (target instanceof HTMLElement && target.isContentEditable)
       ) {
         return;
       }

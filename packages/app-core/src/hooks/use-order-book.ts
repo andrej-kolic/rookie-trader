@@ -10,11 +10,11 @@ import type { Subscription } from 'rxjs';
 
 const THROTTLE_MS = 500; // Max 2 updates per second
 
-export type OrderBookState = {
+export interface OrderBookState {
   orderBook: OrderBook | null;
   loading: boolean;
   error: Error | null;
-};
+}
 
 /**
  * Business hook: Subscribe to real-time order book updates for given symbol
@@ -34,7 +34,8 @@ export function useOrderBook(
   const [error, setError] = useState<Error | null>(null);
 
   // Use ref to maintain latest state for throttling
-  // We must process EVERY update to keep the book valid, but we only render occasionally
+  // We must process EVERY update to keep the book valid, but we only render
+  // occasionally
   const orderBookRef = useRef<OrderBook | null>(null);
 
   useEffect(() => {
@@ -44,11 +45,12 @@ export function useOrderBook(
 
     let isMounted = true;
     let subscription: Subscription | null = null;
-    let pendingUpdateTimeout: NodeJS.Timeout | null = null;
+    let pendingUpdateTimeout: ReturnType<typeof setTimeout> | null = null;
     let lastUpdate = 0;
 
     // WebSocket subscription legitimately requires setting loading state
     // This syncs React state with external WebSocket system
+    // oxlint-disable-next-line react/set-state-in-effect -- syncs with the stream it opens
     setLoading(true);
     setError(null);
     orderBookRef.current = null;
@@ -92,7 +94,8 @@ export function useOrderBook(
               return;
             }
 
-            // 1. Update internal model (CRITICAL: Must happen for every message)
+            // 1. Update internal model (CRITICAL: Must happen for every
+            // message)
             orderBookRef.current = mergeOrderBookUpdate(
               orderBookRef.current,
               bookData,

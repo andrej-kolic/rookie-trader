@@ -10,20 +10,20 @@
 
 import { getEnvironmentVariables } from '../utils/environment';
 
-export type LoginCredentials = {
+export interface LoginCredentials {
   apiKey: string;
   apiSecret: string;
-};
+}
 
-export type LoginResponse = {
+export interface LoginResponse {
   token: string;
-};
+}
 
-export type WsTokenResponse = {
+export interface WsTokenResponse {
   result: {
     token: string;
   };
-};
+}
 
 export class AuthServiceError extends Error {
   constructor(
@@ -62,6 +62,7 @@ export async function login(
       throw new AuthServiceError(errorText || 'Login failed', response.status);
     }
 
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- our own backend's reply
     const loginResponse = (await response.json()) as LoginResponse;
     return loginResponse;
   } catch (error) {
@@ -101,6 +102,7 @@ export async function getWsToken(authToken: string): Promise<string> {
       );
     }
 
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- our own backend's reply
     const data = (await response.json()) as WsTokenResponse;
     return data.result.token;
   } catch (error) {

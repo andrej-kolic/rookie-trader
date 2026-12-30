@@ -2,11 +2,15 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { useOHLC } from '../use-ohlc';
 import type { OHLCInterval } from '../../api/kraken-rest-api';
 
-type Pending = { pair: string; resolve: (close: number) => void };
+interface Pending {
+  pair: string;
+  resolve: (close: number) => void;
+}
 const pending: Pending[] = [];
 
-// Candles come from the Kraken REST API; each call waits until the test resolves it
-jest.mock('../../api/kraken-rest-api', () => ({
+// Candles come from the Kraken REST API; each call waits until the test
+// resolves it
+vi.mock('../../api/kraken-rest-api', () => ({
   fetchOHLC: (pair: string) =>
     new Promise((resolve) => {
       pending.push({

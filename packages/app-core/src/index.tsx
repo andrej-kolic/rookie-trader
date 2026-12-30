@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { debugLog } from './utils/debug';
 import { useAuth } from './hooks/use-auth';
 import { useRoute } from './hooks/use-route';
 import * as authService from './services/auth-service';
@@ -18,8 +17,6 @@ export function AppCore(_props: {
   children: React.ReactNode;
   href: string;
 }): React.JSX.Element {
-  debugLog();
-
   const { isAuthenticated, isLoading } = useAuth();
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const { page } = useRoute();

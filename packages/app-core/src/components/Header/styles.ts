@@ -4,7 +4,8 @@ import { caption } from '@repo/ui';
 export const header = tv({
   slots: {
     root: 'flex items-center justify-between gap-2.5 max-md:flex-wrap',
-    // On phones the links do not fit next to the logo, so they get their own row
+    // On phones the links do not fit next to the logo, so they get their own
+    // row
     start: 'flex items-center gap-6 max-md:contents',
     nav: 'flex items-center gap-4 max-md:order-last max-md:w-full',
     brand: 'flex cursor-pointer items-center justify-center gap-[4px]',

@@ -2,7 +2,8 @@
  * useAuth Hook - Hook Layer
  *
  * Custom React hook providing access to authentication state and actions.
- * This is the primary interface for components to interact with auth functionality.
+ * This is the primary interface for components to interact with auth
+ * functionality.
  * Wraps the business service layer with React integration.
  */
 

@@ -2,12 +2,12 @@ import React, { useRef, useState } from 'react';
 import { Button, useDismiss } from '@repo/ui';
 import { loginForm } from './login-form.styles';
 
-type LoginFormProps = {
+interface LoginFormProps {
   onSubmit: (apiKey: string, apiSecret: string) => Promise<void>;
   onClose: () => void;
   isLoading: boolean;
   error: string | null;
-};
+}
 
 export const LoginForm: React.FC<LoginFormProps> = ({
   onSubmit,
@@ -23,7 +23,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   // Rendered only while open, so always listening
   useDismiss(true, [cardRef], onClose);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SubmitEvent) => {
     e.preventDefault();
     void onSubmit(apiKey, apiSecret);
   };

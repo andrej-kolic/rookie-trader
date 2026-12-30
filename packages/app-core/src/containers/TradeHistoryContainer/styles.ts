@@ -13,7 +13,8 @@ export const tradeHistory = tv({
   },
 });
 
-// The widths hold the longest usual value: `500,000`, `17,358,731` and `21.30 s`.
+// The widths hold the longest usual value: `500,000`, `17,358,731` and
+// `21.30 s`.
 const figure = 'flex h-5 items-center font-mono text-sm font-medium text-ink';
 
 export const tradeHistoryStats = tv({

@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 import { AppCore } from '@repo/app-core';
 import './index.css';
@@ -14,8 +13,3 @@ createRoot(rootNode).render(
     Content!
   </AppCore>,
 );
-
-// TODO: remove - example of lint warning for eslint-plugin-react-refresh
-export const foo = () => {
-  //
-};

@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { Header } from '..';
 
 // The status indicator in the header subscribes to the Kraken WebSocket
-jest.mock('../../../api/kraken-ws-api', () => ({
+vi.mock('../../../api/kraken-ws-api', () => ({
   subscribeToStatus: () => NEVER,
 }));
 

@@ -11,9 +11,9 @@ import { toError } from '../utils/error-utils';
 const TRADES_PER_REQUEST = 10_000;
 
 /**
- * Loading stops at this many trades. Browsers limit how tall a scrolling area can
- * be, about 17.9 million pixels in Firefox, and this many rows of 29 pixels take
- * 14.5 million.
+ * Loading stops at this many trades. Browsers limit how tall a scrolling area
+ * can be, about 17.9 million pixels in Firefox, and this many rows of 29 pixels
+ * take 14.5 million.
  */
 export const MAX_TRADES = 500_000;
 
@@ -24,7 +24,7 @@ const UPDATE_INTERVAL_MS = 100;
 /** `later` adds trades at the end of the list, `earlier` at its start. */
 type Direction = 'later' | 'earlier';
 
-type TradeHistory = {
+interface TradeHistory {
   /**
    * Trades from the start time on, oldest first. The array grows while trades
    * arrive, so read only the first `laterCount` of them.
@@ -32,8 +32,9 @@ type TradeHistory = {
   later: readonly HistoricalTrade[];
   laterCount: number;
   /**
-   * Trades before the time that was jumped to, newest first: `earlier[0]` is the
-   * last trade before that time. Read only the first `earlierCount` of them.
+   * Trades before the time that was jumped to, newest first: `earlier[0]` is
+   * the last trade before that time. Read only the first `earlierCount` of
+   * them.
    */
   earlier: readonly HistoricalTrade[];
   earlierCount: number;
@@ -44,14 +45,16 @@ type TradeHistory = {
   earlierReserved: number;
   loading: Record<Direction, boolean>;
   error: Error | null;
-  /** Whether the period has more trades after the last or before the first one. */
+  /**
+   * Whether the period has more trades after the last or before the first one.
+   */
   hasMore: Record<Direction, boolean>;
   /**
    * Milliseconds from the request to the first trade received, or `null` before
    * that. Loading more trades doesn't change it.
    */
   firstTradeMs: number | null;
-};
+}
 
 const NOT_LOADED: TradeHistory = {
   later: [],
@@ -66,15 +69,19 @@ const NOT_LOADED: TradeHistory = {
 };
 
 /** The trades on one side of the start time. */
-type Side = {
-  /** Trades are only added at the end: copying up to 500,000 of them is slow. */
+interface Side {
+  /**
+   * Trades are only added at the end: copying up to 500,000 of them is slow.
+   */
   trades: HistoricalTrade[];
-  /** How many trades there are once the running or failed request is complete. */
+  /**
+   * How many trades there are once the running or failed request is complete.
+   */
   requested: number;
   loading: boolean;
   error: Error | null;
   hasMore: boolean;
-};
+}
 
 const createSide = (hasMore: boolean): Side => ({
   trades: [],
@@ -90,14 +97,14 @@ const createSide = (hasMore: boolean): Side => ({
  * `filter.at`, or at the start of the period without it. With `filter.at`, the
  * first piece of earlier trades loads at the same time.
  *
- * - `loadMore` requests the next piece in a direction. It does nothing while that
- *   direction is loading, when it has no more trades, at `MAX_TRADES` or after an
- *   error.
+ * - `loadMore` requests the next piece in a direction. It does nothing while
+ *   that direction is loading, when it has no more trades, at `MAX_TRADES` or
+ *   after an error.
  * - `retry` requests the missing part of each failed piece. Trades that arrived
  *   before the error stay.
  *
- * A new filter stops the running requests and starts with an empty list and a new
- * `firstTradeMs`.
+ * A new filter stops the running requests and starts with an empty list and a
+ * new `firstTradeMs`.
  */
 export function useTradeHistory({ market, from, to, at }: TradeHistoryFilter) {
   const filterId = [market, from, to, at].join();
@@ -195,6 +202,7 @@ export function useTradeHistory({ market, from, to, at }: TradeHistoryFilter) {
     return () => {
       controller.abort();
     };
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- filterId restarts the load
   }, [market, from, to, at, filterId]);
 
   const loadMore = useCallback((direction: Direction) => {

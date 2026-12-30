@@ -5,15 +5,16 @@ import { useTradingStore } from '../../state/trading-store';
 
 /**
  * Container component for ticker display
- * Connects business layer (useTicker hook) to presentation layer (TickerDisplay)
- * Maps domain model to UI props
+ * Connects business layer (useTicker hook) to presentation layer
+ * (TickerDisplay). Maps domain model to UI props
  */
 export function TickerDisplayContainer() {
   const selectedPair = useTradingStore((state) => state.selectedPair);
   const { ticker, loading, error } = useTicker(selectedPair?.symbol ?? null);
 
   const displayProps: TickerDisplayProps = useMemo(() => {
-    // No pair yet: markets are still loading (a pair is always set once they have)
+    // No pair yet: markets are still loading (a pair is always set once they
+    // have)
     if (!selectedPair) {
       return {
         symbol: '',

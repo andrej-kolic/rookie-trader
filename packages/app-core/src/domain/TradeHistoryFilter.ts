@@ -8,7 +8,11 @@ export const HISTORY_FIRST_DAY = '2026-01-01';
 export const HISTORY_LAST_DAY = '2026-09-30';
 
 /** Both days are included, are in UTC and are written as `2026-03-31`. */
-export type HistoryPeriod = { from: string; to: string };
+// oxlint-disable-next-line typescript/consistent-type-definitions -- passed as Record<string, string>
+export type HistoryPeriod = {
+  from: string;
+  to: string;
+};
 
 export type TradeHistoryFilter = HistoryPeriod & {
   market: HistoryMarket;
@@ -56,7 +60,9 @@ export function getPeriodError({ from, to }: HistoryPeriod): string | null {
   return null;
 }
 
-/** Tells whether a time such as `2026-03-15T14:00` exists and is in the period. */
+/**
+ * Tells whether a time such as `2026-03-15T14:00` exists and is in the period.
+ */
 export function isTimeInPeriod(
   time: string,
   { from, to }: HistoryPeriod,
@@ -83,10 +89,10 @@ export const getDefaultJumpTime = ({ to }: HistoryPeriod): string =>
  *
  * - A missing or invalid market becomes `tradePair`, the pair open on the Trade
  *   page, or BTC/USD when no trades of that pair are stored.
- * - A missing or invalid period becomes all stored days, starting at noon on the
- *   last day.
- * - With a valid period, a missing or invalid time to start at is left out, and the
- *   list starts with the period.
+ * - A missing or invalid period becomes all stored days, starting at noon on
+ *   the last day.
+ * - With a valid period, a missing or invalid time to start at is left out, and
+ *   the list starts with the period.
  */
 export function parseTradeHistoryFilter(
   params: URLSearchParams,

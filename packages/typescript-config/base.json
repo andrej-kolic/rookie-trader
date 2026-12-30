@@ -2,13 +2,10 @@
   "$schema": "https://json.schemastore.org/tsconfig",
   "display": "Default",
   "compilerOptions": {
-    "declaration": true,
-    "declarationMap": true,
-    "esModuleInterop": true,
     "incremental": false,
     "isolatedModules": true,
     "lib": ["es2022", "DOM"],
-    "types": ["node"],
+    "types": [],
     "module": "ESNext",
     "moduleDetection": "force",
     "moduleResolution": "bundler",
@@ -16,9 +13,12 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "strict": true,
+    "noImplicitOverride": true,
+    // Off while the domain classes in app-core use constructor parameter
+    // properties, such as `constructor(public readonly bids: Level[])`.
+    "erasableSyntaxOnly": false,
     "target": "ES2022",
 
-    "forceConsistentCasingInFileNames": true,
     "inlineSources": false,
     "noUnusedLocals": false,
     "noUnusedParameters": false,

@@ -18,7 +18,8 @@ export type StatusUpdate = Status.Update;
 const RECONNECT_DELAY_MS = 3000;
 
 /**
-Used to fix Strict Mode's "WebSocket is closed before the connection is established"
+Used to fix Strict Mode's "WebSocket is closed before the connection is
+established"
 error when subscribing to WebSocket channels immediately after connection.
 this is a workaround for the issue, not a solution
 */
@@ -72,6 +73,13 @@ export function subscribeToInstrument(): Observable<InstrumentUpdate> {
 // ticker
 //
 
+/** The same key for any order: `['ETH/USD', 'BTC/USD']` → `BTC/USD,ETH/USD` */
+function symbolsKey(symbols: string[]) {
+  const sorted = [...symbols];
+  sorted.sort();
+  return sorted.join(',');
+}
+
 const tickerShared$ = new Map<string, Observable<TickerUpdate>>();
 
 /**
@@ -82,7 +90,7 @@ const tickerShared$ = new Map<string, Observable<TickerUpdate>>();
  * @returns Observable stream of ticker updates
  */
 export function subscribeToTicker(symbols: string[]): Observable<TickerUpdate> {
-  const key = [...symbols].sort().join(',');
+  const key = symbolsKey(symbols);
   if (!tickerShared$.has(key)) {
     tickerShared$.set(
       key,
@@ -94,7 +102,7 @@ export function subscribeToTicker(symbols: string[]): Observable<TickerUpdate> {
       ),
     );
   }
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line typescript/no-non-null-assertion -- set above when missing
   return tickerShared$.get(key)!;
 }
 //
@@ -115,7 +123,7 @@ export function subscribeToOrderBook(
   symbols: string[],
   depth: 10 | 25 | 100 | 500 | 1000 = 10,
 ): Observable<BookUpdate> {
-  const key = `${[...symbols].sort().join(',')}-${depth}`;
+  const key = `${symbolsKey(symbols)}-${depth}`;
   if (!orderBookShared$.has(key)) {
     orderBookShared$.set(
       key,
@@ -127,7 +135,7 @@ export function subscribeToOrderBook(
       ),
     );
   }
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // oxlint-disable-next-line typescript/no-non-null-assertion -- set above when missing
   return orderBookShared$.get(key)!;
 }
 
@@ -139,8 +147,9 @@ const statusShared$ = withRetryAndShare(Kraken.publicWsStatus$);
 
 /**
  * Subscribe to system status updates
- * Returns RxJS Observable that emits on connection and when trading engine status changes
- * No subscription needed - automatically sent by Kraken on WebSocket connection
+ * Returns RxJS Observable that emits on connection and when trading engine
+ * status changes. No subscription needed - automatically sent by Kraken on
+ * WebSocket connection
  *
  * @returns Observable stream of system status updates
  */
@@ -156,7 +165,8 @@ const connectionShared$ = withRetryAndShare(Kraken.publicWsConnected$);
 
 /**
  * Subscribe to WebSocket connection event
- * Returns RxJS Observable that emits when the WebSocket connection is established
+ * Returns RxJS Observable that emits when the WebSocket connection is
+ * established
  *
  * @returns Observable stream of connection events
  */
@@ -214,11 +224,12 @@ function getWsToken(authToken: string): Promise<string> {
 }
 
 /**
- * WebSocket token fetch shared by private subscriptions (module-level singleton)
- * Initialized lazily on first private subscription
+ * WebSocket token fetch shared by private subscriptions (module-level
+ * singleton). Initialized lazily on first private subscription
  *
- * Assumption: Single user session per app instance (consistent with app architecture)
- * The first call to any private subscription establishes the token provider
+ * Assumption: Single user session per app instance (consistent with app
+ * architecture). The first call to any private subscription establishes the
+ * token provider
  */
 let wsTokenShared$: Observable<string> | null = null;
 
@@ -262,7 +273,8 @@ function sharedWsToken(getAuthToken: () => string | null): Observable<string> {
  * Subscribe to private balance updates
  * Automatically fetches fresh token on connection/reconnection
  *
- * @param getAuthToken - Function that returns the current auth token (or null if not authenticated)
+ * @param getAuthToken - Function that returns the current auth token (or null
+ *   if not authenticated)
  * @returns Observable stream of balance updates
  */
 export function subscribeToBalances(
@@ -285,7 +297,8 @@ export type ExecutionsUpdate =
  * Subscribe to the account's order and fill reports. Starts with a snapshot
  * of open orders and the most recent fills, then streams changes.
  *
- * @param getAuthToken - Function that returns the current auth token (or null if not authenticated)
+ * @param getAuthToken - Function that returns the current auth token (or null
+ *   if not authenticated)
  */
 export function subscribeToExecutions(
   getAuthToken: () => string | null,

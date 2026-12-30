@@ -4,8 +4,6 @@ import { AppCore } from '@repo/app-core';
 import './index.css';
 // import './index.html';
 
-console.log('* in app'); // TODO: remove
-
 const root = document.getElementById('root');
 
 if (!root) {

@@ -4,13 +4,15 @@
  */
 
 export default {
-  // "*.{js,cjs,mjs,jsx,ts,tsx}": ["eslint --fix", "prettier --write"],
-
-  // "!(*.js|*.cjs|*.mjs|*.jsx|*.ts|*.tsx)": ["prettier --write"]
-
   '*.{js,jsx,ts,tsx}': [
-    'eslint --flag unstable_config_lookup_from_file --fix',
-    'prettier --write',
+    'oxlint --type-aware --fix --no-error-on-unmatched-pattern',
+    'oxfmt --no-error-on-unmatched-pattern',
   ],
-  '*.{md,mdx,mjs,yml,yaml,css,json}': ['prettier --write'],
+  '*.{md,mdx,mjs,yml,yaml,css,json,jsonc}': [
+    'oxfmt --no-error-on-unmatched-pattern',
+  ],
+  '*.{md,mdc}': ['node scripts/check-links.js'],
+  '.rulesync/**/*': [() => 'pnpm sync:agents', () => 'pnpm check:agents'],
+  '{.cursor/rules/*.mdc,.cursor/commands/**/*.md,.claude/rules/**/*.md,.claude/skills/**/SKILL.md,.claude/commands/**/*.md,.cursor/mcp.json}':
+    () => 'pnpm check:agents',
 };

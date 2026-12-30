@@ -2,7 +2,7 @@ import { NEVER } from 'rxjs';
 import { subscribeToOrderBook, subscribeToTicker } from '../kraken-ws-api';
 
 // No real socket: every Kraken stream stays silent
-jest.mock('ts-kraken', () => ({
+vi.mock('ts-kraken', () => ({
   publicWsSubscription: () => NEVER,
   privateWsSubscription: () => NEVER,
   publicWsStatus$: NEVER,
@@ -11,7 +11,7 @@ jest.mock('ts-kraken', () => ({
   publicWsHeartbeat$: NEVER,
 }));
 // The HTTP token endpoint is only needed for private streams
-jest.mock('../auth-api', () => ({}));
+vi.mock('../auth-api', () => ({}));
 
 describe('kraken-ws-api subscriptions', () => {
   it('leavesCallerSymbolsInOrder_whenSubscribingToTicker', () => {

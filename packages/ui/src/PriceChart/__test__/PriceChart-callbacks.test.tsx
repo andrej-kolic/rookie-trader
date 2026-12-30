@@ -14,8 +14,8 @@ const props: PriceChartProps = {
 
 describe('PriceChart callbacks', () => {
   it('callsLatestOnRefresh_whenOnlyCallbackChanged', async () => {
-    const first = jest.fn();
-    const latest = jest.fn();
+    const first = vi.fn<() => void>();
+    const latest = vi.fn<() => void>();
     const { rerender } = render(<PriceChart {...props} onRefresh={first} />);
 
     rerender(<PriceChart {...props} onRefresh={latest} />);

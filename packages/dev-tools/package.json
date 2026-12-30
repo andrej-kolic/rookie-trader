@@ -1,23 +1,38 @@
 {
   "name": "@repo/dev-tools",
-  "description": "",
-  "version": "0.0.0",
+  "description": "Workspace-aware dev config and CLI helpers (ports, env, paths).",
+  "version": "0.0.1",
+  "private": true,
   "type": "module",
-  "main": "./config/",
-  "types": "./config/",
+  "exports": {
+    "./config/app-port": "./config/app-port.ts",
+    "./config/environment": "./config/environment.ts",
+    "./config/esbuild-tailwind": "./config/esbuild-tailwind.ts",
+    "./config/paths": "./config/paths.ts"
+  },
+  "bin": {
+    "dev-tools-app-target": "./bin/app-target.js"
+  },
   "scripts": {
-    "check:type": "tsc --noEmit"
+    "lint": "oxlint --type-aware",
+    "check:type": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "keywords": [],
   "author": "",
   "license": "MIT",
   "devDependencies": {
-    "@types/node": "24.6.2",
+    "@repo/oxlint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
     "dotenv-flow": "4.1.0",
-    "esbuild": "0.25.10"
+    "esbuild": "catalog:",
+    "vitest": "catalog:"
   },
   "dependencies": {
-    "@tailwindcss/postcss": "4.3.3",
-    "postcss": "8.5.28"
+    "@tailwindcss/postcss": "catalog:",
+    "postcss": "catalog:",
+    "tsx": "catalog:"
   }
 }

@@ -1,0 +1,14 @@
+{
+  "extends": "@repo/typescript-config/node.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true
+  },
+  "include": [
+    "bin/**/*.js",
+    "src/**/*.js",
+    "__tests__/**/*.js",
+    "vitest.config.ts"
+  ]
+}

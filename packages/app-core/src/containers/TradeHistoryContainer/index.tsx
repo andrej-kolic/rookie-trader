@@ -12,11 +12,14 @@ import { tradeHistory } from './styles';
 import { TradeHistoryStats } from './TradeHistoryStats';
 
 const SLOW_AFTER_MS = 3000;
-// The next trades load this many rows before the edge, so scrolling rarely has to wait.
+// The next trades load this many rows before the edge, so scrolling rarely has
+// to wait.
 const LOAD_AHEAD_ROWS = 2000;
 const ROWS_TO_FILL_SCREEN = 100;
 
-/** Shows the past trades of a market and period, and loads more while scrolling. */
+/**
+ * Shows the past trades of a market and period, and loads more while scrolling.
+ */
 export function TradeHistoryContainer({
   filter,
 }: {
@@ -54,15 +57,15 @@ export function TradeHistoryContainer({
     }
   };
 
-  // Scrolling alone is not enough: someone can already be waiting at the end when
-  // a piece finishes, and then no scroll event follows.
+  // Scrolling alone is not enough: someone can already be waiting at the end
+  // when a piece finishes, and then no scroll event follows.
   useEffect(() => {
     if (tradeCount === 0) drawnRows.current = { first: 1, last: 1 };
     loadMoreNearEdge();
   });
 
-  // Row 1 is the first trade of the period, or the first one after a jump. Trades
-  // before the jump are numbered 0, -1, -2 and so on.
+  // Row 1 is the first trade of the period, or the first one after a jump.
+  // Trades before the jump are numbered 0, -1, -2 and so on.
   const getRow: TradeHistoryTableProps['getRow'] = (rowNumber) => {
     const trade = rowNumber >= 1 ? later[rowNumber - 1] : earlier[-rowNumber];
     return trade ? formatTrade(trade, filter.market) : null;
@@ -70,8 +73,8 @@ export function TradeHistoryContainer({
 
   const rowCount = earlierReserved + laterCount;
   // The table can place row 1 near the top only when the rows below it fill the
-  // screen, so after a jump it waits for them. Once shown, it stays, so that Retry
-  // doesn't hide trades that arrived.
+  // screen, so after a jump it waits for them. Once shown, it stays, so that
+  // Retry doesn't hide trades that arrived.
   const enoughRows = filter.at ? ROWS_TO_FILL_SCREEN : 1;
   const showTable =
     tradeCount > 0 &&

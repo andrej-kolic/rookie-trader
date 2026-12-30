@@ -13,16 +13,17 @@ const SHORTCUTS: { keys: string[]; action: string }[] = [
   { keys: ['Esc'], action: 'Close popup' },
 ];
 
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Object.keys returns string[]
 const PAGE_IDS = Object.keys(PAGES) as Page[];
 
-type HeaderProps = {
+interface HeaderProps {
   title: string;
   page: Page;
   isAuthenticated?: boolean;
   isLoading?: boolean;
   onLogout?: () => void;
   onLoginClick?: () => void;
-};
+}
 
 export function Header({
   title,
@@ -53,6 +54,7 @@ export function Header({
   return (
     <div className={s.root()}>
       <div className={s.start()}>
+        {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the nav links beside it work from the keyboard */}
         <div className={s.brand()} onClick={handleClick}>
           <img className={s.logo()} alt="Logo" src={LogoIcon} />
           <div className={s.title()}>{title}</div>

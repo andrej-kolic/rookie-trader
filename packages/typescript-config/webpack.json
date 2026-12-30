@@ -3,10 +3,10 @@
   "display": "Webpack",
   "extends": "./base.json",
   "compilerOptions": {
-    "plugins": [{ "name": "next" }],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "allowJs": true,
+    "noEmit": true,
     "jsx": "react-jsx",
     "declaration": false,
     "declarationMap": false

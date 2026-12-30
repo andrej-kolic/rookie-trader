@@ -67,17 +67,20 @@ const STATUS_LEGEND: { status: SystemStatusType; description: string }[] = [
   },
 ];
 
-const KNOWN_STATUSES = Object.keys(systemStatus.variants.status);
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Object.keys returns string[]
+const KNOWN_STATUSES = Object.keys(
+  systemStatus.variants.status,
+) as SystemStatusType[];
 
 function formatStatus(status: string): string {
   return status.replace('_', ' ');
 }
 
-export type SystemStatusProps = {
+export interface SystemStatusProps {
   status: SystemStatusType | (string & {}) | null | undefined;
   loading?: boolean;
   className?: string;
-};
+}
 
 /** Exchange status pill; clicking it shows a legend of every status */
 export function SystemStatus({
@@ -106,9 +109,7 @@ export function SystemStatus({
   }
   // Unknown statuses fall back to the online colour
   const s = systemStatus({
-    status: KNOWN_STATUSES.includes(status)
-      ? (status as SystemStatusType)
-      : 'online',
+    status: KNOWN_STATUSES.find((known) => known === status) ?? 'online',
   });
 
   return (

@@ -3,27 +3,31 @@ import * as Kraken from 'ts-kraken';
 import { resetWsToken, subscribeToExecutions } from '../kraken-ws-api';
 
 // The Kraken WebSocket and the HTTP token endpoint are the network boundary
-jest.mock('ts-kraken', () => ({
-  privateWsSubscription: jest.fn(),
+vi.mock('ts-kraken', () => ({
+  privateWsSubscription: vi.fn<typeof Kraken.privateWsSubscription>(),
   publicWsSubscription: () => NEVER,
+  publicWsStatus$: NEVER,
+  publicWsConnected$: NEVER,
+  publicWsDisconnected$: NEVER,
+  publicWsHeartbeat$: NEVER,
 }));
-const mockGetWsToken = jest.fn();
-jest.mock('../auth-api', () => ({
-  getWsToken: () => mockGetWsToken() as Promise<string>,
+const mockGetWsToken = vi.fn<() => Promise<string>>();
+vi.mock('../auth-api', () => ({
+  getWsToken: () => mockGetWsToken(),
 }));
 
-const subscribe = jest.mocked(Kraken.privateWsSubscription);
+const subscribe = vi.mocked(Kraken.privateWsSubscription);
 
 beforeEach(() => {
   mockGetWsToken
     .mockResolvedValueOnce('ws-token-1')
     .mockResolvedValueOnce('ws-token-2');
-  jest.useFakeTimers();
+  vi.useFakeTimers();
   resetWsToken();
 });
 
 afterEach(() => {
-  jest.useRealTimers();
+  vi.useRealTimers();
 });
 
 describe('subscribeToExecutions', () => {
@@ -37,7 +41,7 @@ describe('subscribeToExecutions', () => {
     const subscription = subscribeToExecutions(() => 'auth-token').subscribe(
       (message) => received.push(message),
     );
-    await jest.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(5000);
     subscription.unsubscribe();
 
     expect(received).toEqual(['first', 'second']);
@@ -50,7 +54,7 @@ describe('subscribeToExecutions', () => {
       .mockResolvedValueOnce(NEVER);
 
     const subscription = subscribeToExecutions(() => 'auth-token').subscribe();
-    await jest.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(5000);
     subscription.unsubscribe();
 
     expect(subscribe.mock.calls.map(([, token]) => token)).toEqual([
@@ -67,7 +71,7 @@ describe('subscribeToExecutions', () => {
       .mockResolvedValueOnce(NEVER);
 
     const subscription = subscribeToExecutions(() => 'auth-token').subscribe();
-    await jest.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(5000);
     subscription.unsubscribe();
 
     expect(subscribe.mock.calls.map(([, token]) => token)).toEqual([

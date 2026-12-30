@@ -49,6 +49,7 @@ export function mapOHLCResponse(
     return { candles: [], last: 0 };
   }
 
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- ts-kraken types every key alike
   const entries = result[
     pairKey as keyof typeof result
   ] as unknown as OHLCEntry[];
@@ -85,9 +86,8 @@ export function mergeCandles(
   newCandles.forEach((c) => candleMap.set(c.timestamp, c));
 
   // Return sorted by timestamp ascending
-  const sorted = Array.from(candleMap.values()).sort(
-    (a, b) => a.timestamp - b.timestamp,
-  );
+  const sorted = Array.from(candleMap.values());
+  sorted.sort((a, b) => a.timestamp - b.timestamp);
 
   // Keep only the most recent MAX_CANDLES to prevent unbounded memory growth
   // This implements a sliding window that removes old candles

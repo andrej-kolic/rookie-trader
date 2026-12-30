@@ -6,13 +6,13 @@ import { SystemStatusContainer } from '..';
 const status$ = new Subject<unknown>();
 
 // Status arrives over the public Kraken WebSocket
-jest.mock('../../../api/kraken-ws-api', () => ({
+vi.mock('../../../api/kraken-ws-api', () => ({
   subscribeToStatus: () => status$,
 }));
 
 describe('SystemStatusContainer', () => {
   it('logsStatusErrorOnce_acrossRerenders', () => {
-    const consoleError = jest
+    const consoleError = vi
       .spyOn(console, 'error')
       .mockImplementation(() => undefined);
     const { rerender } = render(<SystemStatusContainer />);

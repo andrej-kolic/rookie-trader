@@ -12,6 +12,7 @@ Placing and cancelling orders is not built yet.
 
 - [Features](docs/features.md): what each part of the page shows and where its data comes from.
 - [Architecture](docs/architecture.md): code layers, live data handling, and how sign-in works.
+- [Template docs](docs/template/features.md): the tooling this repo takes from [turborepo-react-starter](https://github.com/andrej-kolic/turborepo-react-starter). They also describe parts that are not here.
 
 ## 🚀 Tech Stack
 
@@ -25,14 +26,15 @@ Placing and cancelling orders is not built yet.
 ## 🛠 Prerequisites
 
 - **Node.js**: (Check `.nvmrc` for version)
-- **pnpm**: `v11.7.0` or higher
+- **pnpm**: the version in `packageManager` in [`package.json`](package.json)
 
 ## 🏁 Getting Started
 
-1. **Install dependencies:**
+1. **Install dependencies and fetch the agent rules:**
 
    ```bash
    pnpm install
+   pnpm rules:install
    ```
 
 2. **Environment Setup:**
@@ -67,10 +69,12 @@ Placing and cancelling orders is not built yet.
 ### Packages
 
 - **`app-core`**: Core React application logic (developed as a library).
-- **`commons`**: Shared utility library (built with tsup).
-- **`dev-tools`**: Development utilities and shared configurations.
+- **`browser-tools`**: CLI that checks the running page (`pnpm browser snapshot`, `validate`, `read`): [commands](packages/browser-tools/README.md).
+- **`browser-capture`**: CLI that records network requests, traces and load speed (`pnpm capture`): [commands](packages/browser-capture/README.md).
+- **`commons`**: Shared utility library (built with tsdown).
+- **`dev-tools`**: Shared bundler settings, and the command that finds the running app's address.
 - **`@repo/ui`**: Shared React component library.
-- **`@repo/eslint-config`**: Shared ESLint configurations.
+- **`@repo/oxlint-config`**: Shared oxlint configurations.
 - **`@repo/typescript-config`**: Shared TypeScript configurations.
 
 ### Infrastructure
@@ -100,12 +104,12 @@ Placing and cancelling orders is not built yet.
 
 ### Code Quality
 
-- `pnpm lint`: Run ESLint across the workspace.
+- `pnpm lint`: Run oxlint across the workspace.
 - `pnpm lint:app`: Lint a specific app and its dependencies (requires `BUNDLER` env var).
 - `pnpm lint:ui`: Lint Storybook and its dependencies.
 - `pnpm check:type`: Run TypeScript type checking.
-- `pnpm check:format`: Check code formatting with Prettier.
-- `pnpm format:code`: Format code with Prettier.
+- `pnpm check:format`: Check code formatting with oxfmt.
+- `pnpm format:code`: Format code with oxfmt.
 
 ### Testing
 
@@ -115,11 +119,23 @@ Placing and cancelling orders is not built yet.
 ### Dependencies Management
 
 - `pnpm check:dependencies`: Check dependency versions are in sync with syncpack.
+- `pnpm update:dependencies`: Pick newer dependency versions from a list.
 - `pnpm format:dependencies`: Auto-fix dependency issues with sherif.
+- `pnpm check:audit`: Report known security problems in dependencies.
 
 ### Quality Checks
 
-- `pnpm quality-checks`: Run full quality suite (dependency check, type check, lint, and tests).
+- `pnpm quality-checks`: Run every check below, plus dependency versions, format, types, lint and tests.
+- `pnpm check:unused`: Find unused files, dependencies and exports with Knip.
+- `pnpm check:links`: Find broken links between Markdown files, except in `docs/template/`.
+- `pnpm check:agents`: Check that the generated agent files match their sources.
+
+### Browser Checks
+
+- `pnpm browser:ensure-app`: Start the app if it is not running, and print its address.
+- `pnpm browser:setup`: Start Chrome for the commands below.
+- `pnpm browser snapshot`: Print what the page shows; `validate`, `read`, `eval` and `screenshot` check parts of it.
+- `pnpm capture record-trace`: Record what happens on the page over time.
 
 ### Deployment
 
@@ -128,7 +144,9 @@ Placing and cancelling orders is not built yet.
 
 ### Agent Rules
 
-`.claude/rules/` and `.cursor/rules/` are generated from the `andrej-kolic/playbook` repo and committed.
+The agent files in `.claude/` and `.cursor/` are generated from `.rulesync/` and the `andrej-kolic/playbook` repo, and committed: see [`AGENTS.md`](AGENTS.md#agent-config).
+
+- `pnpm sync:agents`: Generate them again after a change in `.rulesync/`.
 
 - `pnpm rules:install`: Regenerate the committed rules from the playbook commit pinned in `rulesync.lock`.
 - `pnpm rules:outdated`: Report whether a newer playbook commit exists.
@@ -143,13 +161,13 @@ Placing and cancelling orders is not built yet.
 
 To debug the application in Chrome:
 
-1. Open Chrome with remote debugging enabled:
+1. Open Chrome with remote debugging enabled, in a profile of its own:
 
    ```bash
-   /Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --remote-debugging-port=9222 --user-data-dir=remote-debug-profile
+   pnpm chrome:debug
    ```
 
-   _(Note: Data will be saved to the 'remote-debug-profile' directory)_
+   `pnpm chrome:debug --stop` closes it.
 
 2. Use the VS Code debugger to attach to the process.
    See [VS Code React Debugging](https://code.visualstudio.com/docs/nodejs/reactjs-tutorial#_debugging-react) for more details.

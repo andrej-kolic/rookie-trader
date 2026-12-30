@@ -22,6 +22,7 @@ function loadSessionFromStorage(): AuthSession | null {
     const stored = localStorage.getItem(AUTH_STORAGE_KEY);
     if (!stored) return null;
 
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- fromJSON rejects a session without a token
     const data = JSON.parse(stored) as {
       token: string;
       createdAt: number;
@@ -36,7 +37,7 @@ function loadSessionFromStorage(): AuthSession | null {
 
     return session;
   } catch (error) {
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console -- the only trace of the failure
     console.error('Failed to load session from storage:', error);
     localStorage.removeItem(AUTH_STORAGE_KEY);
     return null;
@@ -51,7 +52,7 @@ function saveSessionToStorage(session: AuthSession): void {
   try {
     localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session.toJSON()));
   } catch (error) {
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console -- the only trace of the failure
     console.error('Failed to save session to storage:', error);
   }
 }
@@ -64,7 +65,7 @@ function removeSessionFromStorage(): void {
   try {
     localStorage.removeItem(AUTH_STORAGE_KEY);
   } catch (error) {
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console -- the only trace of the failure
     console.error('Failed to remove session from storage:', error);
   }
 }
@@ -133,7 +134,8 @@ export async function logout(): Promise<void> {
     // Clear WebSocket token cache to force fresh token on next login
     resetWsToken();
 
-    // Call data service (currently no-op, but may invalidate server-side session in future)
+    // Call data service (currently no-op, but may invalidate server-side
+    // session in future)
     await authApi.logout();
 
     // Business rule: always clear local session, even if server call fails
@@ -141,7 +143,7 @@ export async function logout(): Promise<void> {
     store.setSession(null);
     store.setLoading(false);
   } catch (error) {
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console -- the only trace of the failure
     console.error('Logout failed:', error);
 
     // Business rule: still clear local session on error

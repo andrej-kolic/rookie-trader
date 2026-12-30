@@ -9,11 +9,11 @@ import { fetchOHLC, type OHLCInterval } from '../api/kraken-rest-api';
 import { mapOHLCResponse, mergeCandles } from '../mappers/candle-mapper';
 import type { Candle } from '../domain/Candle';
 
-type UseOHLCOptions = {
+interface UseOHLCOptions {
   pair: string;
   interval: OHLCInterval;
   autoRefresh?: boolean;
-};
+}
 
 /**
  * Calculate dynamic refresh interval based on candle timeframe
@@ -40,7 +40,8 @@ export function useOHLC({
   const [error, setError] = useState<Error | null>(null);
   const [lastTimestamp, setLastTimestamp] = useState<number>(0);
 
-  // Candles belong to the pair they were fetched for: drop them on a pair switch
+  // Candles belong to the pair they were fetched for: drop them on a pair
+  // switch
   const [candlesPair, setCandlesPair] = useState(pair);
   if (candlesPair !== pair) {
     setCandlesPair(pair);
@@ -48,7 +49,8 @@ export function useOHLC({
     setLoading(true);
   }
 
-  // The latest requested pair and interval; responses for older ones are dropped
+  // The latest requested pair and interval; responses for older ones are
+  // dropped
   const latestRequest = useRef({ pair, interval });
 
   /**
@@ -106,6 +108,7 @@ export function useOHLC({
   useEffect(() => {
     // An interval change keeps the pair's candles visible during load
     latestRequest.current = { pair, interval };
+    // oxlint-disable-next-line react/set-state-in-effect -- starts a request
     setLastTimestamp(0);
     setLoading(true);
     void onFetchData(false);
@@ -130,6 +133,7 @@ export function useOHLC({
   // Handle manual refetch trigger
   useEffect(() => {
     if (shouldRefetch > 0) {
+      // oxlint-disable-next-line react/set-state-in-effect -- starts a request
       void onFetchData(false);
     }
   }, [shouldRefetch]);

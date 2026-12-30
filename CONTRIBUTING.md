@@ -4,25 +4,28 @@ Issues and pull requests are welcome. For a larger change, open an issue first s
 
 ## Set up
 
-You need Node 24 (see [`.nvmrc`](.nvmrc)) and the pnpm version pinned in [`package.json`](package.json).
+You need Node 26 (see [`.nvmrc`](.nvmrc)) and the pnpm version pinned in [`package.json`](package.json).
 
 ```bash
 nvm use
-pnpm install
 cp .env.example .env
-BUNDLER=app-vite pnpm dev:app
+pnpm install
+pnpm rules:install
+pnpm dev:app
 ```
+
+`pnpm rules:install` fetches the agent rules that `pnpm check:agents` compares against.
 
 ## Make a change
 
 1. Branch from `main`.
 2. Put the code in the package it belongs to: see [Project Structure](README.md#-project-structure) and [Architecture](docs/architecture.md).
 3. Add a test for new or changed behavior, and update the docs that describe it.
-4. Run `pnpm quality-checks` (dependency versions, types, lint and tests) and `pnpm check:format` (Prettier).
+4. Run `pnpm quality-checks`: dependencies, unused code, agent files, links, format, types, lint and unit tests.
 
 ## Open a pull request
 
-1. Write commit messages and the PR title as [Conventional Commits](https://www.conventionalcommits.org), for example `fix: keep the order book sorted`.
+1. Write commit messages and the PR title as [Conventional Commits](https://www.conventionalcommits.org), for example `fix: keep the order book sorted`, with a lowercase subject and a header of at most 72 characters. The `commit-msg` hook and CI check this: [`commitlint.config.js`](commitlint.config.js).
 2. Open the PR against `main`, and link its issue with `Closes #123`.
 3. Make sure the CI checks pass.
 

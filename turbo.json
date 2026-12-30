@@ -1,10 +1,11 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalDependencies": ["**/.env.*local", "tsconfig.json"],
-
+  "globalDependencies": ["**/.env.*local", ".oxfmtrc.jsonc"],
   "globalEnv": [
+    "TARGET_URL",
     "BUNDLER",
     "BUILD_ENVIRONMENT",
+    "CI",
     "NODE_ENV",
     "NODE_DEBUG",
     "MODE",
@@ -30,6 +31,7 @@
       "dependsOn": ["^build"]
     },
     "dev": {
+      "dependsOn": ["^build"],
       "cache": false,
       "persistent": true
     },

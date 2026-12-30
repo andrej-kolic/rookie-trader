@@ -5,6 +5,7 @@
 export function extractErrorMessage(err: unknown): string {
   // Handle CloseEvent from WebSocket
   if (err && typeof err === 'object' && 'type' in err && err.type === 'close') {
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- type 'close' is a CloseEvent
     const closeEvent = err as CloseEvent;
     const code = closeEvent.code;
     const reason = closeEvent.reason || 'No reason provided';

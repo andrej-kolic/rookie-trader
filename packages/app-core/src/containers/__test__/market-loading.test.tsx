@@ -7,11 +7,11 @@ import { PriceChartContainer } from '../PriceChartContainer';
 import { useTradingStore } from '../../state/trading-store';
 
 // Market data comes from Kraken over WebSocket and HTTP
-jest.mock('../../api/kraken-ws-api', () => ({
+vi.mock('../../api/kraken-ws-api', () => ({
   subscribeToOrderBook: () => NEVER,
   subscribeToTicker: () => NEVER,
 }));
-jest.mock('../../api/kraken-rest-api', () => ({
+vi.mock('../../api/kraken-rest-api', () => ({
   fetchOHLC: () => new Promise(() => undefined),
 }));
 

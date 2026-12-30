@@ -7,12 +7,12 @@ type ExecutionDTO = Partial<
   PrivateWsTypes.PrivateSubscriptionUpdate<'executions'>['data'][0]
 >;
 
-export type ExecutionsState = {
+export interface ExecutionsState {
   /** Open orders by order id */
   orders: ReadonlyMap<string, Order>;
   /** Fills, newest first */
   trades: readonly Trade[];
-};
+}
 
 export const EMPTY_EXECUTIONS: ExecutionsState = {
   orders: new Map(),
@@ -119,9 +119,8 @@ export function applyExecutions(
   const trades = [
     ...newTrades.filter((trade) => !seen.has(trade.id)),
     ...state.trades,
-  ]
-    .sort((a, b) => b.time.getTime() - a.time.getTime())
-    .slice(0, MAX_TRADES);
+  ];
+  trades.sort((a, b) => b.time.getTime() - a.time.getTime());
 
-  return { orders, trades };
+  return { orders, trades: trades.slice(0, MAX_TRADES) };
 }

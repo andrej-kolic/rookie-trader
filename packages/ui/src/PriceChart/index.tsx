@@ -3,7 +3,7 @@ import { Button } from '../Button';
 import { priceChart, intervalButton } from './styles';
 import { usePriceChart } from './usePriceChart';
 
-export type PriceChartProps = {
+export interface PriceChartProps {
   candles: {
     time: number;
     open: number;
@@ -24,7 +24,7 @@ export type PriceChartProps = {
     interval: 1 | 5 | 15 | 30 | 60 | 240 | 1440 | 10080 | 21600,
   ) => void;
   onRefresh?: () => void;
-};
+}
 
 const INTERVALS = [
   { value: 1, label: '1m' },
@@ -36,11 +36,11 @@ const INTERVALS = [
   { value: 10080, label: '1w' },
 ] as const;
 
-type ChartCanvasProps = {
+interface ChartCanvasProps {
   symbol: string;
   candles: PriceChartProps['candles'];
   volumeData: PriceChartProps['volumeData'];
-};
+}
 
 const ChartCanvas = ({ symbol, candles, volumeData }: ChartCanvasProps) => {
   const { chartContainerRef } = usePriceChart({

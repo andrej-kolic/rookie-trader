@@ -1,4 +1,4 @@
-/** @jest-environment node */
+/** @vitest-environment node */
 import {
   countTrades,
   streamTrades,
@@ -6,7 +6,7 @@ import {
   type TradesQuery,
 } from '../trade-history-api';
 
-jest.mock('../../utils/environment', () => ({
+vi.mock('../../utils/environment', () => ({
   getEnvironmentVariables: () => ({
     APP_REACT_KRAKEN_PROXY_URL: 'https://api.test',
   }),
@@ -30,7 +30,7 @@ const trade = (id: number): TradeRow => ({
 const line = (value: unknown) => `${JSON.stringify(value)}\n`;
 const DONE = line({ done: true });
 
-const fetchMock = jest.spyOn(globalThis, 'fetch');
+const fetchMock = vi.spyOn(globalThis, 'fetch');
 
 /** Answers with the given chunks, and then ends or breaks the stream. */
 function respond(chunks: string[], { breaks = false } = {}) {

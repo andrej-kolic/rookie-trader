@@ -1,44 +1,62 @@
 import { getEnvironmentVariables } from '../utils/environment';
 import { readJsonLines } from '../utils/json-lines';
 
-export type TradeRow = {
+export interface TradeRow {
   time: string;
   price: number;
   volume: number;
   side: 'buy' | 'sell';
   order_type: 'limit' | 'market';
   trade_id: number;
-};
+}
 
-type LastLine = { done: true };
+interface LastLine {
+  done: true;
+}
 
 // Several trades can have the same time, so the id is needed too.
-type TradePosition = { time: string; id: number };
+interface TradePosition {
+  time: string;
+  id: number;
+}
 
 /** The market and period of a request. */
-export type TradesPeriod = {
+export interface TradesPeriod {
   market: string;
-  /** First day or time to include, such as `2026-03-01` or `2026-03-01T14:00:00Z`. */
+  /**
+   * First day or time to include, such as `2026-03-01` or
+   * `2026-03-01T14:00:00Z`.
+   */
   from: string;
   /** Day to stop before, such as `2026-04-01` to include all of March. */
   to: string;
-};
+}
 
 export type TradesQuery = TradesPeriod & {
   /** The most trades to return. */
   limit: number;
-  /** Return the trades that follow this one. Never set together with `before`. */
+  /**
+   * Return the trades that follow this one. Never set together with `before`.
+   */
   after?: TradePosition;
   /** Return the trades that lead up to this one, newest first. */
   before?: TradePosition;
 };
 
-/** Returns the reason the server gave: `{"message":"Too many requests"}` → `Too many requests` */
+/**
+ * Returns the reason the server gave:
+ * `{"message":"Too many requests"}` → `Too many requests`
+ */
 async function readErrorMessage(response: Response): Promise<string> {
   const fallback = `The server answered with an error (${response.status}).`;
   try {
-    const { message } = (await response.json()) as { message?: unknown };
-    return typeof message === 'string' ? message : fallback;
+    const body: unknown = await response.json();
+    return typeof body === 'object' &&
+      body !== null &&
+      'message' in body &&
+      typeof body.message === 'string'
+      ? body.message
+      : fallback;
   } catch {
     return fallback;
   }
@@ -62,8 +80,8 @@ async function get(
 }
 
 /**
- * Requests how many trades a market has in a period. Aborting `signal` stops the
- * request.
+ * Requests how many trades a market has in a period. Aborting `signal` stops
+ * the request.
  *
  * @throws when the server cannot be reached, answers with an error, or sends
  * something other than `{"count":17358731}`.
@@ -74,8 +92,13 @@ export async function countTrades(
 ): Promise<number> {
   const query = new URLSearchParams({ market, from, to });
   const response = await get('/trades/count', query, signal);
-  const body = (await response.json()) as { count?: unknown } | null;
-  if (typeof body?.count !== 'number') {
+  const body: unknown = await response.json();
+  if (
+    typeof body !== 'object' ||
+    body === null ||
+    !('count' in body) ||
+    typeof body.count !== 'number'
+  ) {
     throw new Error('The server did not send the number of trades.');
   }
   return body.count;
@@ -103,6 +126,7 @@ export async function* streamTrades(
   try {
     for await (const lines of readJsonLines(response.body)) {
       const rows: TradeRow[] = [];
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a check per trade is too slow
       for (const line of lines as (TradeRow | LastLine)[]) {
         if ('done' in line) complete = true;
         else rows.push(line);
@@ -112,7 +136,7 @@ export async function* streamTrades(
   } catch (cause) {
     throw new Error(incomplete, { cause });
   }
-  // A stream that breaks on the server can look like a normal end here. Only the
-  // last line, `{"done":true}`, shows that nothing is missing.
+  // A stream that breaks on the server can look like a normal end here. Only
+  // the last line, `{"done":true}`, shows that nothing is missing.
   if (!complete) throw new Error(incomplete);
 }
