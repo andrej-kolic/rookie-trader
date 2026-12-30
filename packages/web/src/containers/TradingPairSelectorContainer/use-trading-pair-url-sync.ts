@@ -25,7 +25,7 @@ export function useTradingPairUrlSync({
   getPairById,
 }: UseTradingPairUrlSyncOptions) {
   const selectedPairId = useTradingStore(
-    (state) => state.selectedPair?.id ?? '',
+    (state) => state.selectedPair?.symbol ?? '',
   );
   const setSelectedPair = useTradingStore((state) => state.setSelectedPair);
   const prevSelectedPairId = useRef(selectedPairId);
@@ -44,7 +44,7 @@ export function useTradingPairUrlSync({
       if (!defaultPair) return;
 
       const urlParams = new URLSearchParams(window.location.search);
-      urlParams.set(PAIR_PARAM, defaultPair.id);
+      urlParams.set(PAIR_PARAM, defaultPair.symbol);
       window.history.replaceState(
         window.history.state,
         '',

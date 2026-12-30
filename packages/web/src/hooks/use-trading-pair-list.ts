@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { type TradingPair, watchTradingPairs } from '@repo/core';
+import { isTradeable, type TradingPair, watchTradingPairs } from '@repo/core';
 import { useStream } from './use-stream';
 
 /**
@@ -10,7 +10,7 @@ export function useTradingPairList() {
   const { data, loading, error } = useStream(watchTradingPairs());
 
   const pairs = useMemo(
-    () => [...(data?.values() ?? [])].filter((pair) => pair.isTradeable()),
+    () => [...(data?.values() ?? [])].filter(isTradeable),
     [data],
   );
 

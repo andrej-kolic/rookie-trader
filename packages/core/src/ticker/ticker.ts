@@ -1,204 +1,81 @@
-/**
- * Ticker Domain Model
- * Represents real-time market data for a trading pair
- * Immutable snapshot of current market state
- */
-export class Ticker {
-  constructor(
-    public readonly symbol: string,
-    public readonly last: number,
-    public readonly bid: number,
-    public readonly bidQty: number,
-    public readonly ask: number,
-    public readonly askQty: number,
-    public readonly high24h: number,
-    public readonly low24h: number,
-    public readonly volume24h: number,
-    public readonly vwap: number,
-    public readonly change24h: number,
-    public readonly changePct24h: number,
-    public readonly timestamp: Date,
-  ) {}
-
-  /**
-   * Calculate spread (ask - bid)
-   */
-  getSpread(): number {
-    return this.ask - this.bid;
-  }
-
-  /**
-   * Calculate spread as percentage of mid price
-   */
-  getSpreadPercentage(): number {
-    const mid = this.getMidPrice();
-    if (mid === 0) return 0;
-    return (this.getSpread() / mid) * 100;
-  }
-
-  /**
-   * Calculate mid price (average of bid and ask)
-   */
-  getMidPrice(): number {
-    return (this.bid + this.ask) / 2;
-  }
-
-  /**
-   * Check if price is rising (positive 24h change)
-   */
-  isPriceRising(): boolean {
-    return this.changePct24h > 0;
-  }
-
-  /**
-   * Check if price is falling (negative 24h change)
-   */
-  isPriceFalling(): boolean {
-    return this.changePct24h < 0;
-  }
-
-  /**
-   * Check if current price is near 24h high (within 5%)
-   */
-  isNearHigh(): boolean {
-    return this.last >= this.high24h * 0.95;
-  }
-
-  /**
-   * Check if current price is near 24h low (within 5%)
-   */
-  isNearLow(): boolean {
-    return this.last <= this.low24h * 1.05;
-  }
-
-  /**
-   * Format price with specified decimal places
-   */
-  formatPrice(decimals: number): string {
-    return this.last.toFixed(decimals);
-  }
-
-  /**
-   * Format volume with smart adaptive decimal places and thousands separators
-   * Large volumes (>= 100): max 2 decimals
-   * Medium volumes (>= 1): max 4 decimals
-   * Small volumes (< 1): max decimals (up to specified limit)
-   */
-  formatVolume(decimals: number): string {
-    const value = this.volume24h;
-    let precision: number;
-
-    if (value >= 100) {
-      precision = Math.min(2, decimals);
-    } else if (value >= 1) {
-      precision = Math.min(4, decimals);
-    } else {
-      precision = decimals;
-    }
-
-    return this.formatNumberWithCommas(value, precision);
-  }
-
-  /**
-   * Format change percentage with sign (e.g., "+2.34%" or "-1.23%")
-   */
-  formatChangePct(): string {
-    const sign = this.changePct24h >= 0 ? '+' : '';
-    return `${sign}${this.changePct24h.toFixed(2)}%`;
-  }
-
-  /**
-   * Format bid price with decimals
-   */
-  formatBid(decimals: number): string {
-    return this.bid.toFixed(decimals);
-  }
-
-  /**
-   * Format ask price with decimals
-   */
-  formatAsk(decimals: number): string {
-    return this.ask.toFixed(decimals);
-  }
-
-  /**
-   * Format bid quantity with smart adaptive decimal places and thousands
-   * separators. Large quantities (>= 100): max 2 decimals
-   * Medium quantities (>= 1): max 4 decimals
-   * Small quantities (< 1): max decimals (up to specified limit)
-   */
-  formatBidQty(decimals: number): string {
-    const value = this.bidQty;
-    let precision: number;
-
-    if (value >= 100) {
-      precision = Math.min(2, decimals);
-    } else if (value >= 1) {
-      precision = Math.min(4, decimals);
-    } else {
-      precision = decimals;
-    }
-
-    return this.formatNumberWithCommas(value, precision);
-  }
-
-  /**
-   * Format ask quantity with smart adaptive decimal places and thousands
-   * separators. Large quantities (>= 100): max 2 decimals
-   * Medium quantities (>= 1): max 4 decimals
-   * Small quantities (< 1): max decimals (up to specified limit)
-   */
-  formatAskQty(decimals: number): string {
-    const value = this.askQty;
-    let precision: number;
-
-    if (value >= 100) {
-      precision = Math.min(2, decimals);
-    } else if (value >= 1) {
-      precision = Math.min(4, decimals);
-    } else {
-      precision = decimals;
-    }
-
-    return this.formatNumberWithCommas(value, precision);
-  }
-
-  /**
-   * Format 24h high with decimals
-   */
-  formatHigh24h(decimals: number): string {
-    return this.high24h.toFixed(decimals);
-  }
-
-  /**
-   * Format 24h low with decimals
-   */
-  formatLow24h(decimals: number): string {
-    return this.low24h.toFixed(decimals);
-  }
-
-  /**
-   * Private helper to format numbers with thousands separators and remove
-   * trailing zeros
-   */
-  private formatNumberWithCommas(value: number, decimals: number): string {
-    // Format with fixed decimals first
-    const fixed = value.toFixed(decimals);
-
-    // Split into integer and decimal parts
-    const parts = fixed.split('.');
-    const integerPart = parts[0] ?? '';
-    const decimalPart = parts[1];
-
-    // Add thousands separators to integer part
-    const withCommas = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-
-    // Remove trailing zeros from decimal part
-    if (decimalPart) {
-      const trimmedDecimals = decimalPart.replace(/0+$/, '');
-      return trimmedDecimals ? `${withCommas}.${trimmedDecimals}` : withCommas;
-    }
-
-    return withCommas;
-  }
+/** The price and the last 24 hours of trading of one market. */
+export interface Ticker {
+  /** `BTC/USD` */
+  readonly symbol: string;
+  /** The price of the last trade. */
+  readonly last: number;
+  /** The highest price a buyer offers, and how much they want to buy. */
+  readonly bid: number;
+  readonly bidQty: number;
+  /** The lowest price a seller asks, and how much they want to sell. */
+  readonly ask: number;
+  readonly askQty: number;
+  readonly high24h: number;
+  readonly low24h: number;
+  /** In the base currency. */
+  readonly volume24h: number;
+  /** The average price of the last 24 hours, weighted by volume. */
+  readonly vwap: number;
+  /** The change of the price in 24 hours, in the quote currency. */
+  readonly change24h: number;
+  /** The change of the price in 24 hours: 2.27 is 2.27%. */
+  readonly changePct24h: number;
+  /** When the message arrived, in milliseconds since 1970. */
+  readonly timestamp: number;
 }
+
+/** Tells whether the price is higher than 24 hours ago. */
+export const isPriceRising = (ticker: Ticker) => ticker.changePct24h > 0;
+
+/** Formats the change of the price in 24 hours: `+2.34%` or `-1.23%`. */
+export function formatChangePct(ticker: Ticker) {
+  const sign = ticker.changePct24h >= 0 ? '+' : '';
+  return `${sign}${ticker.changePct24h.toFixed(2)}%`;
+}
+
+/**
+ * Returns the difference between the best ask and the best bid.
+ *
+ * @unused The spread on screen comes from the order book.
+ */
+export const getSpread = (ticker: Ticker) => ticker.ask - ticker.bid;
+
+/**
+ * Returns the price halfway between the best bid and the best ask.
+ *
+ * @unused No client shows it yet.
+ */
+export const getMidPrice = (ticker: Ticker) => (ticker.bid + ticker.ask) / 2;
+
+/**
+ * Returns the spread in percent of the mid price, or 0 without a price.
+ *
+ * @unused The spread on screen comes from the order book.
+ */
+export function getSpreadPercentage(ticker: Ticker) {
+  const midPrice = getMidPrice(ticker);
+  return midPrice === 0 ? 0 : (getSpread(ticker) / midPrice) * 100;
+}
+
+/**
+ * Tells whether the price is lower than 24 hours ago.
+ *
+ * @unused Clients only ask whether the price is rising.
+ */
+export const isPriceFalling = (ticker: Ticker) => ticker.changePct24h < 0;
+
+/**
+ * Tells whether the price is at most 5% below the highest of 24 hours.
+ *
+ * @unused No client shows it yet.
+ */
+export const isNearHigh = (ticker: Ticker) =>
+  ticker.last >= ticker.high24h * 0.95;
+
+/**
+ * Tells whether the price is at most 5% above the lowest of 24 hours.
+ *
+ * @unused No client shows it yet.
+ */
+export const isNearLow = (ticker: Ticker) =>
+  ticker.last <= ticker.low24h * 1.05;

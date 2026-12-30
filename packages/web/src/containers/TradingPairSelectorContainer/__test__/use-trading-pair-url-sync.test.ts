@@ -1,30 +1,28 @@
 import { renderHook } from '@testing-library/react';
-import { TradingPair } from '@repo/core';
+import type { TradingPair } from '@repo/core';
 import { tradingStore } from '../../../stores/trading';
 import { useTradingPairUrlSync } from '../use-trading-pair-url-sync';
 
 vi.mock('ts-kraken', () => import('../../../../test/fake-kraken'));
 
-function createPair(base: string, quote: string) {
-  return new TradingPair(
-    `${base}/${quote}`,
-    base,
-    quote,
-    'online',
-    0.00005,
-    0.5,
-    0.00000001,
-    0.1,
-    8,
-    1,
-    5,
-    true,
-  );
-}
+const createPair = (base: string, quote: string): TradingPair => ({
+  symbol: `${base}/${quote}`,
+  base,
+  quote,
+  status: 'online',
+  qtyMin: 0.00005,
+  costMin: 0.5,
+  qtyIncrement: 0.00000001,
+  priceIncrement: 0.1,
+  qtyPrecision: 8,
+  pricePrecision: 1,
+  costPrecision: 5,
+  marginable: true,
+});
 
 const PAIRS = new Map(
   [createPair('BTC', 'USD'), createPair('ETH', 'USD')].map((pair) => [
-    pair.id,
+    pair.symbol,
     pair,
   ]),
 );
@@ -41,7 +39,7 @@ function renderSync(url: string) {
   });
 }
 
-const selectedId = () => tradingStore.getState().selectedPair?.id;
+const selectedId = () => tradingStore.getState().selectedPair?.symbol;
 const urlPair = () => new URLSearchParams(window.location.search).get('pair');
 
 describe('useTradingPairUrlSync', () => {

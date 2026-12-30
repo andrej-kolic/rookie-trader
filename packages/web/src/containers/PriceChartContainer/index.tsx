@@ -9,7 +9,7 @@ export function PriceChartContainer() {
   const [interval, setInterval] = useState<OHLCInterval>(60); // Default 1h
 
   const { candles, loading, error, refetch } = useOHLC({
-    pair: selectedPair?.id ?? '',
+    pair: selectedPair?.symbol ?? '',
     interval,
   });
 
@@ -37,7 +37,7 @@ export function PriceChartContainer() {
       // have)
       loading={!selectedPair || (loading && candles.length === 0)}
       error={error?.message ?? null}
-      symbol={selectedPair?.getDisplayName() ?? ''}
+      symbol={selectedPair?.symbol ?? ''}
       interval={interval}
       onIntervalChange={handleIntervalChange}
       onRefresh={refetch}

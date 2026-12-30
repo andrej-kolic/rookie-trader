@@ -1,27 +1,23 @@
 import type { PublicWsTypes } from 'ts-kraken';
-import { Ticker } from './ticker';
+import type { Ticker } from './ticker';
 
 type TickerDTO = PublicWsTypes.PublicSubscriptionUpdate<'ticker'>['data'][0];
 
-/**
- * Maps Kraken WebSocket ticker DTO to Ticker domain model
- * @param dto Raw ticker data from WebSocket update
- * @returns Ticker domain model instance
- */
+/** Turns the ticker of a Kraken message into the model. */
 export function mapTicker(dto: TickerDTO): Ticker {
-  return new Ticker(
-    dto.symbol,
-    dto.last,
-    dto.bid,
-    dto.bid_qty,
-    dto.ask,
-    dto.ask_qty,
-    dto.high,
-    dto.low,
-    dto.volume,
-    dto.vwap,
-    dto.change,
-    dto.change_pct,
-    new Date(), // Current timestamp when data received
-  );
+  return {
+    symbol: dto.symbol,
+    last: dto.last,
+    bid: dto.bid,
+    bidQty: dto.bid_qty,
+    ask: dto.ask,
+    askQty: dto.ask_qty,
+    high24h: dto.high,
+    low24h: dto.low,
+    volume24h: dto.volume,
+    vwap: dto.vwap,
+    change24h: dto.change,
+    changePct24h: dto.change_pct,
+    timestamp: Date.now(),
+  };
 }

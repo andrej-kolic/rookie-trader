@@ -89,7 +89,7 @@ export function OrderBookDisplayContainer() {
     // Error state
     if (error) {
       return {
-        symbol: selectedPair.getDisplayName(),
+        symbol: selectedPair.symbol,
         bids: [],
         asks: [],
         error: error.message,
@@ -99,7 +99,7 @@ export function OrderBookDisplayContainer() {
     // Loading state
     if (loading) {
       return {
-        symbol: selectedPair.getDisplayName(),
+        symbol: selectedPair.symbol,
         bids: [],
         asks: [],
         loading: true,
@@ -109,7 +109,7 @@ export function OrderBookDisplayContainer() {
     // No order book data yet
     if (!orderBook) {
       return {
-        symbol: selectedPair.getDisplayName(),
+        symbol: selectedPair.symbol,
         bids: [],
         asks: [],
         loading: true,

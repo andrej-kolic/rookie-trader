@@ -1,98 +1,100 @@
-import { TradingPair } from '../trading-pair';
+import {
+  canOpenPosition,
+  formatCost,
+  formatPrice,
+  formatQuantity,
+  formatShortQuantity,
+  getMarginRequirement,
+  getSymbol,
+  hasMargin,
+  isCancelOnly,
+  isMarketOrderAllowed,
+  isTradeable,
+  type TradingPair,
+  validateOrderCost,
+  validateOrderSize,
+} from '../trading-pair';
 
 describe('TradingPair', () => {
-  const createTestPair = (
-    overrides?: Partial<ConstructorParameters<typeof TradingPair>>,
-  ) => {
-    const defaults: ConstructorParameters<typeof TradingPair> = [
-      'BTC/USD', // symbol
-      'BTC', // base
-      'USD', // quote
-      'online', // status
-      0.00005, // qtyMin
-      0.5, // costMin
-      0.00000001, // qtyIncrement
-      0.1, // priceIncrement
-      8, // qtyPrecision
-      1, // pricePrecision
-      5, // costPrecision
-      true, // marginable
-      0.02, // marginInitial
-      300, // longPositionLimit
-      240, // shortPositionLimit
-      true, // hasIndex
-    ];
-
-    if (overrides) {
-      return new TradingPair(
-        ...(defaults.map(
-          (val, idx) => overrides[idx] ?? val,
-        ) as ConstructorParameters<typeof TradingPair>),
-      );
-    }
-
-    return new TradingPair(...defaults);
-  };
+  const createTestPair = (overrides?: Partial<TradingPair>): TradingPair => ({
+    symbol: 'BTC/USD',
+    base: 'BTC',
+    quote: 'USD',
+    status: 'online',
+    qtyMin: 0.00005,
+    costMin: 0.5,
+    qtyIncrement: 0.00000001,
+    priceIncrement: 0.1,
+    qtyPrecision: 8,
+    pricePrecision: 1,
+    costPrecision: 5,
+    marginable: true,
+    marginInitial: 0.02,
+    longPositionLimit: 300,
+    shortPositionLimit: 240,
+    hasIndex: true,
+    ...overrides,
+  });
 
   describe('isTradeable', () => {
     it('should return true for online status', () => {
       const pair = createTestPair();
-      expect(pair.isTradeable()).toBe(true);
+      expect(isTradeable(pair)).toBe(true);
     });
 
     it('should return false for cancel_only status', () => {
-      const pair = createTestPair(['BTC/USD', 'BTC', 'USD', 'cancel_only']);
-      expect(pair.isTradeable()).toBe(false);
+      const pair = createTestPair({ status: 'cancel_only' });
+      expect(isTradeable(pair)).toBe(false);
     });
   });
 
   describe('isMarketOrderAllowed', () => {
     it('should return true for online status', () => {
       const pair = createTestPair();
-      expect(pair.isMarketOrderAllowed()).toBe(true);
+      expect(isMarketOrderAllowed(pair)).toBe(true);
     });
 
     it('should return false for limit_only status', () => {
-      const pair = createTestPair(['BTC/USD', 'BTC', 'USD', 'limit_only']);
-      expect(pair.isMarketOrderAllowed()).toBe(false);
+      const pair = createTestPair({ status: 'limit_only' });
+      expect(isMarketOrderAllowed(pair)).toBe(false);
     });
   });
 
   describe('canOpenPosition', () => {
     it('should return true for online status', () => {
       const pair = createTestPair();
-      expect(pair.canOpenPosition()).toBe(true);
+      expect(canOpenPosition(pair)).toBe(true);
     });
 
     it('should return false for reduce_only status', () => {
-      const pair = createTestPair(['BTC/USD', 'BTC', 'USD', 'reduce_only']);
-      expect(pair.canOpenPosition()).toBe(false);
+      const pair = createTestPair({ status: 'reduce_only' });
+      expect(canOpenPosition(pair)).toBe(false);
     });
   });
 
   describe('isCancelOnly', () => {
     it('should return false for online status', () => {
       const pair = createTestPair();
-      expect(pair.isCancelOnly()).toBe(false);
+      expect(isCancelOnly(pair)).toBe(false);
     });
 
     it('should return true for cancel_only status', () => {
-      const pair = createTestPair(['BTC/USD', 'BTC', 'USD', 'cancel_only']);
-      expect(pair.isCancelOnly()).toBe(true);
+      const pair = createTestPair({ status: 'cancel_only' });
+      expect(isCancelOnly(pair)).toBe(true);
     });
   });
 
   describe('validateOrderSize', () => {
     it('should pass validation for valid volume', () => {
       const pair = createTestPair();
-      const result = pair.validateOrderSize(0.001);
+      const result = validateOrderSize(pair, 0.001);
       expect(result.valid).toBe(true);
       expect(result.error).toBeUndefined();
     });
 
     it('should fail validation for volume below minimum', () => {
       const pair = createTestPair();
-      const result = pair.validateOrderSize(0.00001);
+      const result = validateOrderSize(pair, 0.00001);
       expect(result.valid).toBe(false);
       expect(result.error).toContain('Minimum order size');
     });
@@ -101,82 +103,85 @@ describe('TradingPair', () => {
   describe('validateOrderCost', () => {
     it('should pass validation for valid cost', () => {
       const pair = createTestPair();
-      const result = pair.validateOrderCost(10);
+      const result = validateOrderCost(pair, 10);
       expect(result.valid).toBe(true);
       expect(result.error).toBeUndefined();
     });
 
     it('should fail validation for cost below minimum', () => {
       const pair = createTestPair();
-      const result = pair.validateOrderCost(0.1);
+      const result = validateOrderCost(pair, 0.1);
       expect(result.valid).toBe(false);
       expect(result.error).toContain('Minimum order cost');
     });
   });
 
-  describe('formatting methods', () => {
+  describe('formatting', () => {
     it('should format price with correct precision', () => {
       const pair = createTestPair();
-      expect(pair.formatPrice(12345.6789)).toBe('12345.7');
+      expect(formatPrice(pair, 12345.6789)).toBe('12345.7');
     });
 
-    it('should format volume with correct precision', () => {
+    it('should format quantity with correct precision', () => {
       const pair = createTestPair();
-      expect(pair.formatVolume(1.23456789)).toBe('1.23456789');
+      expect(formatQuantity(pair, 1.23456789)).toBe('1.23456789');
     });
 
     it('should format cost with correct precision', () => {
       const pair = createTestPair();
-      expect(pair.formatCost(123.456789)).toBe('123.45679');
+      expect(formatCost(pair, 123.456789)).toBe('123.45679');
     });
   });
 
-  describe('display methods', () => {
-    it('should return symbol as display name', () => {
-      const pair = createTestPair();
-      expect(pair.getDisplayName()).toBe('BTC/USD');
+  describe('formatShortQuantity', () => {
+    it.each([
+      // From 100 up: at most 2 decimals
+      [1234.56, 8, '1,234.56'],
+      [1234.56, 4, '1,234.56'],
+      [1234.56, 2, '1,234.56'],
+      [150.123456, 8, '150.12'],
+      // From 1 up: at most 4 decimals
+      [12.3456789, 8, '12.3457'],
+      [12.3456789, 4, '12.3457'],
+      [12.3456789, 2, '12.35'],
+      // Below 1: all the pair's decimals
+      [0.123456789, 8, '0.12345679'],
+      [0.123456789, 4, '0.1235'],
+      [0.00012345, 8, '0.00012345'],
+      // Without zeros at the end
+      [1234.5, 4, '1,234.5'],
+      [1.5, 8, '1.5'],
+      [2, 8, '2'],
+    ])('formats_%d_withPrecision%i_as_%s', (quantity, qtyPrecision, text) => {
+      const pair = createTestPair({ qtyPrecision });
+      expect(formatShortQuantity(pair, quantity)).toBe(text);
     });
+  });
 
+  describe('getSymbol', () => {
     it('should return symbol from getSymbol', () => {
       const pair = createTestPair();
-      expect(pair.getSymbol()).toBe('BTC/USD');
-    });
-
-    it('should return symbol as id', () => {
-      const pair = createTestPair();
-      expect(pair.id).toBe('BTC/USD');
+      expect(getSymbol(pair)).toBe('BTC/USD');
     });
   });
 
-  describe('margin methods', () => {
+  describe('margin', () => {
     it('should check if margin is available', () => {
       const pair = createTestPair();
-      expect(pair.hasMargin()).toBe(true);
+      expect(hasMargin(pair)).toBe(true);
     });
 
     it('should return margin requirement', () => {
       const pair = createTestPair();
-      expect(pair.getMarginRequirement()).toBe(0.02);
+      expect(getMarginRequirement(pair)).toBe(0.02);
     });
 
     it('should return null when no margin requirement', () => {
-      // Create pair without marginInitial (undefined)
-      const pair = new TradingPair(
-        'ETH/USD',
-        'ETH',
-        'USD',
-        'online',
-        0.001,
-        1,
-        0.001,
-        0.01,
-        8,
-        2,
-        5,
-        false, // marginable
-        undefined, // marginInitial - no value
-      );
-      expect(pair.getMarginRequirement()).toBe(null);
+      const pair = createTestPair({
+        marginable: false,
+        marginInitial: undefined,
+      });
+      expect(getMarginRequirement(pair)).toBe(null);
     });
   });
 });

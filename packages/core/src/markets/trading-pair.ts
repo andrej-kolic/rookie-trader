@@ -1,4 +1,4 @@
-export type TradingPairStatus =
+type TradingPairStatus =
   | 'online'
   | 'cancel_only'
   | 'post_only'
@@ -8,137 +8,156 @@ export type TradingPairStatus =
   | 'maintenance'
   | 'work_in_progress';
 
-/**
- * Trading Pair Domain Model
- * Represents a tradable asset pair from Kraken WebSocket instrument channel
- */
-export class TradingPair {
-  constructor(
-    public readonly symbol: string, // WebSocket v2 symbol (e.g., "BTC/USD")
-    public readonly base: string, // Base currency (e.g., "BTC")
-    public readonly quote: string, // Quote currency (e.g., "USD")
-    public readonly status: TradingPairStatus,
-    public readonly qtyMin: number, // Minimum order quantity
-    public readonly costMin: number, // Minimum order cost
-    public readonly qtyIncrement: number, // Quantity increment
-    public readonly priceIncrement: number, // Price increment (tick size)
-    public readonly qtyPrecision: number, // Quantity precision decimals
-    public readonly pricePrecision: number, // Price precision decimals
-    public readonly costPrecision: number, // Cost precision decimals
-    public readonly marginable: boolean, // Can trade on margin
-    public readonly marginInitial?: number, // Initial margin requirement (%)
-    public readonly longPositionLimit?: number, // Long position limit
-    public readonly shortPositionLimit?: number, // Short position limit
-    public readonly hasIndex?: boolean, // Has index for stop-loss triggers
-  ) {}
-
-  /**
-   * Get unique identifier for the pair (same as symbol)
-   */
-  get id(): string {
-    return this.symbol;
-  }
-
-  /**
-   * Check if the pair is available for trading
-   */
-  isTradeable(): boolean {
-    return this.status === 'online';
-  }
-
-  /**
-   * Check if market orders are allowed (not limit_only)
-   */
-  isMarketOrderAllowed(): boolean {
-    return this.status !== 'limit_only';
-  }
-
-  /**
-   * Check if new positions can be opened (not reduce_only)
-   */
-  canOpenPosition(): boolean {
-    return this.status !== 'reduce_only';
-  }
-
-  /**
-   * Check if pair is in cancel-only mode
-   */
-  isCancelOnly(): boolean {
-    return this.status === 'cancel_only';
-  }
-
-  /**
-   * Validate order size against minimum requirements
-   */
-  validateOrderSize(volume: number): { valid: boolean; error?: string } {
-    if (volume < this.qtyMin) {
-      return {
-        valid: false,
-        error: `Minimum order size is ${this.qtyMin} ${this.base}`,
-      };
-    }
-    return { valid: true };
-  }
-
-  /**
-   * Validate order cost against minimum requirements
-   */
-  validateOrderCost(cost: number): { valid: boolean; error?: string } {
-    if (cost < this.costMin) {
-      return {
-        valid: false,
-        error: `Minimum order cost is ${this.costMin} ${this.quote}`,
-      };
-    }
-    return { valid: true };
-  }
-
-  /**
-   * Format price according to pair precision
-   */
-  formatPrice(price: number): string {
-    return price.toFixed(this.pricePrecision);
-  }
-
-  /**
-   * Format volume according to quantity precision
-   */
-  formatVolume(volume: number): string {
-    return volume.toFixed(this.qtyPrecision);
-  }
-
-  /**
-   * Format cost according to cost precision
-   */
-  formatCost(cost: number): string {
-    return cost.toFixed(this.costPrecision);
-  }
-
-  /**
-   * Get display name for the pair
-   */
-  getDisplayName(): string {
-    return this.symbol;
-  }
-
-  /**
-   * Get pair symbol (alias for display)
-   */
-  getSymbol(): string {
-    return this.symbol;
-  }
-
-  /**
-   * Check if margin trading is available
-   */
-  hasMargin(): boolean {
-    return this.marginable;
-  }
-
-  /**
-   * Get initial margin requirement as percentage
-   */
-  getMarginRequirement(): number | null {
-    return this.marginInitial ?? null;
-  }
+/** One Kraken market, as its WebSocket's instrument channel describes it. */
+export interface TradingPair {
+  /** `BTC/USD`, which also identifies the pair. */
+  readonly symbol: string;
+  /** The currency bought or sold: `BTC`. */
+  readonly base: string;
+  /** The currency paid with: `USD`. */
+  readonly quote: string;
+  readonly status: TradingPairStatus;
+  /** The smallest order, in the base currency. */
+  readonly qtyMin: number;
+  /** The smallest order, in the quote currency. */
+  readonly costMin: number;
+  /** The step between two valid quantities. */
+  readonly qtyIncrement: number;
+  /** The step between two valid prices. */
+  readonly priceIncrement: number;
+  /** How many decimals a quantity has. */
+  readonly qtyPrecision: number;
+  /** How many decimals a price has. */
+  readonly pricePrecision: number;
+  /** How many decimals a cost has. */
+  readonly costPrecision: number;
+  /** Whether the pair can be traded with borrowed money. */
+  readonly marginable: boolean;
+  /** The part of an order's cost to pay oneself: 0.2 allows 5x leverage. */
+  readonly marginInitial?: number;
+  readonly longPositionLimit?: number;
+  readonly shortPositionLimit?: number;
+  /** Whether a stop-loss can be triggered by the index price. */
+  readonly hasIndex?: boolean;
 }
+
+/** Tells whether the pair can be traded now, without any restriction. */
+export const isTradeable = (pair: TradingPair) => pair.status === 'online';
+
+/** Formats a price with the pair's decimals: `45123.456` → `45123.5` */
+export const formatPrice = (pair: TradingPair, price: number) =>
+  price.toFixed(pair.pricePrecision);
+
+/** Formats a quantity with all the pair's decimals: `1.5` → `1.50000000` */
+export const formatQuantity = (pair: TradingPair, quantity: number) =>
+  quantity.toFixed(pair.qtyPrecision);
+
+function getShortDecimals(quantity: number) {
+  if (quantity >= 100) return 2;
+  return quantity >= 1 ? 4 : Infinity;
+}
+
+/**
+ * Formats a quantity for a narrow space. Larger quantities get fewer decimals,
+ * and never more than the pair has. With a pair that has 8 decimals:
+ *
+ * - `1234.5` → `1,234.5` (at most 2 decimals from 100 up)
+ * - `12.3456789` → `12.3457` (at most 4 decimals from 1 up)
+ * - `0.123456789` → `0.12345679`
+ */
+export function formatShortQuantity(pair: TradingPair, quantity: number) {
+  const decimals = Math.min(getShortDecimals(quantity), pair.qtyPrecision);
+  const [integer = '', fraction = ''] = quantity.toFixed(decimals).split('.');
+
+  // Puts a comma before each group of three digits: 1234567 → 1,234,567
+  const withCommas = integer.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const withoutZeros = fraction.replace(/0+$/, '');
+  return withoutZeros ? `${withCommas}.${withoutZeros}` : withCommas;
+}
+
+/**
+ * Tells whether market orders are allowed.
+ *
+ * @unused No client places orders yet.
+ */
+export const isMarketOrderAllowed = (pair: TradingPair) =>
+  pair.status !== 'limit_only';
+
+/**
+ * Tells whether new positions can be opened.
+ *
+ * @unused No client places orders yet.
+ */
+export const canOpenPosition = (pair: TradingPair) =>
+  pair.status !== 'reduce_only';
+
+/**
+ * Tells whether orders can only be cancelled.
+ *
+ * @unused No client places orders yet.
+ */
+export const isCancelOnly = (pair: TradingPair) =>
+  pair.status === 'cancel_only';
+
+/**
+ * Checks a quantity against the pair's smallest order:
+ * `{ valid: false, error: 'Minimum order size is 0.00005 BTC' }`.
+ *
+ * @unused No client places orders yet.
+ */
+export function validateOrderSize(pair: TradingPair, quantity: number) {
+  if (quantity < pair.qtyMin) {
+    return {
+      valid: false,
+      error: `Minimum order size is ${pair.qtyMin} ${pair.base}`,
+    };
+  }
+  return { valid: true };
+}
+
+/**
+ * Checks a cost against the pair's smallest order:
+ * `{ valid: false, error: 'Minimum order cost is 0.5 USD' }`.
+ *
+ * @unused No client places orders yet.
+ */
+export function validateOrderCost(pair: TradingPair, cost: number) {
+  if (cost < pair.costMin) {
+    return {
+      valid: false,
+      error: `Minimum order cost is ${pair.costMin} ${pair.quote}`,
+    };
+  }
+  return { valid: true };
+}
+
+/**
+ * Formats a cost with the pair's decimals: `123.456789` → `123.45679`
+ *
+ * @unused No client places orders yet.
+ */
+export const formatCost = (pair: TradingPair, cost: number) =>
+  cost.toFixed(pair.costPrecision);
+
+/**
+ * Returns the pair's symbol.
+ *
+ * @unused Clients read `symbol`.
+ */
+export const getSymbol = (pair: TradingPair) => pair.symbol;
+
+/**
+ * Tells whether the pair can be traded with borrowed money.
+ *
+ * @unused Clients read `marginable`.
+ */
+export const hasMargin = (pair: TradingPair) => pair.marginable;
+
+/**
+ * Returns the part of an order's cost to pay oneself, or `null` when the pair
+ * has no margin trading.
+ *
+ * @unused Clients read `marginInitial`.
+ */
+export const getMarginRequirement = (pair: TradingPair) =>
+  pair.marginInitial ?? null;
