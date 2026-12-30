@@ -5,7 +5,8 @@
   "private": true,
   "license": "MIT",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./testing": "./test/fake-trade-server.ts"
   },
   "scripts": {
     "lint": "oxlint --type-aware",

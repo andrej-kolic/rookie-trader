@@ -49,9 +49,9 @@ export {
   type HistoryPeriod,
   type TradeHistoryFilter,
 } from './trade-history/TradeHistoryFilter';
-export { mapHistoricalTrade } from './trade-history/historical-trade-mapper';
 export {
-  countTrades,
-  streamTrades,
-  type TradesQuery,
-} from './trade-history/trade-history-api';
+  createTradeHistory,
+  NO_TRADE_HISTORY,
+  type TradeHistoryState,
+} from './trade-history/trade-history';
+export { countTrades } from './trade-history/trade-history-api';
