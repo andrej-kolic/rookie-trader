@@ -142,6 +142,19 @@ describe('login', () => {
 
     expect(store.getState().isAuthenticated).toBe(true);
   });
+
+  it('staysSignedIn_whenRestoringWithBlockedStorage', async () => {
+    const store = createStoreWithBlockedStorage();
+    fetchMock.mockResolvedValueOnce(Response.json({ token: 'new-token' }));
+    await store.getState().login('key', 'secret');
+
+    store.getState().restoreSession();
+
+    expect(store.getState()).toMatchObject({
+      isAuthenticated: true,
+      session: { token: 'new-token' },
+    });
+  });
 });
 
 describe('logout', () => {

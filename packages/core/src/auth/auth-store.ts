@@ -32,7 +32,10 @@ export interface AuthState {
   /** Why the last sign-in failed, to show to the user. */
   error: string | null;
 
-  /** Signs in with the session saved by an earlier visit, if there is one. */
+  /**
+   * Signs in with the session saved by an earlier visit, if there is one. A
+   * user who is already signed in stays signed in.
+   */
   restoreSession: () => void;
   /** @throws AuthServiceError when the backend rejects the key */
   login: (apiKey: string, apiSecret: string) => Promise<void>;
@@ -93,7 +96,7 @@ export function createAuthStore({ baseUrl, getStorage }: AuthStoreOptions) {
     }
   }
 
-  return createStore<AuthState>()((set) => {
+  return createStore<AuthState>()((set, get) => {
     const setSession = (session: AuthSession | null) => {
       set({
         session,
@@ -109,7 +112,8 @@ export function createAuthStore({ baseUrl, getStorage }: AuthStoreOptions) {
       error: null,
 
       restoreSession: () => {
-        setSession(loadSession());
+        // Blocked storage has no session to load, so the current one must stay
+        setSession(get().session ?? loadSession());
       },
 
       login: async (apiKey, apiSecret) => {
