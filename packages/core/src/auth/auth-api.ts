@@ -25,12 +25,12 @@ const wsTokenReplySchema = z.object({
 });
 
 export class AuthServiceError extends Error {
-  constructor(
-    message: string,
-    public readonly statusCode?: number,
-  ) {
+  readonly statusCode?: number;
+
+  constructor(message: string, statusCode?: number) {
     super(message);
     this.name = 'AuthServiceError';
+    this.statusCode = statusCode;
   }
 }
 

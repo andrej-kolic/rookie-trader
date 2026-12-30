@@ -7,7 +7,7 @@ import { useTradingStore } from '../../stores/trading';
 export function TradingPairSelectorContainer() {
   const { pairs, loading, error, getPairById } = useTradingPairList();
   const selectedPairId = useTradingStore(
-    (state) => state.selectedPair?.id ?? '',
+    (state) => state.selectedPair?.symbol ?? '',
   );
   const setSelectedPair = useTradingStore((state) => state.setSelectedPair);
 
@@ -55,8 +55,8 @@ export function TradingPairSelectorContainer() {
         }
 
         return {
-          id: pair.id,
-          symbol: pair.getDisplayName(), // Use display name (e.g. BTC/USD)
+          id: pair.symbol,
+          symbol: pair.symbol,
           base: pair.base,
           quote: pair.quote,
           isMarginable: pair.marginable,

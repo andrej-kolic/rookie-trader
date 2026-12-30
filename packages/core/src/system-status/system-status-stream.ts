@@ -1,7 +1,7 @@
 import { publicWsStatus$ } from 'ts-kraken';
 import { map, type Observable, shareReplay } from 'rxjs';
 import { withReconnect } from '../kraken/kraken-ws-api';
-import type { SystemStatus } from './SystemStatus';
+import type { SystemStatus } from './system-status';
 import { mapSystemStatus } from './system-status-mapper';
 
 const systemStatus$ = withReconnect(

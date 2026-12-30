@@ -1,7 +1,7 @@
 import { publicWsSubscription } from 'ts-kraken';
 import { filter, type Observable, scan, shareReplay, throttleTime } from 'rxjs';
 import { withReconnect } from '../kraken/kraken-ws-api';
-import type { OrderBook } from './OrderBook';
+import type { OrderBook } from './order-book';
 import { mapOrderBook, mergeOrderBookUpdate } from './order-book-mapper';
 
 /** How many price levels Kraken sends per side. */

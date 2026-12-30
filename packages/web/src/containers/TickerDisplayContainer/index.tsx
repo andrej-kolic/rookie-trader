@@ -1,4 +1,10 @@
 import { useMemo } from 'react';
+import {
+  formatChangePct,
+  formatPrice,
+  formatShortQuantity,
+  isPriceRising,
+} from '@repo/core';
 import { TickerDisplay, type TickerDisplayProps } from '@repo/ui';
 import { useTicker } from '../../hooks/use-ticker';
 import { useTradingStore } from '../../stores/trading';
@@ -25,7 +31,7 @@ export function TickerDisplayContainer() {
     // Error state
     if (error) {
       return {
-        symbol: selectedPair.getDisplayName(),
+        symbol: selectedPair.symbol,
         error: error.message,
       };
     }
@@ -33,7 +39,7 @@ export function TickerDisplayContainer() {
     // Loading state (keep last ticker visible if available)
     if (loading && !ticker) {
       return {
-        symbol: selectedPair.getDisplayName(),
+        symbol: selectedPair.symbol,
         loading: true,
       };
     }
@@ -41,24 +47,23 @@ export function TickerDisplayContainer() {
     // No ticker data yet
     if (!ticker) {
       return {
-        symbol: selectedPair.getDisplayName(),
+        symbol: selectedPair.symbol,
         loading: true,
       };
     }
 
-    // Map domain model to UI props using TradingPair precision for formatting
     return {
       symbol: ticker.symbol,
-      lastPrice: ticker.formatPrice(selectedPair.pricePrecision),
-      bid: ticker.formatBid(selectedPair.pricePrecision),
-      bidQty: ticker.formatBidQty(selectedPair.qtyPrecision),
-      ask: ticker.formatAsk(selectedPair.pricePrecision),
-      askQty: ticker.formatAskQty(selectedPair.qtyPrecision),
-      high24h: ticker.formatHigh24h(selectedPair.pricePrecision),
-      low24h: ticker.formatLow24h(selectedPair.pricePrecision),
-      volume24h: ticker.formatVolume(selectedPair.qtyPrecision),
-      changePct: ticker.formatChangePct(),
-      isPriceRising: ticker.isPriceRising(),
+      lastPrice: formatPrice(selectedPair, ticker.last),
+      bid: formatPrice(selectedPair, ticker.bid),
+      bidQty: formatShortQuantity(selectedPair, ticker.bidQty),
+      ask: formatPrice(selectedPair, ticker.ask),
+      askQty: formatShortQuantity(selectedPair, ticker.askQty),
+      high24h: formatPrice(selectedPair, ticker.high24h),
+      low24h: formatPrice(selectedPair, ticker.low24h),
+      volume24h: formatShortQuantity(selectedPair, ticker.volume24h),
+      changePct: formatChangePct(ticker),
+      isPriceRising: isPriceRising(ticker),
       loading: loading,
     };
   }, [ticker, selectedPair, loading, error]);

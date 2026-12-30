@@ -1,7 +1,6 @@
 import React from 'react';
 import { act, render } from '@testing-library/react';
 import { OrderBookDisplayContainer } from '../OrderBookDisplayContainer';
-import { TradingPair } from '@repo/core';
 import { tradingStore } from '../../stores/trading';
 import { publish } from '../../../test/fake-kraken';
 
@@ -35,7 +34,10 @@ let resize: (height: number) => void = () => undefined;
 
 beforeAll(() => {
   global.ResizeObserver = class {
-    constructor(private callback: ResizeObserverCallback) {}
+    private callback: ResizeObserverCallback;
+    constructor(callback: ResizeObserverCallback) {
+      this.callback = callback;
+    }
     observe() {
       resize = (height) => {
         this.callback(
@@ -58,20 +60,20 @@ beforeAll(() => {
 
 beforeEach(() => {
   tradingStore.setState({
-    selectedPair: new TradingPair(
-      'BTC/USD',
-      'BTC',
-      'USD',
-      'online',
-      0.00005,
-      0.5,
-      0.00000001,
-      0.1,
-      8,
-      1,
-      5,
-      true,
-    ),
+    selectedPair: {
+      symbol: 'BTC/USD',
+      base: 'BTC',
+      quote: 'USD',
+      status: 'online',
+      qtyMin: 0.00005,
+      costMin: 0.5,
+      qtyIncrement: 0.00000001,
+      priceIncrement: 0.1,
+      qtyPrecision: 8,
+      pricePrecision: 1,
+      costPrecision: 5,
+      marginable: true,
+    },
   });
 });
 

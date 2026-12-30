@@ -55,6 +55,7 @@ describe('applyExecutions', () => {
     expect(order?.limitPrice).toBe(50000);
     expect(order?.quantity).toBe(2);
     expect(order?.status).toBe('new');
+    expect(order?.createdAt).toBe(Date.UTC(2026, 8, 28, 10));
   });
 
   it('updatesFilledAndRecordsTrade_whenOrderPartiallyFilled', () => {
@@ -65,8 +66,11 @@ describe('applyExecutions', () => {
 
     expect(state.orders.get('O1')?.filled).toBe(0.5);
     expect(state.orders.get('O1')?.status).toBe('partially_filled');
+    // The report has no price, so the order keeps its own
+    expect(state.orders.get('O1')?.limitPrice).toBe(50000);
     expect(state.trades).toHaveLength(1);
     expect(state.trades[0]?.fee).toEqual({ asset: 'USD', amount: 10 });
+    expect(state.trades[0]?.time).toBe(Date.UTC(2026, 8, 28, 10, 1));
   });
 
   it('removesOrder_whenFullyFilled', () => {

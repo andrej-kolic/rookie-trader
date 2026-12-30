@@ -1,19 +1,19 @@
-import { OrderBookLevel } from '../OrderBookLevel';
+import type { OrderBookLevel } from '../order-book';
 import { removeCrossedOrders } from '../order-book-sanitizer';
 
 describe('order-book-sanitizer', () => {
   describe('removeCrossedOrders', () => {
     it('should not modify non-crossed orders', () => {
       const bids = [
-        new OrderBookLevel(100, 1.0),
-        new OrderBookLevel(99, 2.0),
-        new OrderBookLevel(98, 1.5),
+        { price: 100, quantity: 1.0, total: 0 },
+        { price: 99, quantity: 2.0, total: 0 },
+        { price: 98, quantity: 1.5, total: 0 },
       ];
 
       const asks = [
-        new OrderBookLevel(101, 1.0),
-        new OrderBookLevel(102, 2.0),
-        new OrderBookLevel(103, 1.5),
+        { price: 101, quantity: 1.0, total: 0 },
+        { price: 102, quantity: 2.0, total: 0 },
+        { price: 103, quantity: 1.5, total: 0 },
       ];
 
       const result = removeCrossedOrders(bids, asks);
@@ -26,17 +26,17 @@ describe('order-book-sanitizer', () => {
 
     it('should remove crossed bids when best bid >= best ask', () => {
       const bids = [
-        new OrderBookLevel(102, 1.0), // Crossed - above best ask
-        new OrderBookLevel(101, 2.0), // Crossed - above best ask
-        new OrderBookLevel(100, 1.5), // Crossed - equal to best ask
-        new OrderBookLevel(99, 1.0), // Valid
-        new OrderBookLevel(98, 2.0), // Valid
+        { price: 102, quantity: 1.0, total: 0 }, // Crossed - above best ask
+        { price: 101, quantity: 2.0, total: 0 }, // Crossed - above best ask
+        { price: 100, quantity: 1.5, total: 0 }, // Crossed - equal to best ask
+        { price: 99, quantity: 1.0, total: 0 }, // Valid
+        { price: 98, quantity: 2.0, total: 0 }, // Valid
       ];
 
       const asks = [
-        new OrderBookLevel(100, 1.0), // Best ask - also needs removal (crosses with bids)
-        new OrderBookLevel(101, 2.0), // Also crossed
-        new OrderBookLevel(102, 1.5), // Also crossed
+        { price: 100, quantity: 1.0, total: 0 }, // Best ask - also needs removal (crosses with bids)
+        { price: 101, quantity: 2.0, total: 0 }, // Also crossed
+        { price: 102, quantity: 1.5, total: 0 }, // Also crossed
       ];
 
       const result = removeCrossedOrders(bids, asks);
@@ -51,17 +51,17 @@ describe('order-book-sanitizer', () => {
 
     it('should remove crossed asks when best bid >= best ask', () => {
       const bids = [
-        new OrderBookLevel(102, 1.0), // Best bid - also needs removal (crosses with asks)
-        new OrderBookLevel(101, 2.0), // Also crossed
-        new OrderBookLevel(100, 1.5), // Also crossed
+        { price: 102, quantity: 1.0, total: 0 }, // Best bid - also needs removal (crosses with asks)
+        { price: 101, quantity: 2.0, total: 0 }, // Also crossed
+        { price: 100, quantity: 1.5, total: 0 }, // Also crossed
       ];
 
       const asks = [
-        new OrderBookLevel(98, 1.0), // Crossed - below best bid
-        new OrderBookLevel(99, 2.0), // Crossed - below best bid
-        new OrderBookLevel(102, 1.5), // Crossed - equal to best bid
-        new OrderBookLevel(103, 1.0), // Valid
-        new OrderBookLevel(104, 2.0), // Valid
+        { price: 98, quantity: 1.0, total: 0 }, // Crossed - below best bid
+        { price: 99, quantity: 2.0, total: 0 }, // Crossed - below best bid
+        { price: 102, quantity: 1.5, total: 0 }, // Crossed - equal to best bid
+        { price: 103, quantity: 1.0, total: 0 }, // Valid
+        { price: 104, quantity: 2.0, total: 0 }, // Valid
       ];
 
       const result = removeCrossedOrders(bids, asks);
@@ -76,16 +76,16 @@ describe('order-book-sanitizer', () => {
 
     it('should remove from both sides when deeply crossed', () => {
       const bids = [
-        new OrderBookLevel(105, 1.0), // Crossed
-        new OrderBookLevel(104, 2.0), // Crossed
-        new OrderBookLevel(103, 1.5), // Crossed
-        new OrderBookLevel(99, 1.0), // Valid
+        { price: 105, quantity: 1.0, total: 0 }, // Crossed
+        { price: 104, quantity: 2.0, total: 0 }, // Crossed
+        { price: 103, quantity: 1.5, total: 0 }, // Crossed
+        { price: 99, quantity: 1.0, total: 0 }, // Valid
       ];
 
       const asks = [
-        new OrderBookLevel(100, 1.0), // Crossed
-        new OrderBookLevel(101, 2.0), // Crossed
-        new OrderBookLevel(106, 1.5), // Valid
+        { price: 100, quantity: 1.0, total: 0 }, // Crossed
+        { price: 101, quantity: 2.0, total: 0 }, // Crossed
+        { price: 106, quantity: 1.5, total: 0 }, // Valid
       ];
 
       const result = removeCrossedOrders(bids, asks);
@@ -100,7 +100,7 @@ describe('order-book-sanitizer', () => {
 
     it('should handle empty bids', () => {
       const bids: OrderBookLevel[] = [];
-      const asks = [new OrderBookLevel(100, 1.0)];
+      const asks = [{ price: 100, quantity: 1.0, total: 0 }];
 
       const result = removeCrossedOrders(bids, asks);
 
@@ -111,7 +111,7 @@ describe('order-book-sanitizer', () => {
     });
 
     it('should handle empty asks', () => {
-      const bids = [new OrderBookLevel(100, 1.0)];
+      const bids = [{ price: 100, quantity: 1.0, total: 0 }];
       const asks: OrderBookLevel[] = [];
 
       const result = removeCrossedOrders(bids, asks);
@@ -135,9 +135,15 @@ describe('order-book-sanitizer', () => {
     });
 
     it('should handle exactly touching orders (best bid = best ask)', () => {
-      const bids = [new OrderBookLevel(100, 1.0), new OrderBookLevel(99, 2.0)];
+      const bids = [
+        { price: 100, quantity: 1.0, total: 0 },
+        { price: 99, quantity: 2.0, total: 0 },
+      ];
 
-      const asks = [new OrderBookLevel(100, 1.0), new OrderBookLevel(101, 2.0)];
+      const asks = [
+        { price: 100, quantity: 1.0, total: 0 },
+        { price: 101, quantity: 2.0, total: 0 },
+      ];
 
       const result = removeCrossedOrders(bids, asks);
 
@@ -152,14 +158,14 @@ describe('order-book-sanitizer', () => {
 
     it('should preserve order after removing crossed levels', () => {
       const bids = [
-        new OrderBookLevel(103, 1.0), // Crossed
-        new OrderBookLevel(99, 2.0), // Valid
-        new OrderBookLevel(98, 1.5), // Valid
+        { price: 103, quantity: 1.0, total: 0 }, // Crossed
+        { price: 99, quantity: 2.0, total: 0 }, // Valid
+        { price: 98, quantity: 1.5, total: 0 }, // Valid
       ];
 
       const asks = [
-        new OrderBookLevel(101, 1.0), // Best ask
-        new OrderBookLevel(102, 2.0),
+        { price: 101, quantity: 1.0, total: 0 }, // Best ask
+        { price: 102, quantity: 2.0, total: 0 },
       ];
 
       const result = removeCrossedOrders(bids, asks);

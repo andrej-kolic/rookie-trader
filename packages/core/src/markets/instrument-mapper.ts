@@ -1,40 +1,31 @@
 import type { PublicWsTypes } from 'ts-kraken';
-import { TradingPair } from './TradingPair';
+import type { TradingPair } from './trading-pair';
 
 type InstrumentPairDTO =
   PublicWsTypes.PublicSubscriptionUpdate<'instrument'>['data']['pairs'][number];
 
-/**
- * Maps Kraken WebSocket instrument pair to TradingPair domain model
- * @param dto The raw instrument pair from WebSocket
- * @returns TradingPair domain model instance
- */
 function mapInstrumentPair(dto: InstrumentPairDTO): TradingPair {
-  return new TradingPair(
-    dto.symbol,
-    dto.base,
-    dto.quote,
-    dto.status,
-    dto.qty_min,
-    dto.cost_min,
-    dto.qty_increment,
-    dto.price_increment,
-    dto.qty_precision,
-    dto.price_precision,
-    dto.cost_precision,
-    dto.marginable,
-    dto.margin_initial,
-    dto.position_limit_long,
-    dto.position_limit_short,
-    dto.has_index,
-  );
+  return {
+    symbol: dto.symbol,
+    base: dto.base,
+    quote: dto.quote,
+    status: dto.status,
+    qtyMin: dto.qty_min,
+    costMin: dto.cost_min,
+    qtyIncrement: dto.qty_increment,
+    priceIncrement: dto.price_increment,
+    qtyPrecision: dto.qty_precision,
+    pricePrecision: dto.price_precision,
+    costPrecision: dto.cost_precision,
+    marginable: dto.marginable,
+    marginInitial: dto.margin_initial,
+    longPositionLimit: dto.position_limit_long,
+    shortPositionLimit: dto.position_limit_short,
+    hasIndex: dto.has_index,
+  };
 }
 
-/**
- * Maps multiple instrument pairs to domain models
- * @param pairs Array of instrument pairs from WebSocket
- * @returns Map of symbol to TradingPair domain model
- */
+/** Returns the pairs of a Kraken message by symbol, such as `BTC/USD`. */
 export function mapInstrumentPairs(
   pairs: InstrumentPairDTO[],
 ): Map<string, TradingPair> {

@@ -4,7 +4,7 @@ import {
   getRequest,
 } from '../../../test/fake-trade-server';
 import { createTradeHistory } from '../trade-history';
-import type { TradeHistoryFilter } from '../TradeHistoryFilter';
+import type { TradeHistoryFilter } from '../trade-history-filter';
 
 const MARCH: TradeHistoryFilter = {
   market: 'BTC/USD',

@@ -1,7 +1,9 @@
 import type { PublicWsTypes } from 'ts-kraken';
-import { OrderBook } from './OrderBook';
-import { OrderBookLevel } from './OrderBookLevel';
-import { mergePriceLevels } from './order-book-utils';
+import type { OrderBook, OrderBookLevel } from './order-book';
+import {
+  calculateCumulativeTotals,
+  mergePriceLevels,
+} from './order-book-utils';
 import { removeCrossedOrders } from './order-book-sanitizer';
 
 type OrderBookDTO = PublicWsTypes.PublicSubscriptionUpdate<'book'>['data'][0];
@@ -10,32 +12,21 @@ interface PriceLevelDTO {
   qty: number;
 }
 
-/**
- * Maps Kraken WebSocket order book DTO to OrderBook domain model
- * @param dto Raw order book data from WebSocket update
- * @returns OrderBook domain model instance with cumulative totals
- */
+const mapLevel = (dto: PriceLevelDTO): OrderBookLevel => ({
+  price: dto.price,
+  quantity: dto.qty,
+  total: 0,
+});
+
+/** Turns a full order book from Kraken into the model, with its totals. */
 export function mapOrderBook(dto: OrderBookDTO): OrderBook {
-  const bids = dto.bids.map(mapOrderBookLevel);
-  const asks = dto.asks.map(mapOrderBookLevel);
-
-  const orderBook = new OrderBook(
-    dto.symbol,
-    bids,
-    asks,
-    new Date(dto.timestamp),
-    dto.checksum,
-  );
-
-  // Calculate cumulative totals for depth visualization
-  return orderBook.withCumulativeTotals();
-}
-
-/**
- * Maps a single price level DTO to OrderBookLevel domain model
- */
-function mapOrderBookLevel(dto: PriceLevelDTO): OrderBookLevel {
-  return new OrderBookLevel(dto.price, dto.qty);
+  return {
+    symbol: dto.symbol,
+    bids: calculateCumulativeTotals(dto.bids.map(mapLevel)),
+    asks: calculateCumulativeTotals(dto.asks.map(mapLevel)),
+    timestamp: Date.parse(dto.timestamp),
+    checksum: dto.checksum,
+  };
 }
 
 /**
@@ -71,13 +62,11 @@ export function mergeOrderBookUpdate(
     newAsks = newAsks.slice(0, depth);
   }
 
-  const merged = new OrderBook(
-    updateDto.symbol,
-    newBids,
-    newAsks,
-    new Date(updateDto.timestamp),
-    updateDto.checksum,
-  );
-
-  return merged.withCumulativeTotals();
+  return {
+    symbol: updateDto.symbol,
+    bids: calculateCumulativeTotals(newBids),
+    asks: calculateCumulativeTotals(newAsks),
+    timestamp: Date.parse(updateDto.timestamp),
+    checksum: updateDto.checksum,
+  };
 }

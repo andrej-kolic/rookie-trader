@@ -1,8 +1,8 @@
 import { createStore } from 'zustand/vanilla';
 import { toError } from '../error-utils';
-import type { HistoricalTrade } from './HistoricalTrade';
+import type { HistoricalTrade } from './historical-trade';
 import { mapHistoricalTrade } from './historical-trade-mapper';
-import { getNextDay, type TradeHistoryFilter } from './TradeHistoryFilter';
+import { getNextDay, type TradeHistoryFilter } from './trade-history-filter';
 import { streamTrades, type TradesQuery } from './trade-history-api';
 
 const TRADES_PER_REQUEST = 10_000;

@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/query-core';
 import { publicRestRequest } from 'ts-kraken';
-import type { Candle } from '../Candle';
+import type { Candle } from '../candle';
 import { candleQueries } from '../queries';
 
 vi.mock('ts-kraken', () => ({
@@ -61,6 +61,18 @@ describe('candleQueries.list', () => {
       [3, 200],
       [4, 200],
     ]);
+  });
+
+  it('keepsTheSameList_whenRefreshBringsNothingNew', async () => {
+    const cachedCandles = () => client.getQueryData(query.queryKey);
+    answerOnce([1 * MINUTE, 2 * MINUTE]);
+    await load();
+    const first = cachedCandles();
+    answerOnce([1 * MINUTE, 2 * MINUTE]);
+    await load();
+
+    expect(first).toHaveLength(2);
+    expect(cachedCandles()).toBe(first);
   });
 
   it('dropsOldCandles_whenRefreshStartsAfterTheyEnd', async () => {

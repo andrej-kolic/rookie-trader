@@ -1,5 +1,5 @@
 import { createStore } from 'zustand/vanilla';
-import type { TradingPair } from './TradingPair';
+import type { TradingPair } from './trading-pair';
 
 export interface TradingState {
   selectedPair: TradingPair | null;
@@ -11,10 +11,10 @@ export function createTradingStore() {
   return createStore<TradingState>()((set, get) => ({
     selectedPair: null,
     setSelectedPair: (pair) => {
-      // Only update if the pair ID actually changed to prevent unnecessary
+      // Only update if the symbol actually changed to prevent unnecessary
       // rerenders
       const currentPair = get().selectedPair;
-      if (currentPair?.id !== pair?.id) {
+      if (currentPair?.symbol !== pair?.symbol) {
         set({ selectedPair: pair });
       }
     },

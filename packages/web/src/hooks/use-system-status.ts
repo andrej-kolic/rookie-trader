@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { SystemStatus, watchSystemStatus } from '@repo/core';
+import { watchSystemStatus } from '@repo/core';
 import { useStream } from './use-stream';
 
 /**
- * The live state of Kraken's trading engine, or `offline` while the browser has
- * no network connection.
+ * The live state of Kraken's trading engine, such as `online` or `maintenance`,
+ * and `offline` while the browser has no network connection.
  */
 export function useSystemStatus() {
   const { data, loading, error } = useStream(watchSystemStatus());
@@ -26,10 +26,7 @@ export function useSystemStatus() {
     };
   }, []);
 
-  const status = isOnline
-    ? data
-    : // oxlint-disable-next-line react/purity -- nothing records when the browser went offline
-      new SystemStatus('offline', 'N/A', 0, 'N/A', new Date());
+  const status = isOnline ? (data?.system ?? null) : 'offline';
 
   return { status, loading, error };
 }

@@ -7,34 +7,41 @@
 
 export { toError } from './error-utils';
 
-export type { Balance } from './account/Balance';
-export type { Order } from './account/Order';
-export type { Trade } from './account/Trade';
+export type { Balance } from './account/balance';
+export type { Order } from './account/order';
+export type { Trade } from './account/trade';
 export { watchBalances, watchExecutions } from './account/account-streams';
 
 export { createAuthStore, type AuthState } from './auth/auth-store';
 export type { AccountAuth } from './auth/ws-token';
 
-export type { Candle } from './candles/Candle';
+export { type Candle, toChartData, toVolumeData } from './candles/candle';
 export type { OHLCInterval } from './candles/candle-api';
 export { candleQueries } from './candles/queries';
 
-export { TradingPair } from './markets/TradingPair';
+export {
+  formatPrice,
+  formatQuantity,
+  formatShortQuantity,
+  isTradeable,
+  type TradingPair,
+} from './markets/trading-pair';
 export { createTradingStore, type TradingState } from './markets/trading-store';
 export { watchTradingPairs } from './markets/trading-pairs-stream';
 
+export { formatSpreadPercentage, getSpread } from './order-book/order-book';
 export {
   watchOrderBook,
   type OrderBookDepth,
 } from './order-book/order-book-stream';
 export { getMaxCumulativeTotal } from './order-book/order-book-utils';
 
-export { SystemStatus } from './system-status/SystemStatus';
 export { watchSystemStatus } from './system-status/system-status-stream';
 
+export { formatChangePct, isPriceRising } from './ticker/ticker';
 export { watchTicker } from './ticker/ticker-stream';
 
-export type { HistoricalTrade } from './trade-history/HistoricalTrade';
+export type { HistoricalTrade } from './trade-history/historical-trade';
 export {
   getDefaultJumpTime,
   getNextDay,
@@ -47,7 +54,7 @@ export {
   type HistoryMarket,
   type HistoryPeriod,
   type TradeHistoryFilter,
-} from './trade-history/TradeHistoryFilter';
+} from './trade-history/trade-history-filter';
 export {
   createTradeHistory,
   NO_TRADE_HISTORY,

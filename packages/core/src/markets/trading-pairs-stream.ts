@@ -2,7 +2,7 @@ import { publicWsSubscription } from 'ts-kraken';
 import { filter, type Observable, scan, shareReplay } from 'rxjs';
 import { withReconnect } from '../kraken/kraken-ws-api';
 import { mapInstrumentPairs } from './instrument-mapper';
-import type { TradingPair } from './TradingPair';
+import type { TradingPair } from './trading-pair';
 
 type TradingPairs = ReadonlyMap<string, TradingPair>;
 

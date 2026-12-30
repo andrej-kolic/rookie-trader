@@ -1,5 +1,5 @@
 import type { TradeRow } from './trade-history-api';
-import type { HistoricalTrade } from './HistoricalTrade';
+import type { HistoricalTrade } from './historical-trade';
 
 export function mapHistoricalTrade(row: TradeRow): HistoricalTrade {
   return {

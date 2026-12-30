@@ -1,4 +1,4 @@
-import { OrderBookLevel } from './OrderBookLevel';
+import type { OrderBookLevel } from './order-book';
 
 /**
  * Removes crossed orders from bid and ask levels
