@@ -1,5 +1,5 @@
 import type { PublicRestTypes } from 'ts-kraken';
-import { TradingPair } from './TradingPair';
+import { TradingPair } from './trading-pair';
 
 type AssetPairDTO =
   PublicRestTypes.PublicRestEndpoints.AssetPairs.Result[string];

@@ -1,6 +1,6 @@
 import { Subject } from 'rxjs';
 import * as Kraken from 'ts-kraken';
-import type { OrderBook } from '../OrderBook';
+import type { OrderBook } from '../order-book';
 import { watchOrderBook } from '../order-book-stream';
 
 // One socket carries the messages of every subscribed market, as in ts-kraken

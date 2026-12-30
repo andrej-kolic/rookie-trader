@@ -1,5 +1,5 @@
 import { createStore } from 'zustand/vanilla';
-import type { TradingPair } from './TradingPair';
+import type { TradingPair } from './trading-pair';
 
 export interface TradingState {
   selectedPair: TradingPair | null;

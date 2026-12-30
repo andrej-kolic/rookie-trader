@@ -2,11 +2,11 @@ import { privateWsSubscription } from 'ts-kraken';
 import { map, type Observable, scan, switchMap } from 'rxjs';
 import { type AccountAuth, sharedWsToken } from '../auth/ws-token';
 import { withReconnect } from '../kraken/kraken-ws-api';
-import type { Balance } from './Balance';
+import type { Balance } from './balance';
 import { mapBalance } from './balance-mapper';
 import { applyExecutions, EMPTY_EXECUTIONS } from './execution-mapper';
-import type { Order } from './Order';
-import type { Trade } from './Trade';
+import type { Order } from './order';
+import type { Trade } from './trade';
 
 /**
  * Emits all balances of the signed-in account each time one of them changes:

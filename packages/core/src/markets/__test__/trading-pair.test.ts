@@ -1,4 +1,4 @@
-import { TradingPair } from '../TradingPair';
+import { TradingPair } from '../trading-pair';
 
 describe('TradingPair', () => {
   const createTestPair = (

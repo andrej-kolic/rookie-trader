@@ -1,4 +1,4 @@
-import { OrderBookLevel } from '../OrderBookLevel';
+import { OrderBookLevel } from '../order-book-level';
 import { removeCrossedOrders } from '../order-book-sanitizer';
 
 describe('order-book-sanitizer', () => {

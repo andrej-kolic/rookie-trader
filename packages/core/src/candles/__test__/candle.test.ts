@@ -1,4 +1,4 @@
-import { Candle } from '../Candle';
+import { Candle } from '../candle';
 
 describe('Candle', () => {
   const createTestCandle = (

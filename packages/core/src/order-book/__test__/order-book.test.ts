@@ -1,5 +1,5 @@
-import { OrderBook } from '../OrderBook';
-import { OrderBookLevel } from '../OrderBookLevel';
+import { OrderBook } from '../order-book';
+import { OrderBookLevel } from '../order-book-level';
 
 /**
  * Helper function to create test order book

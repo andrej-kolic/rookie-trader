@@ -1,4 +1,4 @@
-import type { OrderSide } from './Order';
+import type { OrderSide } from './order';
 
 /**
  * Trade Domain Model

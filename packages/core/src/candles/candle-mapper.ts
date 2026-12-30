@@ -1,5 +1,5 @@
 import type { PublicRestTypes } from 'ts-kraken';
-import { Candle } from './Candle';
+import { Candle } from './candle';
 
 type OHLCEntry = [
   time: number,

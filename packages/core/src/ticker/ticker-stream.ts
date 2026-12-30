@@ -1,7 +1,7 @@
 import { publicWsSubscription } from 'ts-kraken';
 import { filter, map, type Observable, shareReplay } from 'rxjs';
 import { withReconnect } from '../kraken/kraken-ws-api';
-import type { Ticker } from './Ticker';
+import type { Ticker } from './ticker';
 import { mapTicker } from './ticker-mapper';
 
 const tickers = new Map<string, Observable<Ticker>>();

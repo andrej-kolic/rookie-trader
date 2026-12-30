@@ -1,4 +1,4 @@
-import { Ticker } from '../Ticker';
+import { Ticker } from '../ticker';
 
 describe('Ticker', () => {
   const createTestTicker = (

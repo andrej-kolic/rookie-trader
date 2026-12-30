@@ -1,5 +1,5 @@
 import type { PublicWsTypes } from 'ts-kraken';
-import { TradingPair } from './TradingPair';
+import { TradingPair } from './trading-pair';
 
 type InstrumentPairDTO =
   PublicWsTypes.PublicSubscriptionUpdate<'instrument'>['data']['pairs'][number];

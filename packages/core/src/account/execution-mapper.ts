@@ -1,6 +1,6 @@
 import type { PrivateWsTypes } from 'ts-kraken';
-import { Order } from './Order';
-import { Trade } from './Trade';
+import { Order } from './order';
+import { Trade } from './trade';
 
 // Update reports carry only the fields that changed, whatever the type says
 type ExecutionDTO = Partial<

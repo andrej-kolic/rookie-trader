@@ -7,7 +7,7 @@ import * as z from 'zod';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { getLogger } from '@repo/commons';
 
-import { AuthSession } from './AuthSession';
+import { AuthSession } from './auth-session';
 import * as authApi from './auth-api';
 import { resetWsToken } from './ws-token';
 

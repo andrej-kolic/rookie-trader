@@ -1,5 +1,5 @@
 import type { PublicWsTypes } from 'ts-kraken';
-import { Ticker } from './Ticker';
+import { Ticker } from './ticker';
 
 type TickerDTO = PublicWsTypes.PublicSubscriptionUpdate<'ticker'>['data'][0];
 

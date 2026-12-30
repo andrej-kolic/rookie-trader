@@ -1,4 +1,4 @@
-import type { OrderSide } from '../account/Order';
+import type { OrderSide } from '../account/order';
 
 /** One past trade on the market, made by anyone. */
 export interface HistoricalTrade {

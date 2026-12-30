@@ -1,5 +1,5 @@
 import type { PrivateWsTypes } from 'ts-kraken';
-import { Balance } from './Balance';
+import { Balance } from './balance';
 
 type BalanceDTO =
   PrivateWsTypes.PrivateSubscriptionUpdate<'balances'>['data'][0];

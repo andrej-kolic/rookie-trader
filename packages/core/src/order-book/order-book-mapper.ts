@@ -1,6 +1,6 @@
 import type { PublicWsTypes } from 'ts-kraken';
-import { OrderBook } from './OrderBook';
-import { OrderBookLevel } from './OrderBookLevel';
+import { OrderBook } from './order-book';
+import { OrderBookLevel } from './order-book-level';
 import { mergePriceLevels } from './order-book-utils';
 import { removeCrossedOrders } from './order-book-sanitizer';
 

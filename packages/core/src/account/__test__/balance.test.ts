@@ -1,4 +1,4 @@
-import { Balance } from '../Balance';
+import { Balance } from '../balance';
 
 describe('Balance Domain Model', () => {
   it('should create a balance instance', () => {

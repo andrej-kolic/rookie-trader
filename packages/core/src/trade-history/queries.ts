@@ -7,7 +7,7 @@
 
 import type { QueryObserverOptions } from '@tanstack/query-core';
 import { countTrades } from './trade-history-api';
-import { getNextDay, type TradeHistoryFilter } from './TradeHistoryFilter';
+import { getNextDay, type TradeHistoryFilter } from './trade-history-filter';
 
 export const tradeHistoryQueries = {
   /**

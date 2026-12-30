@@ -4,7 +4,7 @@ import {
   getCountRequest,
 } from '../../../test/fake-trade-server';
 import { tradeHistoryQueries } from '../queries';
-import type { TradeHistoryFilter } from '../TradeHistoryFilter';
+import type { TradeHistoryFilter } from '../trade-history-filter';
 
 const MARCH: TradeHistoryFilter = {
   market: 'BTC/USD',

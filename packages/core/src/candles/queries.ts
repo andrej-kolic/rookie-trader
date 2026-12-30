@@ -5,7 +5,7 @@
  */
 
 import type { QueryObserverOptions } from '@tanstack/query-core';
-import type { Candle } from './Candle';
+import type { Candle } from './candle';
 import { fetchOHLC, type OHLCInterval } from './candle-api';
 import { mapOHLCResponse, mergeCandles } from './candle-mapper';
 

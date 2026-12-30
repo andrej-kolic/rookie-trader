@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/query-core';
 import { publicRestRequest } from 'ts-kraken';
-import type { Candle } from '../Candle';
+import type { Candle } from '../candle';
 import { candleQueries } from '../queries';
 
 vi.mock('ts-kraken', () => ({

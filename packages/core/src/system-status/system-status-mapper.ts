@@ -1,5 +1,5 @@
 import type { Status } from 'ts-kraken/dist/types/ws';
-import { SystemStatus } from './SystemStatus';
+import { SystemStatus } from './system-status';
 
 /**
  * Maps Kraken WebSocket status update to SystemStatus domain model
