@@ -15,7 +15,7 @@ const count = (filter = MARCH) =>
   tradeHistoryQueries.count('https://api.test', filter);
 
 let client: QueryClient;
-let unsubscribe: () => void;
+let unsubscribe = () => {};
 
 /** Shows the total, as a page does, and returns what it currently shows. */
 function watchCount() {
@@ -31,6 +31,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   unsubscribe();
+  unsubscribe = () => {};
   client.unmount();
   client.clear();
   focusManager.setFocused(undefined);
