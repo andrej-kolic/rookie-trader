@@ -2,7 +2,10 @@ import * as Kraken from 'ts-kraken';
 import type { Status, Heartbeat } from 'ts-kraken/dist/types/ws';
 import type { Observable } from 'rxjs';
 import { timer, defer } from 'rxjs';
-import { repeat, retry, share, switchMap } from 'rxjs/operators';
+import { repeat, retry, share, switchMap, tap } from 'rxjs/operators';
+import { getLogger } from '@repo/commons';
+
+const log = getLogger('web:api:kraken-ws-api');
 
 export type TickerUpdate =
   Kraken.PublicWsTypes.PublicSubscriptionUpdate<'ticker'>;
@@ -28,11 +31,34 @@ const SUBSCRIPTION_DEBOUNCE_MS = 100;
 /**
  * Resubscribes after the socket drops, whether it failed (error) or was
  * closed cleanly by either side (the stream completes), then shares the
- * result between subscribers
+ * result between subscribers.
+ * Subscribers never see a failure, so each one is logged here, with `name`,
+ * such as `ticker BTC/USD`. At `debug` level, each subscribe, close and
+ * unsubscribe is logged too
  */
-function withRetryAndShare<T>(source$: Observable<T>): Observable<T> {
+function withRetryAndShare<T>(
+  name: string,
+  source$: Observable<T>,
+): Observable<T> {
   return timer(SUBSCRIPTION_DEBOUNCE_MS).pipe(
-    switchMap(() => source$),
+    switchMap(() =>
+      source$.pipe(
+        tap({
+          subscribe: () => {
+            log.debug(`${name} subscribing`);
+          },
+          unsubscribe: () => {
+            log.debug(`${name} unsubscribed`);
+          },
+          complete: () => {
+            log.debug(`${name} closed, reconnecting`);
+          },
+          error: (error) => {
+            log.warn(`${name} failed, reconnecting:`, error);
+          },
+        }),
+      ),
+    ),
     repeat({
       delay: RECONNECT_DELAY_MS,
     }),
@@ -52,6 +78,7 @@ function withRetryAndShare<T>(source$: Observable<T>): Observable<T> {
 //
 
 const instrumentShared$ = withRetryAndShare(
+  'instrument',
   Kraken.publicWsSubscription({
     channel: 'instrument',
     params: { snapshot: true },
@@ -95,6 +122,7 @@ export function subscribeToTicker(symbols: string[]): Observable<TickerUpdate> {
     tickerShared$.set(
       key,
       withRetryAndShare(
+        `ticker ${key}`,
         Kraken.publicWsSubscription({
           channel: 'ticker',
           params: { symbol: symbols },
@@ -128,6 +156,7 @@ export function subscribeToOrderBook(
     orderBookShared$.set(
       key,
       withRetryAndShare(
+        `book ${key}`,
         Kraken.publicWsSubscription({
           channel: 'book',
           params: { symbol: symbols, depth },
@@ -143,7 +172,7 @@ export function subscribeToOrderBook(
 // system status
 //
 
-const statusShared$ = withRetryAndShare(Kraken.publicWsStatus$);
+const statusShared$ = withRetryAndShare('status', Kraken.publicWsStatus$);
 
 /**
  * Subscribe to system status updates
@@ -161,7 +190,10 @@ export function subscribeToStatus(): Observable<StatusUpdate> {
 // connection events
 //
 
-const connectionShared$ = withRetryAndShare(Kraken.publicWsConnected$);
+const connectionShared$ = withRetryAndShare(
+  'connection',
+  Kraken.publicWsConnected$,
+);
 
 /**
  * Subscribe to WebSocket connection event
@@ -178,7 +210,10 @@ export function subscribeToConnection(): Observable<unknown> {
 // disconnection events
 //
 
-const disconnectionShared$ = withRetryAndShare(Kraken.publicWsDisconnected$);
+const disconnectionShared$ = withRetryAndShare(
+  'disconnection',
+  Kraken.publicWsDisconnected$,
+);
 
 /**
  * Subscribe to WebSocket disconnection event
@@ -194,7 +229,10 @@ export function subscribeToDisconnection(): Observable<unknown> {
 // heartbeat
 //
 
-const heartbeatShared$ = withRetryAndShare(Kraken.publicWsHeartbeat$);
+const heartbeatShared$ = withRetryAndShare(
+  'heartbeat',
+  Kraken.publicWsHeartbeat$,
+);
 
 /**
  * Subscribe to WebSocket heartbeat event
@@ -281,6 +319,7 @@ export function subscribeToBalances(
   getAuthToken: () => string | null,
 ): Observable<BalanceUpdate> {
   return withRetryAndShare(
+    'balances',
     sharedWsToken(getAuthToken).pipe(
       switchMap((token) =>
         Kraken.privateWsSubscription({ channel: 'balances' }, token),
@@ -304,6 +343,7 @@ export function subscribeToExecutions(
   getAuthToken: () => string | null,
 ): Observable<ExecutionsUpdate> {
   return withRetryAndShare(
+    'executions',
     sharedWsToken(getAuthToken).pipe(
       switchMap((token) =>
         Kraken.privateWsSubscription(

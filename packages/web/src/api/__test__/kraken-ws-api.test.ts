@@ -1,5 +1,6 @@
 import { concat, NEVER, of } from 'rxjs';
 import * as Kraken from 'ts-kraken';
+import { configureLogging, type LogRecord } from '@repo/commons';
 import { resetWsToken, subscribeToExecutions } from '../kraken-ws-api';
 
 // The Kraken WebSocket and the HTTP token endpoint are the network boundary
@@ -17,8 +18,11 @@ vi.mock('../auth-api', () => ({
 }));
 
 const subscribe = vi.mocked(Kraken.privateWsSubscription);
+let logged: LogRecord[] = [];
 
 beforeEach(() => {
+  logged = [];
+  configureLogging({ appenders: [(record) => logged.push(record)] });
   mockGetWsToken
     .mockResolvedValueOnce('ws-token-1')
     .mockResolvedValueOnce('ws-token-2');
@@ -28,6 +32,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  configureLogging({});
 });
 
 describe('subscribeToExecutions', () => {
@@ -77,6 +82,48 @@ describe('subscribeToExecutions', () => {
     expect(subscribe.mock.calls.map(([, token]) => token)).toEqual([
       'ws-token-1',
       'ws-token-2',
+    ]);
+  });
+
+  it('logsWarningPerFailedConnection_whileItKeepsRetrying', async () => {
+    const rejection = 'Method subscribe returned error: EGeneral:Unavailable';
+    subscribe
+      .mockRejectedValueOnce(rejection)
+      .mockRejectedValueOnce(rejection)
+      .mockResolvedValueOnce(NEVER);
+    mockGetWsToken.mockResolvedValueOnce('ws-token-3');
+
+    const subscription = subscribeToExecutions(() => 'auth-token').subscribe();
+    await vi.advanceTimersByTimeAsync(8000);
+    subscription.unsubscribe();
+
+    const warning = {
+      level: 'warn',
+      name: 'web:api:kraken-ws-api',
+      args: ['executions failed, reconnecting:', rejection],
+    };
+    expect(logged).toEqual([warning, warning]);
+  });
+
+  it('logsStreamActivity_atDebugLevel', async () => {
+    configureLogging({
+      level: 'debug',
+      appenders: [(record) => logged.push(record)],
+    });
+    subscribe
+      // First connection closes cleanly, the second stays open
+      .mockResolvedValueOnce(of('first') as never)
+      .mockResolvedValueOnce(NEVER);
+
+    const subscription = subscribeToExecutions(() => 'auth-token').subscribe();
+    await vi.advanceTimersByTimeAsync(5000);
+    subscription.unsubscribe();
+
+    expect(logged.map(({ level, args }) => [level, ...args])).toEqual([
+      ['debug', 'executions subscribing'],
+      ['debug', 'executions closed, reconnecting'],
+      ['debug', 'executions subscribing'],
+      ['debug', 'executions unsubscribed'],
     ]);
   });
 });

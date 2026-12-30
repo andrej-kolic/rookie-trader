@@ -1,6 +1,9 @@
 import React from 'react';
+import { getLogger } from '@repo/commons';
 import { LoginForm } from '../components/LoginForm';
 import { useAuth } from '../hooks/use-auth';
+
+const log = getLogger('web:containers:login-container');
 
 interface LoginContainerProps {
   isOpen: boolean;
@@ -18,9 +21,8 @@ export const LoginContainer: React.FC<LoginContainerProps> = ({
       await login(apiKey, apiSecret);
       onClose();
     } catch (err) {
-      // Error is already set in the store
-      // oxlint-disable-next-line no-console -- keeps the stack, which the store drops
-      console.error('Login failed:', err);
+      // The store already has the message to show; the log keeps the stack
+      log.error('Login failed:', err);
     }
   };
 

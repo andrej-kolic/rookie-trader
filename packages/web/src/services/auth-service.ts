@@ -6,10 +6,13 @@
  * Handles validation, error handling, and business rules.
  */
 
+import { getLogger } from '@repo/commons';
 import { AuthSession } from '../domain/AuthSession';
 import * as authApi from '../api/auth-api';
 import { useAuthStore } from '../state/auth-store';
 import { resetWsToken } from '../api/kraken-ws-api';
+
+const log = getLogger('web:services:auth-service');
 
 const AUTH_STORAGE_KEY = 'kraken_auth_session';
 
@@ -37,8 +40,7 @@ function loadSessionFromStorage(): AuthSession | null {
 
     return session;
   } catch (error) {
-    // oxlint-disable-next-line no-console -- the only trace of the failure
-    console.error('Failed to load session from storage:', error);
+    log.error('Failed to load session from storage:', error);
     localStorage.removeItem(AUTH_STORAGE_KEY);
     return null;
   }
@@ -52,8 +54,7 @@ function saveSessionToStorage(session: AuthSession): void {
   try {
     localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session.toJSON()));
   } catch (error) {
-    // oxlint-disable-next-line no-console -- the only trace of the failure
-    console.error('Failed to save session to storage:', error);
+    log.error('Failed to save session to storage:', error);
   }
 }
 
@@ -65,8 +66,7 @@ function removeSessionFromStorage(): void {
   try {
     localStorage.removeItem(AUTH_STORAGE_KEY);
   } catch (error) {
-    // oxlint-disable-next-line no-console -- the only trace of the failure
-    console.error('Failed to remove session from storage:', error);
+    log.error('Failed to remove session from storage:', error);
   }
 }
 
@@ -143,8 +143,7 @@ export async function logout(): Promise<void> {
     store.setSession(null);
     store.setLoading(false);
   } catch (error) {
-    // oxlint-disable-next-line no-console -- the only trace of the failure
-    console.error('Logout failed:', error);
+    log.error('Logout failed:', error);
 
     // Business rule: still clear local session on error
     resetWsToken();

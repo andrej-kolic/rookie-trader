@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { Subscription } from 'rxjs';
+import { getLogger } from '@repo/commons';
 import { subscribeToStatus } from '../api/kraken-ws-api';
 import { mapSystemStatus } from '../mappers/system-status-mapper';
 import { toError } from '../utils/error-utils';
 import { SystemStatus } from '../domain/SystemStatus';
+
+const log = getLogger('web:hooks:use-system-status');
 
 export interface SystemStatusState {
   status: SystemStatus | null;
@@ -57,8 +60,7 @@ export function useSystemStatus(): SystemStatusState {
         if (!isMounted) return;
 
         const streamError = toError(err);
-        // oxlint-disable-next-line no-console -- the only trace of the failure
-        console.error('System status error:', streamError);
+        log.error('System status error:', streamError);
         setError(streamError);
         setLoading(false);
       },

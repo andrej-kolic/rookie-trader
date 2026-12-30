@@ -719,6 +719,9 @@ importers:
 
   packages/web:
     dependencies:
+      '@repo/commons':
+        specifier: workspace:*
+        version: link:../commons
       '@repo/ui':
         specifier: workspace:*
         version: link:../ui

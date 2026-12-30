@@ -70,7 +70,7 @@ Placing and cancelling orders is not built yet.
 
 - **`browser-tools`**: CLI that checks the running page (`pnpm browser snapshot`, `validate`, `read`): [commands](packages/browser-tools/README.md).
 - **`browser-capture`**: CLI that records network requests, traces and load speed (`pnpm capture`): [commands](packages/browser-capture/README.md).
-- **`commons`**: Shared utility library (built with tsdown).
+- **`commons`**: The logger every package uses (built with tsdown).
 - **`dev-tools`**: Shared bundler settings, and the command that finds the running app's address.
 - **`@repo/ui`**: Shared React component library.
 - **`@repo/oxlint-config`**: Shared oxlint configurations.

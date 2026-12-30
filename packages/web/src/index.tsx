@@ -1,3 +1,5 @@
+// First, so modules that log while loading already use the configured levels.
+import './app/logging';
 import React, { useState } from 'react';
 import { useAuth } from './hooks/use-auth';
 import { useRoute } from './hooks/use-route';

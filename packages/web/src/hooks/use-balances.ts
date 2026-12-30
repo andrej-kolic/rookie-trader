@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
+import { getLogger } from '@repo/commons';
 import { subscribeToBalances } from '../api/kraken-ws-api';
 import { mapBalance } from '../mappers/balance-mapper';
 import { toError } from '../utils/error-utils';
 import type { Balance } from '../domain/Balance';
 import type { Subscription } from 'rxjs';
 import { useAuthStore } from '../state/auth-store';
+
+const log = getLogger('web:hooks:use-balances');
 
 export interface BalancesState {
   balances: Balance[];
@@ -71,8 +74,7 @@ export function useBalances(): BalancesState {
         },
         error: (err) => {
           if (!isMounted) return;
-          // oxlint-disable-next-line no-console -- the only trace of a failed stream
-          console.error('Balances subscription error:', err);
+          log.error('Balances subscription error:', err);
           setError(toError(err));
           setLoading(false);
         },

@@ -42,6 +42,7 @@ const webpackConfig = (
     customEnvVars: {
       BUNDLER: 'app-webpack',
       MODE: options.mode, // should be set to 'development' or 'production'
+      PROD: options.mode === 'production',
     },
   });
 

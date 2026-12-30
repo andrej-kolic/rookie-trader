@@ -27,7 +27,7 @@ export function loadEnvironmentVariables({
 }: {
   envDir: string;
   buildEnvironment: string;
-  customEnvVars?: Record<string, string>;
+  customEnvVars?: Record<string, string | boolean>;
   PREFIX?: string;
 }) {
   // load .env files

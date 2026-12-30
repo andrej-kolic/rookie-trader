@@ -24,7 +24,7 @@ Data flows from Kraken inward, then out to the UI. Each layer only imports the o
 
 Live data comes over Kraken's WebSocket v2 API through `ts-kraken`, as RxJS observables. The price chart is the exception: it polls Kraken's REST OHLC endpoint.
 
-- **Reconnects**: every subscription is wrapped by `withRetryAndShare` in `api/kraken-ws-api.ts`. It resubscribes 3 seconds after the socket fails or closes, and shares one socket subscription between components that ask for the same data.
+- **Reconnects**: every subscription is wrapped by `withRetryAndShare` in `api/kraken-ws-api.ts`. It resubscribes 3 seconds after the socket fails or closes, logs a warning for each failure (and each subscribe, close and unsubscribe at `debug` level), and shares one socket subscription between components that ask for the same data.
 - **Snapshot, then updates**: the order book, instruments and executions channels first send a full snapshot, then changes. Mappers apply changes to the last known state; for the order book, a quantity of 0 removes a price level.
 - **Pair switch**: hooks drop the old pair's data when the selected pair changes, so the page never shows one pair's book under another's name.
 
@@ -55,6 +55,14 @@ Kraken's private REST API sends no CORS headers, so a browser page cannot call i
 5. Private channels (`balances`, `executions`) then connect straight to Kraken's WebSocket with that token; WebSocket connections are not subject to CORS.
 
 Logout clears the stored token and cancels private subscriptions; there is no server-side session to end.
+
+## Logging
+
+Code in `packages/web` logs with a named logger from `@repo/commons`, never with `console`: `getLogger('web:api:kraken-ws-api').debug('ticker BTC/USD subscribing')` prints `[debug] [web:api:kraken-ws-api] ticker BTC/USD subscribing`. The name is `web:<folder>:<file>`.
+
+A dev server logs everything, a build only warnings and errors (`src/app/logging.ts`). To see more on the live site, run `localStorage.logLevels = 'web:api=debug'` in the browser console and reload. Chrome shows `debug` lines only with "Verbose" ticked in the console's level filter.
+
+Why: [T0039-logger-in-commons](template/decisions/T0039-logger-in-commons.md).
 
 ## Styling
 

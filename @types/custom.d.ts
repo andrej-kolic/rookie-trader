@@ -8,6 +8,8 @@ interface ImportMetaEnv {
   readonly MODE: string;
   readonly BUNDLER: string;
   readonly BUILD_ENVIRONMENT: string;
+  /** `true` in every build, `false` on a dev server */
+  readonly PROD: boolean;
 
   // client:
   readonly APP_REACT_TITLE: string;
@@ -18,7 +20,7 @@ interface ImportMetaEnv {
 
   readonly APP_REACT_KRAKEN_PROXY_URL: string;
 
-  readonly [key: string]: string;
+  readonly [key: string]: string | boolean;
 }
 
 interface ImportMeta {
