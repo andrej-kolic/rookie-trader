@@ -1,0 +1,13 @@
+{
+  "extends": "@repo/typescript-config/base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    // skipLibCheck also skips this package's own .d.ts files
+    "skipLibCheck": false,
+    "types": []
+  },
+  "include": ["*.ts"],
+  // It runs in Node and imports oxlint-config, which uses node:module, so
+  // tsconfig.node.json checks it with Node's types.
+  "exclude": ["oxlint.config.ts"]
+}

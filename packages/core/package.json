@@ -19,6 +19,7 @@
     "@tanstack/query-core": "catalog:",
     "rxjs": "catalog:",
     "ts-kraken": "catalog:",
+    "zod": "catalog:",
     "zustand": "catalog:"
   },
   "devDependencies": {

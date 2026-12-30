@@ -1,4 +1,8 @@
+import * as z from 'zod';
+import { readErrorMessage, readReply } from '../backend-reply';
 import { readJsonLines } from './json-lines';
+
+const countReplySchema = z.object({ count: z.number() });
 
 export interface TradeRow {
   time: string;
@@ -42,25 +46,6 @@ export type TradesQuery = TradesPeriod & {
   before?: TradePosition;
 };
 
-/**
- * Returns the reason the server gave:
- * `{"message":"Too many requests"}` → `Too many requests`
- */
-async function readErrorMessage(response: Response): Promise<string> {
-  const fallback = `The server answered with an error (${response.status}).`;
-  try {
-    const body: unknown = await response.json();
-    return typeof body === 'object' &&
-      body !== null &&
-      'message' in body &&
-      typeof body.message === 'string'
-      ? body.message
-      : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
 /** @throws when the server cannot be reached or answers with an error. */
 async function get(
   baseUrl: string,
@@ -94,16 +79,12 @@ export async function countTrades(
 ): Promise<number> {
   const query = new URLSearchParams({ market, from, to });
   const response = await get(baseUrl, '/trades/count', query, signal);
-  const body: unknown = await response.json();
-  if (
-    typeof body !== 'object' ||
-    body === null ||
-    !('count' in body) ||
-    typeof body.count !== 'number'
-  ) {
-    throw new Error('The server did not send the number of trades.');
-  }
-  return body.count;
+  const { count } = await readReply(
+    response,
+    countReplySchema,
+    'The server did not send the number of trades.',
+  );
+  return count;
 }
 
 /**

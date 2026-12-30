@@ -65,8 +65,13 @@ describe('restoreSession', () => {
     });
   });
 
-  it('staysSignedOutAndRemovesTheSession_whenItIsNotJson', () => {
-    const { items, store } = createStore({ [KEY]: '{"token":' });
+  it.each([
+    ['not JSON', '{"token":'],
+    ['without a token', '{"createdAt":1795168800000}'],
+    ['with an empty token', '{"token":"","createdAt":1795168800000}'],
+    ['without a time', '{"token":"saved-token"}'],
+  ])('staysSignedOutAndRemovesTheSession_whenItIs: %s', (_name, saved) => {
+    const { items, store } = createStore({ [KEY]: saved });
 
     store.getState().restoreSession();
 
@@ -116,7 +121,10 @@ describe('login', () => {
   it('keepsTheServersMessageAndThrows_whenTheKeyIsRejected', async () => {
     const { items, store } = createStore();
     fetchMock.mockResolvedValueOnce(
-      new Response('Invalid key', { status: 401 }),
+      Response.json(
+        { status: 'error', message: 'Invalid key' },
+        { status: 401 },
+      ),
     );
 
     await expect(store.getState().login('key', 'secret')).rejects.toThrow(
@@ -133,6 +141,41 @@ describe('login', () => {
     store.getState().clearError();
     expect(store.getState().error).toBeNull();
   });
+
+  it.each([
+    [
+      'an HTML error page',
+      new Response('<html>', { status: 502 }),
+      'The server answered with an error (502).',
+    ],
+    [
+      'a reply without a token',
+      Response.json({}),
+      'The server did not send a sign-in token.',
+    ],
+    [
+      'a reply that is not JSON',
+      new Response('<html>'),
+      'The server did not send a sign-in token.',
+    ],
+  ])(
+    'staysSignedOutAndSaysWhy_whenTheServerSends: %s',
+    async (_name, response, message) => {
+      const { items, store } = createStore();
+      fetchMock.mockResolvedValueOnce(response);
+
+      await expect(store.getState().login('key', 'secret')).rejects.toThrow(
+        message,
+      );
+
+      expect(store.getState()).toMatchObject({
+        isLoading: false,
+        isAuthenticated: false,
+        error: message,
+      });
+      expect(items.has(KEY)).toBe(false);
+    },
+  );
 
   it('signsIn_whenStorageIsBlocked', async () => {
     const store = createStoreWithBlockedStorage();

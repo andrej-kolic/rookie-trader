@@ -7,6 +7,7 @@ How the app is put together and why. For what each part of the page does, see [F
 - **`packages/core`** (`@repo/core`) holds everything that needs no React and no browser: Kraken's streams, backend calls, models and stores. It is plain TypeScript, so a mobile app or a CLI could use it too. A browser or Node API used in it fails `pnpm check:type` or `pnpm lint`. Why: [T0019-shared-core-package](template/decisions/T0019-shared-core-package.md).
 - **`packages/web`** (`@repo/web`) is the React app. Three thin apps (`apps/app-vite`, `apps/app-webpack`, `apps/app-esbuild`) bundle it with different tools.
 - **`packages/ui`** (`@repo/ui`) holds the presentational components, developed in Storybook (`apps/ui-storybook`). They take formatted strings as props and know nothing about Kraken.
+- **`packages/client-types`** (`@repo/client-types`) lists the environment variables a build accepts ([Environment variables](#environment-variables)).
 
 Data flows from Kraken through `core`, then `web`'s hooks, then `ui`.
 
@@ -40,6 +41,17 @@ Paths are relative to `packages/web/src/`.
 | `containers/` | Map models to `@repo/ui` props                                                                                     |
 | `pages/`      | The Trade and History pages                                                                                        |
 
+## Environment variables
+
+`APP_REACT_*` values come from `packages/web/.env*` or the shell, and are built into the JavaScript the browser downloads, so never put a secret in one. Every build and dev server first checks them against `packages/client-types/env-schema.ts`, and stops when one is missing, wrong or not in that file:
+
+```
+✖ must be a URL such as https://api.example.com
+  → at APP_REACT_KRAKEN_PROXY_URL
+```
+
+To add a variable, set it in the env file, then add it to `env-schema.ts`, to `packages/web/src/config/environment.ts`, and to `globalEnv` in `turbo.json`. After changing an env file, stop the dev server and start it again; pressing `r` in Vite keeps the old values. Why: [T0007-env-validated-at-build](template/decisions/T0007-env-validated-at-build.md).
+
 ## Live data
 
 Live data comes over Kraken's WebSocket v2 API through `ts-kraken`, as RxJS observables. The price chart is the exception: it polls Kraken's REST OHLC endpoint ([Requests](#requests)).
@@ -68,6 +80,8 @@ The candles and the total of past trades are plain requests, cached by [TanStack
 
 - **Candles** (`candleQueries.list`): the first request loads the newest 721 candles, and each refresh only the new ones. Refreshes stop while the browser tab is hidden, and one runs when it is shown again. If more than 721 candles were missed, the new ones replace the old ones, so the chart never has a hole.
 - **Total of past trades** (`tradeHistoryQueries.count`): requested once per market and period, because the stored days are over and the total never changes.
+
+The backend's replies to sign-in, `GET /ws-token` and `GET /trades/count`, and the session saved in the browser, are checked with Zod before they are used. A wrong reply shows an error such as "The server did not send a sign-in token.", and a wrong saved session is removed, so the user signs in again. Single trades and Kraken's messages are not checked: there are thousands of them, and a check on each may be slow.
 
 A failed request is retried three times, over about 7 seconds, before the page shows that it failed. The chart keeps showing the error until a request succeeds or the user presses Retry. While the browser is offline, requests wait for the connection instead of failing.
 

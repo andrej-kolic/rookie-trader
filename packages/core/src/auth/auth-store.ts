@@ -3,6 +3,7 @@
  * storage each app passes in.
  */
 
+import * as z from 'zod';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { getLogger } from '@repo/commons';
 
@@ -13,6 +14,11 @@ import { resetWsToken } from './ws-token';
 const log = getLogger('core:auth:auth-store');
 
 const AUTH_STORAGE_KEY = 'kraken_auth_session';
+
+const savedSessionSchema = z.object({
+  token: z.string().min(1),
+  createdAt: z.number(),
+});
 
 /** The part of the browser's `Storage` the session needs. */
 export interface AuthStorage {
@@ -73,9 +79,9 @@ export function createAuthStore({ baseUrl, getStorage }: AuthStoreOptions) {
       const stored = getStorage().getItem(AUTH_STORAGE_KEY);
       if (!stored) return null;
 
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- fromJSON rejects a session without a token
-      const data = JSON.parse(stored) as { token: string; createdAt: number };
-      const session = AuthSession.fromJSON(data);
+      const session = AuthSession.fromJSON(
+        savedSessionSchema.parse(JSON.parse(stored)),
+      );
       if (session?.isExpired()) {
         removeSavedSession();
         return null;

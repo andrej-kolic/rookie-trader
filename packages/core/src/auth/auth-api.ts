@@ -8,20 +8,21 @@
  * - Logout operations
  */
 
+import * as z from 'zod';
+import { readErrorMessage, readReply } from '../backend-reply';
+
 export interface LoginCredentials {
   apiKey: string;
   apiSecret: string;
 }
 
-export interface LoginResponse {
-  token: string;
-}
+const loginReplySchema = z.object({ token: z.string().min(1) });
 
-interface WsTokenResponse {
-  result: {
-    token: string;
-  };
-}
+export type LoginResponse = z.infer<typeof loginReplySchema>;
+
+const wsTokenReplySchema = z.object({
+  result: z.object({ token: z.string().min(1) }),
+});
 
 export class AuthServiceError extends Error {
   constructor(
@@ -56,13 +57,17 @@ export async function login(
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      throw new AuthServiceError(errorText || 'Login failed', response.status);
+      throw new AuthServiceError(
+        await readErrorMessage(response),
+        response.status,
+      );
     }
 
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- our own backend's reply
-    const loginResponse = (await response.json()) as LoginResponse;
-    return loginResponse;
+    return await readReply(
+      response,
+      loginReplySchema,
+      'The server did not send a sign-in token.',
+    );
   } catch (error) {
     if (error instanceof AuthServiceError) {
       throw error;
@@ -95,16 +100,18 @@ export async function getWsToken(
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
       throw new AuthServiceError(
-        errorText || 'Failed to fetch WebSocket token',
+        await readErrorMessage(response),
         response.status,
       );
     }
 
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- our own backend's reply
-    const data = (await response.json()) as WsTokenResponse;
-    return data.result.token;
+    const { result } = await readReply(
+      response,
+      wsTokenReplySchema,
+      'The server did not send a WebSocket token.',
+    );
+    return result.token;
   } catch (error) {
     if (error instanceof AuthServiceError) {
       throw error;
