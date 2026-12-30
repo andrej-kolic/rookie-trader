@@ -42,7 +42,7 @@ function mapTradingPair(id: string, dto: AssetPairDTO): TradingPair {
 /**
  * Maps multiple asset pairs from API response to domain models
  *
- * @deprecated Use `mapInstrumentPairs`, for pairs from `subscribeToInstrument`.
+ * @deprecated Use `watchTradingPairs`, which emits the pairs already mapped.
  * @param result The complete API response with all pairs
  * @returns Map of pair ID to TradingPair domain model
  */

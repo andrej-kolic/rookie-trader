@@ -1,12 +1,12 @@
 # Trading pairs
 
-`TradingPair` describes one Kraken market, such as BTC/USD: its precision, its smallest order and whether it can be traded now. `subscribeToInstrument` streams Kraken's markets, and `mapInstrumentPairs` turns them into a map from symbol to `TradingPair`.
+`TradingPair` describes one Kraken market, such as BTC/USD: its precision, its smallest order and whether it can be traded now. `watchTradingPairs` streams all of Kraken's markets as a map from symbol to `TradingPair`.
 
 ```typescript
-import { mapInstrumentPairs, subscribeToInstrument } from '@repo/core';
+import { watchTradingPairs } from '@repo/core';
 
-subscribeToInstrument().subscribe(({ data }) => {
-  const pair = mapInstrumentPairs(data.pairs).get('BTC/USD');
+watchTradingPairs().subscribe((pairs) => {
+  const pair = pairs.get('BTC/USD');
   if (!pair?.isTradeable()) return;
 
   pair.validateOrderSize(0.001); // { valid: true }
