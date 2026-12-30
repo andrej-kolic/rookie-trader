@@ -1,4 +1,4 @@
-import { concat, NEVER, of } from 'rxjs';
+import { concat, merge, NEVER, type Observable, of } from 'rxjs';
 import * as Kraken from 'ts-kraken';
 import { resetWsToken } from '../../auth/ws-token';
 import {
@@ -140,5 +140,47 @@ describe('watchExecutions', () => {
     await watch();
 
     expect(usedTokens()).toEqual(['ws-token-1', 'ws-token-2']);
+  });
+});
+
+describe('WebSocket token', () => {
+  const OTHER_AUTH = { ...AUTH, getAuthToken: () => 'other-auth-token' };
+
+  /** Opens the streams at once and closes them after they have connected. */
+  const watchTogether = async (...streams: Observable<unknown>[]) => {
+    streams.forEach(() => sendOnConnect());
+    const subscription = merge(...streams).subscribe();
+    await vi.advanceTimersByTimeAsync(1000);
+    subscription.unsubscribe();
+  };
+
+  it('isRequestedOnce_whenOneAccountsStreamsConnectTogether', async () => {
+    // The answer takes 50 ms, so the second stream asks while the first waits.
+    fetchMock.mockImplementation(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      return Response.json({
+        result: { token: `ws-token-${fetchMock.mock.calls.length}` },
+      });
+    });
+
+    await watchTogether(watchBalances(AUTH), watchExecutions(AUTH));
+
+    expect(usedTokens()).toEqual(['ws-token-1', 'ws-token-1']);
+  });
+
+  it('isTheAccountsOwn_whenTwoAccountsConnectTogether', async () => {
+    fetchMock.mockImplementation((_url, init) => {
+      const signIn = new Headers(init?.headers).get('Authorization');
+      return Promise.resolve(
+        Response.json({ result: { token: `ws-token for ${signIn}` } }),
+      );
+    });
+
+    await watchTogether(watchBalances(AUTH), watchBalances(OTHER_AUTH));
+
+    expect(usedTokens()).toEqual([
+      'ws-token for Bearer auth-token',
+      'ws-token for Bearer other-auth-token',
+    ]);
   });
 });
