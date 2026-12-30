@@ -34,7 +34,10 @@ let resize: (height: number) => void = () => undefined;
 
 beforeAll(() => {
   global.ResizeObserver = class {
-    constructor(private callback: ResizeObserverCallback) {}
+    private callback: ResizeObserverCallback;
+    constructor(callback: ResizeObserverCallback) {
+      this.callback = callback;
+    }
     observe() {
       resize = (height) => {
         this.callback(
