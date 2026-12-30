@@ -2,6 +2,8 @@ import { act, renderHook } from '@testing-library/react';
 import { type Observable, Subject } from 'rxjs';
 import { useStream } from '../use-stream';
 
+vi.mock('ts-kraken', () => import('../../../test/fake-kraken'));
+
 const renderStream = (initial: Observable<string> | null) =>
   renderHook(({ stream$ }) => useStream(stream$), {
     initialProps: { stream$: initial },

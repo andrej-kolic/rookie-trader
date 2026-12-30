@@ -13,6 +13,8 @@ import type { TradeHistoryFilter } from '@repo/core';
 import { MAX_TRADES } from '../../../hooks/use-trade-history';
 import { TradeHistoryContainer } from '..';
 
+vi.mock('ts-kraken', () => import('../../../../test/fake-kraken'));
+
 // The test browser has no layout, so scrolling reports no rows. The real table
 // is shown, and a test calls this function to report the rows on the screen
 // itself.

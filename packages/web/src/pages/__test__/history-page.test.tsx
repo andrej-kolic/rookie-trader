@@ -9,6 +9,8 @@ import {
 import { renderWithQueries } from '../../../test/render-with-queries';
 import { HistoryPage } from '../HistoryPage';
 
+vi.mock('ts-kraken', () => import('../../../test/fake-kraken'));
+
 beforeEach(clearRequests);
 
 function openPage(url: string) {

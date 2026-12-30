@@ -3,6 +3,8 @@ import { TradingPair } from '@repo/core';
 import { tradingStore } from '../../../stores/trading';
 import { useTradingPairUrlSync } from '../use-trading-pair-url-sync';
 
+vi.mock('ts-kraken', () => import('../../../../test/fake-kraken'));
+
 function createPair(base: string, quote: string) {
   return new TradingPair(
     `${base}/${quote}`,
