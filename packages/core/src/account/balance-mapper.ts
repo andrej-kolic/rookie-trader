@@ -1,14 +1,11 @@
 import type { PrivateWsTypes } from 'ts-kraken';
-import { Balance } from './balance';
+import type { Balance } from './balance';
 
 type BalanceDTO =
   PrivateWsTypes.PrivateSubscriptionUpdate<'balances'>['data'][0];
 
-/**
- * Maps Kraken WebSocket balance DTO to Balance domain model
- * @param dto Raw balance data from WebSocket update
- * @returns Balance domain model instance
- */
-export function mapBalance(dto: BalanceDTO): Balance {
-  return new Balance(dto.asset, dto.balance);
-}
+/** Turns a balance of a Kraken message into the model. */
+export const mapBalance = (dto: BalanceDTO): Balance => ({
+  asset: dto.asset,
+  balance: dto.balance,
+});

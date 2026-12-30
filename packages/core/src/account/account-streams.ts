@@ -10,7 +10,7 @@ import type { Trade } from './trade';
 
 /**
  * Emits all balances of the signed-in account each time one of them changes:
- * `[Balance('BTC', 1.5), Balance('USD', 200)]`.
+ * `[{ asset: 'BTC', balance: 1.5 }, { asset: 'USD', balance: 200 }]`.
  */
 export function watchBalances(auth: AccountAuth): Observable<Balance[]> {
   return withReconnect(
@@ -60,9 +60,7 @@ export function watchExecutions(auth: AccountAuth): Observable<Executions> {
       scan(applyExecutions, EMPTY_EXECUTIONS),
       map(({ orders, trades }) => {
         const openOrders = [...orders.values()];
-        openOrders.sort(
-          (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
-        );
+        openOrders.sort((a, b) => b.createdAt - a.createdAt);
         return { openOrders, trades: [...trades] };
       }),
     ),

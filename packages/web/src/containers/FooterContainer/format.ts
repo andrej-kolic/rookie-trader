@@ -15,6 +15,7 @@ export function formatAmount(value: number): string {
   return amountFormat.format(value);
 }
 
-export function formatTime(value: Date): string {
+/** Formats a time in milliseconds since 1970: `Sep 28, 10:00:00 AM` */
+export function formatTime(value: number): string {
   return timeFormat.format(value);
 }

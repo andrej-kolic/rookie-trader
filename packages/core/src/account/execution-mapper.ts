@@ -1,6 +1,6 @@
 import type { PrivateWsTypes } from 'ts-kraken';
-import { Order } from './order';
-import { Trade } from './trade';
+import { isOpen, type Order, withChanges } from './order';
+import type { Trade } from './trade';
 
 // Update reports carry only the fields that changed, whatever the type says
 type ExecutionDTO = Partial<
@@ -22,6 +22,9 @@ export const EMPTY_EXECUTIONS: ExecutionsState = {
 /** Most fills kept in memory; matches the size of Kraken's trade snapshot */
 export const MAX_TRADES = 50;
 
+const getTime = ({ timestamp }: ExecutionDTO) =>
+  timestamp ? Date.parse(timestamp) : Date.now();
+
 function mapOrder(dto: ExecutionDTO): Order | null {
   if (
     !dto.order_id ||
@@ -33,17 +36,17 @@ function mapOrder(dto: ExecutionDTO): Order | null {
   ) {
     return null;
   }
-  return new Order(
-    dto.order_id,
-    dto.symbol,
-    dto.side,
-    dto.order_type,
-    dto.limit_price ?? null,
-    dto.order_qty,
-    dto.cum_qty ?? 0,
-    dto.order_status,
-    new Date(dto.timestamp ?? Date.now()),
-  );
+  return {
+    id: dto.order_id,
+    symbol: dto.symbol,
+    side: dto.side,
+    type: dto.order_type,
+    limitPrice: dto.limit_price ?? null,
+    quantity: dto.order_qty,
+    filled: dto.cum_qty ?? 0,
+    status: dto.order_status,
+    createdAt: getTime(dto),
+  };
 }
 
 function mapTrade(dto: ExecutionDTO): Trade | null {
@@ -58,17 +61,17 @@ function mapTrade(dto: ExecutionDTO): Trade | null {
     return null;
   }
   const fee = dto.fees?.[0];
-  return new Trade(
-    dto.exec_id,
-    dto.order_id,
-    dto.symbol,
-    dto.side,
-    dto.last_price,
-    dto.last_qty,
-    dto.cost ?? dto.last_price * dto.last_qty,
-    fee ? { asset: fee.asset, amount: fee.qty } : null,
-    new Date(dto.timestamp ?? Date.now()),
-  );
+  return {
+    id: dto.exec_id,
+    orderId: dto.order_id,
+    symbol: dto.symbol,
+    side: dto.side,
+    price: dto.last_price,
+    quantity: dto.last_qty,
+    cost: dto.cost ?? dto.last_price * dto.last_qty,
+    fee: fee ? { asset: fee.asset, amount: fee.qty } : null,
+    time: getTime(dto),
+  };
 }
 
 /**
@@ -95,7 +98,7 @@ export function applyExecutions(
     if (!dto.order_id) continue;
     const existing = orders.get(dto.order_id);
     const order = existing
-      ? existing.withChanges({
+      ? withChanges(existing, {
           // Amend reports carry a new price or quantity
           limitPrice: dto.limit_price,
           quantity: dto.order_qty,
@@ -106,7 +109,7 @@ export function applyExecutions(
         ? null
         : mapOrder(dto);
 
-    if (order?.isOpen()) {
+    if (order && isOpen(order)) {
       orders.set(order.id, order);
     } else {
       orders.delete(dto.order_id);
@@ -120,7 +123,7 @@ export function applyExecutions(
     ...newTrades.filter((trade) => !seen.has(trade.id)),
     ...state.trades,
   ];
-  trades.sort((a, b) => b.time.getTime() - a.time.getTime());
+  trades.sort((a, b) => b.time - a.time);
 
   return { orders, trades: trades.slice(0, MAX_TRADES) };
 }

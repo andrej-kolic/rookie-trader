@@ -1,5 +1,5 @@
 export type OrderSide = 'buy' | 'sell';
-export type OrderStatus =
+type OrderStatus =
   | 'pending_new'
   | 'new'
   | 'partially_filled'
@@ -13,48 +13,41 @@ const OPEN_STATUSES: ReadonlySet<OrderStatus> = new Set([
   'partially_filled',
 ]);
 
-/**
- * Order Domain Model
- * An order placed on the account, as last reported by the executions feed
- */
-export class Order {
-  constructor(
-    public readonly id: string,
-    public readonly symbol: string,
-    public readonly side: OrderSide,
-    public readonly type: string,
-    /** Null for order types without a limit price, e.g. market */
-    public readonly limitPrice: number | null,
-    public readonly quantity: number,
-    public readonly filled: number,
-    public readonly status: OrderStatus,
-    public readonly createdAt: Date,
-  ) {}
-
-  /** Still on the book: not filled, cancelled or expired */
-  isOpen(): boolean {
-    return OPEN_STATUSES.has(this.status);
-  }
-
-  /**
-   * Copy with the fields a later execution report changed, e.g. a fill or an
-   * amend
-   */
-  withChanges(
-    changes: Partial<
-      Pick<Order, 'limitPrice' | 'quantity' | 'filled' | 'status'>
-    >,
-  ): Order {
-    return new Order(
-      this.id,
-      this.symbol,
-      this.side,
-      this.type,
-      changes.limitPrice ?? this.limitPrice,
-      changes.quantity ?? this.quantity,
-      changes.filled ?? this.filled,
-      changes.status ?? this.status,
-      this.createdAt,
-    );
-  }
+/** An order placed on the account, as Kraken last reported it. */
+export interface Order {
+  readonly id: string;
+  /** `BTC/USD` */
+  readonly symbol: string;
+  readonly side: OrderSide;
+  /** `limit`, `market` or another of Kraken's order types. */
+  readonly type: string;
+  /** `null` for order types without a limit price, such as `market`. */
+  readonly limitPrice: number | null;
+  readonly quantity: number;
+  /** How much of `quantity` has been bought or sold so far. */
+  readonly filled: number;
+  readonly status: OrderStatus;
+  /** In milliseconds since 1970. */
+  readonly createdAt: number;
 }
+
+/** Tells whether the order still waits: not filled, cancelled or expired. */
+export const isOpen = (order: Order) => OPEN_STATUSES.has(order.status);
+
+/**
+ * Returns a copy of the order with the fields a later report changed, such as
+ * `{ filled: 0.5, limitPrice: undefined }`. A field that is `undefined` was not
+ * in the report and keeps its value.
+ */
+export const withChanges = (
+  order: Order,
+  changes: Partial<
+    Pick<Order, 'limitPrice' | 'quantity' | 'filled' | 'status'>
+  >,
+): Order => ({
+  ...order,
+  limitPrice: changes.limitPrice ?? order.limitPrice,
+  quantity: changes.quantity ?? order.quantity,
+  filled: changes.filled ?? order.filled,
+  status: changes.status ?? order.status,
+});
