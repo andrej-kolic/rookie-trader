@@ -63,6 +63,18 @@ describe('candleQueries.list', () => {
     ]);
   });
 
+  it('keepsTheSameList_whenRefreshBringsNothingNew', async () => {
+    const cachedCandles = () => client.getQueryData(query.queryKey);
+    answerOnce([1 * MINUTE, 2 * MINUTE]);
+    await load();
+    const first = cachedCandles();
+    answerOnce([1 * MINUTE, 2 * MINUTE]);
+    await load();
+
+    expect(first).toHaveLength(2);
+    expect(cachedCandles()).toBe(first);
+  });
+
   it('dropsOldCandles_whenRefreshStartsAfterTheyEnd', async () => {
     answerOnce([1 * MINUTE, 2 * MINUTE], 100);
     await load();

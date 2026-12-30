@@ -1,5 +1,5 @@
 import type { PublicRestTypes } from 'ts-kraken';
-import { Candle } from './candle';
+import type { Candle } from './candle';
 
 type OHLCEntry = [
   time: number,
@@ -12,28 +12,16 @@ type OHLCEntry = [
   count: number,
 ];
 
-/**
- * Maps single OHLC array entry to Candle domain model
- */
-function mapCandle(entry: OHLCEntry): Candle {
-  return new Candle(
-    entry[0], // timestamp
-    parseFloat(entry[1]), // open
-    parseFloat(entry[2]), // high
-    parseFloat(entry[3]), // low
-    parseFloat(entry[4]), // close
-    parseFloat(entry[5]), // vwap
-    parseFloat(entry[6]), // volume
-    entry[7], // trade count
-  );
-}
-
-/**
- * Maps array of OHLC entries to Candle domain models
- */
-function mapCandles(entries: OHLCEntry[]): Candle[] {
-  return entries.map(mapCandle);
-}
+const mapCandle = (entry: OHLCEntry): Candle => ({
+  timestamp: entry[0],
+  open: parseFloat(entry[1]),
+  high: parseFloat(entry[2]),
+  low: parseFloat(entry[3]),
+  close: parseFloat(entry[4]),
+  vwap: parseFloat(entry[5]),
+  volume: parseFloat(entry[6]),
+  tradeCount: entry[7],
+});
 
 /**
  * Returns the candles of Kraken's answer, oldest first. The last one is still
@@ -54,7 +42,7 @@ export function mapOHLCResponse(
     pairKey as keyof typeof result
   ] as unknown as OHLCEntry[];
 
-  return Array.isArray(entries) ? mapCandles(entries) : [];
+  return Array.isArray(entries) ? entries.map(mapCandle) : [];
 }
 
 /**

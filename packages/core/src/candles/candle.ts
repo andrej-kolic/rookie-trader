@@ -1,232 +1,217 @@
+/** The trades of one period, such as an hour, as one bar of the price chart. */
+export interface Candle {
+  /** When the period starts, in seconds since 1970, as Kraken sends it. */
+  readonly timestamp: number;
+  readonly open: number;
+  readonly high: number;
+  readonly low: number;
+  readonly close: number;
+  /** The average price, weighted by volume. */
+  readonly vwap: number;
+  readonly volume: number;
+  readonly tradeCount: number;
+}
+
+/** Returns the candle as the price chart takes it, with `time` in seconds. */
+export const toChartData = (candle: Candle) => ({
+  time: candle.timestamp,
+  open: candle.open,
+  high: candle.high,
+  low: candle.low,
+  close: candle.close,
+});
+
+/** Returns the candle's volume as the price chart takes it. */
+export const toVolumeData = (candle: Candle) => ({
+  time: candle.timestamp,
+  value: candle.volume,
+});
+
 /**
- * Candle (OHLC) Domain Model
- * Represents a single candlestick/OHLC bar for price chart analysis
+ * Returns the distance between open and close, the thick part of the bar.
+ *
+ * @unused No client analyzes candles yet.
  */
-export class Candle {
-  constructor(
-    public readonly timestamp: number, // Unix seconds
-    public readonly open: number,
-    public readonly high: number,
-    public readonly low: number,
-    public readonly close: number,
-    public readonly vwap: number, // Volume weighted average price
-    public readonly volume: number,
-    public readonly tradeCount: number,
-  ) {}
+export const getBodySize = (candle: Candle) =>
+  Math.abs(candle.close - candle.open);
 
-  /**
-   * Get candle body size (distance between open and close)
-   */
-  getBodySize(): number {
-    return Math.abs(this.close - this.open);
-  }
+/**
+ * Returns the length of the thin line above the body.
+ *
+ * @unused No client analyzes candles yet.
+ */
+export const getUpperWickSize = (candle: Candle) =>
+  candle.high - Math.max(candle.open, candle.close);
 
-  /**
-   * Get upper wick size
-   */
-  getUpperWickSize(): number {
-    return this.high - Math.max(this.open, this.close);
-  }
+/**
+ * Returns the length of the thin line below the body.
+ *
+ * @unused No client analyzes candles yet.
+ */
+export const getLowerWickSize = (candle: Candle) =>
+  Math.min(candle.open, candle.close) - candle.low;
 
-  /**
-   * Get lower wick size
-   */
-  getLowerWickSize(): number {
-    return Math.min(this.open, this.close) - this.low;
-  }
+/**
+ * Returns the distance between the highest and the lowest price.
+ *
+ * @unused No client analyzes candles yet.
+ */
+export const getRange = (candle: Candle) => candle.high - candle.low;
 
-  /**
-   * Get total candle range (high to low)
-   */
-  getRange(): number {
-    return this.high - this.low;
-  }
+/**
+ * Tells whether the price rose.
+ *
+ * @unused No client analyzes candles yet.
+ */
+export const isBullish = (candle: Candle) => candle.close > candle.open;
 
-  /**
-   * Check if candle is bullish (close > open)
-   */
-  isBullish(): boolean {
-    return this.close > this.open;
-  }
+/**
+ * Tells whether the price fell.
+ *
+ * @unused No client analyzes candles yet.
+ */
+export const isBearish = (candle: Candle) => candle.close < candle.open;
 
-  /**
-   * Check if candle is bearish (close < open)
-   */
-  isBearish(): boolean {
-    return this.close < this.open;
-  }
+/**
+ * Tells whether the price ended almost where it started: the body is less than
+ * 0.1% of the range. Traders read it as indecision.
+ *
+ * @unused No client analyzes candles yet.
+ */
+export function isDoji(candle: Candle) {
+  const range = getRange(candle);
+  return range === 0 || getBodySize(candle) / range < 0.001;
+}
 
-  /**
-   * Check if candle is doji (open ≈ close, within 0.1% tolerance)
-   * Indicates market indecision
-   */
-  isDoji(): boolean {
-    const range = this.getRange();
-    if (range === 0) return true;
-    const bodyRatio = this.getBodySize() / range;
-    return bodyRatio < 0.001;
-  }
+/**
+ * Tells whether the lower line is at least twice the body and the upper one at
+ * most as long as the body. Traders read it as a possible end of a fall.
+ *
+ * @unused No client analyzes candles yet.
+ */
+export function isHammer(candle: Candle) {
+  const body = getBodySize(candle);
+  if (body === 0) return false;
+  return (
+    getLowerWickSize(candle) >= body * 2 && getUpperWickSize(candle) <= body
+  );
+}
 
-  /**
-   * Check if candle is a hammer pattern
-   * Long lower wick (2x body), small/no upper wick, potential bottom reversal
-   */
-  isHammer(): boolean {
-    const body = this.getBodySize();
-    const lowerWick = this.getLowerWickSize();
-    const upperWick = this.getUpperWickSize();
+/**
+ * Tells whether the upper line is at least twice the body and the lower one at
+ * most as long as the body. Traders read it as a possible end of a rise.
+ *
+ * @unused No client analyzes candles yet.
+ */
+export function isShootingStar(candle: Candle) {
+  const body = getBodySize(candle);
+  if (body === 0) return false;
+  return (
+    getUpperWickSize(candle) >= body * 2 && getLowerWickSize(candle) <= body
+  );
+}
 
-    // Avoid division by zero for doji
-    if (body === 0) return false;
+/**
+ * Tells whether the candle's body covers the whole body of the previous candle,
+ * and only one of the two rose.
+ *
+ * @unused No client analyzes candles yet.
+ */
+export function isEngulfing(candle: Candle, previous: Candle) {
+  if (isBullish(candle) === isBullish(previous)) return false;
+  return (
+    Math.max(candle.open, candle.close) >=
+      Math.max(previous.open, previous.close) &&
+    Math.min(candle.open, candle.close) <=
+      Math.min(previous.open, previous.close)
+  );
+}
 
-    // Lower wick should be at least 2x the body
-    // Upper wick should be small (less than or equal to body)
-    return lowerWick >= body * 2 && upperWick <= body;
-  }
+/**
+ * Tells whether the last price is above the average price.
+ *
+ * @unused No client shows the average price yet.
+ */
+export const isPriceAboveVWAP = (candle: Candle) => candle.close > candle.vwap;
 
-  /**
-   * Check if candle is a shooting star pattern
-   * Long upper wick (2x body), small/no lower wick, potential top reversal
-   */
-  isShootingStar(): boolean {
-    const body = this.getBodySize();
-    const lowerWick = this.getLowerWickSize();
-    const upperWick = this.getUpperWickSize();
+/**
+ * Tells whether the last price is below the average price.
+ *
+ * @unused No client shows the average price yet.
+ */
+export const isPriceBelowVWAP = (candle: Candle) => candle.close < candle.vwap;
 
-    // Avoid division by zero for doji
-    if (body === 0) return false;
+/**
+ * Returns how far the last price is from the average price, in percent. It is
+ * negative below the average.
+ *
+ * @unused No client shows the average price yet.
+ */
+export const getVWAPDeviation = (candle: Candle) =>
+  ((candle.close - candle.vwap) / candle.vwap) * 100;
 
-    // Upper wick should be at least 2x the body
-    // Lower wick should be small (less than or equal to body)
-    return upperWick >= body * 2 && lowerWick <= body;
-  }
+/**
+ * Formats the day the period starts: `12/3/2023`
+ *
+ * @unused The price chart formats times itself.
+ */
+export const formatDate = (candle: Candle, locale = 'en-US') =>
+  new Date(candle.timestamp * 1000).toLocaleDateString(locale);
 
-  /**
-   * Check if this candle engulfs the previous candle
-   * Body completely contains previous candle's body
-   */
-  isEngulfing(previous: Candle): boolean {
-    const thisBullish = this.isBullish();
-    const prevBullish = previous.isBullish();
+/**
+ * Formats the time the period starts: `12:00:00 PM`
+ *
+ * @unused The price chart formats times itself.
+ */
+export const formatTime = (candle: Candle, locale = 'en-US') =>
+  new Date(candle.timestamp * 1000).toLocaleTimeString(locale);
 
-    // Must be opposite direction
-    if (thisBullish === prevBullish) return false;
+/**
+ * Formats the day and time the period starts: `12/3/2023, 12:00:00 PM`
+ *
+ * @unused The price chart formats times itself.
+ */
+export const formatDateTime = (candle: Candle, locale = 'en-US') =>
+  new Date(candle.timestamp * 1000).toLocaleString(locale);
 
-    const thisBodyTop = Math.max(this.open, this.close);
-    const thisBodyBottom = Math.min(this.open, this.close);
-    const prevBodyTop = Math.max(previous.open, previous.close);
-    const prevBodyBottom = Math.min(previous.open, previous.close);
+/**
+ * Formats a price: `50000.123456` with 2 decimals → `50000.12`
+ *
+ * @unused The price chart formats prices itself.
+ */
+export const formatPrice = (price: number, decimals: number) =>
+  price.toFixed(decimals);
 
-    // This candle's body must completely engulf previous candle's body
-    return thisBodyTop >= prevBodyTop && thisBodyBottom <= prevBodyBottom;
-  }
+/**
+ * Formats the volume: `125.567` → `125.57`
+ *
+ * @unused The price chart formats the volume itself.
+ */
+export const formatVolume = (candle: Candle, decimals = 2) =>
+  candle.volume.toFixed(decimals);
 
-  /**
-   * Check if price closed above VWAP
-   */
-  isPriceAboveVWAP(): boolean {
-    return this.close > this.vwap;
-  }
+/**
+ * Formats the average price: `50300.123456` with 2 decimals → `50300.12`
+ *
+ * @unused No client shows the average price yet.
+ */
+export const formatVWAP = (candle: Candle, decimals: number) =>
+  candle.vwap.toFixed(decimals);
 
-  /**
-   * Check if price closed below VWAP
-   */
-  isPriceBelowVWAP(): boolean {
-    return this.close < this.vwap;
-  }
+/**
+ * Returns the change from open to close, in percent.
+ *
+ * @unused No client shows a candle's change yet.
+ */
+export const getChangePercentage = (candle: Candle) =>
+  ((candle.close - candle.open) / candle.open) * 100;
 
-  /**
-   * Get VWAP deviation percentage
-   * Positive = price above VWAP, Negative = price below VWAP
-   */
-  getVWAPDeviation(): number {
-    return ((this.close - this.vwap) / this.vwap) * 100;
-  }
-
-  /**
-   * Format timestamp as date string
-   */
-  formatDate(locale = 'en-US'): string {
-    return new Date(this.timestamp * 1000).toLocaleDateString(locale);
-  }
-
-  /**
-   * Format timestamp as time string
-   */
-  formatTime(locale = 'en-US'): string {
-    return new Date(this.timestamp * 1000).toLocaleTimeString(locale);
-  }
-
-  /**
-   * Format timestamp as full datetime
-   */
-  formatDateTime(locale = 'en-US'): string {
-    return new Date(this.timestamp * 1000).toLocaleString(locale);
-  }
-
-  /**
-   * Format price with specified decimals
-   */
-  formatPrice(price: number, decimals: number): string {
-    return price.toFixed(decimals);
-  }
-
-  /**
-   * Format volume
-   */
-  formatVolume(decimals = 2): string {
-    return this.volume.toFixed(decimals);
-  }
-
-  /**
-   * Format VWAP with specified decimals
-   */
-  formatVWAP(decimals: number): string {
-    return this.vwap.toFixed(decimals);
-  }
-
-  /**
-   * Get change percentage from open to close
-   */
-  getChangePercentage(): number {
-    return ((this.close - this.open) / this.open) * 100;
-  }
-
-  /**
-   * Format change percentage
-   */
-  formatChangePercentage(): string {
-    const change = this.getChangePercentage();
-    return `${change >= 0 ? '+' : ''}${change.toFixed(2)}%`;
-  }
-
-  /**
-   * Convert to lightweight-charts candlestick format
-   */
-  toChartData(): {
-    time: number;
-    open: number;
-    high: number;
-    low: number;
-    close: number;
-  } {
-    return {
-      time: this.timestamp,
-      open: this.open,
-      high: this.high,
-      low: this.low,
-      close: this.close,
-    };
-  }
-
-  /**
-   * Convert volume for volume series in chart. The chart colours each bar by
-   * its candle's direction, using the theme's rise/fall colours.
-   */
-  toVolumeData(): { time: number; value: number } {
-    return {
-      time: this.timestamp,
-      value: this.volume,
-    };
-  }
+/**
+ * Formats the change from open to close: `+2.00%` or `-1.50%`
+ *
+ * @unused No client shows a candle's change yet.
+ */
+export function formatChangePercentage(candle: Candle) {
+  const change = getChangePercentage(candle);
+  return `${change >= 0 ? '+' : ''}${change.toFixed(2)}%`;
 }

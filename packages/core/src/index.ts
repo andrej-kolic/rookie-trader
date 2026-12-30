@@ -15,7 +15,7 @@ export { watchBalances, watchExecutions } from './account/account-streams';
 export { createAuthStore, type AuthState } from './auth/auth-store';
 export type { AccountAuth } from './auth/ws-token';
 
-export type { Candle } from './candles/candle';
+export { type Candle, toChartData, toVolumeData } from './candles/candle';
 export type { OHLCInterval } from './candles/candle-api';
 export { candleQueries } from './candles/queries';
 

@@ -2,7 +2,7 @@ import { useState, useCallback, useMemo } from 'react';
 import { PriceChart } from '@repo/ui';
 import { useOHLC } from '../../hooks/use-ohlc';
 import { useTradingStore } from '../../stores/trading';
-import type { OHLCInterval } from '@repo/core';
+import { type OHLCInterval, toChartData, toVolumeData } from '@repo/core';
 
 export function PriceChartContainer() {
   const selectedPair = useTradingStore((state) => state.selectedPair);
@@ -18,15 +18,8 @@ export function PriceChartContainer() {
     setInterval(newInterval);
   }, []);
 
-  // Convert domain models to chart data format
-  const chartCandles = useMemo(
-    () => candles.map((candle) => candle.toChartData()),
-    [candles],
-  );
-  const volumeData = useMemo(
-    () => candles.map((candle) => candle.toVolumeData()),
-    [candles],
-  );
+  const chartCandles = useMemo(() => candles.map(toChartData), [candles]);
+  const volumeData = useMemo(() => candles.map(toVolumeData), [candles]);
 
   // Always render the same component to prevent unmount/remount flickering
   return (
