@@ -179,6 +179,24 @@ describe('useOHLC', () => {
     },
   );
 
+  it('keepsError_whenOfflineRefreshWaits_andNothingWasEverLoaded', async () => {
+    const pass = stopClock();
+    onTestFinished(() => {
+      onlineManager.setOnline(true);
+    });
+    const { result } = renderOHLC('XBTUSD', 1);
+    pending.at(-1)?.reject(new Error('Broken'));
+    await pass(0);
+
+    act(() => {
+      onlineManager.setOnline(false);
+    });
+    await pass(15_000);
+
+    expect(pending).toHaveLength(1);
+    expect(result.current.error?.message).toBe('Broken');
+  });
+
   it('stopsRefreshingWhileTabIsHidden_andCatchesUpWhenShown', async () => {
     const pass = stopClock();
     onTestFinished(() => {

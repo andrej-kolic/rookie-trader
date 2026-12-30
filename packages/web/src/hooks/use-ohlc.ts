@@ -12,8 +12,8 @@ const NO_CANDLES: Candle[] = [];
  * - `candles` still holds the old interval's candles while a new interval
  *   loads, but never another pair's. While the browser is offline nothing
  *   loads, so the old interval's candles are dropped.
- * - `error` stays while a timed refresh runs, until one succeeds. Calling
- *   `refetch` removes it at once.
+ * - `error` stays while a timed refresh runs or waits for the network, until
+ *   one succeeds. Calling `refetch` removes it at once.
  */
 export function useOHLC({
   pair,
@@ -43,6 +43,7 @@ export function useOHLC({
   const [lastResult, setLastResult] = useState({ requestId, error });
   if (
     !isFetching &&
+    !isPaused &&
     (lastResult.requestId !== requestId || lastResult.error !== error)
   ) {
     setLastResult({ requestId, error });
