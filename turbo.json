@@ -41,10 +41,17 @@
     "check:type": {
       "dependsOn": ["^build", "^check:type"]
     },
+    "check:page-split": {
+      "dependsOn": ["build"]
+    },
     "test:watch": {
       "cache": false
     },
     "clear:output": {
+      "cache": false,
+      "dependsOn": ["clear:dist"]
+    },
+    "clear:dist": {
       "cache": false
     }
   }

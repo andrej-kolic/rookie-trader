@@ -50,9 +50,11 @@ export {
   HISTORY_LAST_DAY,
   HISTORY_MARKETS,
   isTimeInPeriod,
+  isHistoryMarket,
   parseTradeHistoryFilter,
   type HistoryMarket,
   type HistoryPeriod,
+  type TradeHistorySearch,
   type TradeHistoryFilter,
 } from './trade-history/trade-history-filter';
 export {

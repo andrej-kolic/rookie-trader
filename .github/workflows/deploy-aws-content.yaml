@@ -18,9 +18,9 @@ on:
         default: default
         options:
           - default
-          - app-vite
-          - app-webpack
-          - app-esbuild
+          - web-vite
+          - web-rspack
+          - web-esbuild
       environment:
         description: 'Deployment environment'
         required: true
@@ -75,6 +75,7 @@ jobs:
           check-dependencies: 'false'
           check-unused: 'false'
           check-format: 'false'
+          check-route-tree: 'false'
           run-lint: 'false'
           run-tests: 'false'
 

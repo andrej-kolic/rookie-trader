@@ -81,7 +81,7 @@ function portFromUrl(url: string): string {
  * localhost URLs.
  * Throws if the file is missing or ports are invalid.
  *
- * @param appDirName e.g. app-vite, ui-storybook
+ * @param appDirName e.g. web-vite, ui-storybook
  */
 export function loadAppEndpoints(
   appDirName: string,

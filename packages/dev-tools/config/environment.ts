@@ -1,12 +1,33 @@
 import dotenvFlow from 'dotenv-flow';
 import util from 'util';
 import { z } from 'zod';
-import { environmentSchema } from '@repo/client-types/env-schema';
+import {
+  environmentSchema,
+  type EnvironmentVariables,
+} from '@repo/client-types/env-schema';
 
 const debuglog = util.debuglog('dev-tools');
 
 // The schema only knows variables that start with this.
 const PREFIX = 'APP_REACT';
+
+/**
+ * `BUILD_ENVIRONMENT`, which names the env files a build loads: `staging`
+ * loads `.env.staging`.
+ *
+ * @throws Error saying where to set it when it is unset or empty
+ */
+export function readBuildEnvironment() {
+  const value = process.env.BUILD_ENVIRONMENT;
+  if (!value) {
+    throw new Error(
+      'BUILD_ENVIRONMENT environment variable is not set. ' +
+        'If you are running locally, edit .env file and run task from project root. ' +
+        'IF on CI/CD, set the variable in your pipeline.',
+    );
+  }
+  return value;
+}
 
 /**
  * Load variables from .env files and process.env. Meant to be used in bundlers.
@@ -74,4 +95,25 @@ export function loadEnvironmentVariables({
   }
 
   return result.data;
+}
+
+/**
+ * Bundler `define` entries that replace each `import.meta.env.<KEY>` in the
+ * schema with its value at build time.
+ * A key without a value becomes `undefined`, so the minifier drops code that an
+ * `if` on it guards.
+ * Works as Vite `define`, Rspack `DefinePlugin` and esbuild `define`.
+ */
+export function defineEnvironmentVariables(
+  environmentVariables: Readonly<EnvironmentVariables>,
+) {
+  return Object.fromEntries(
+    environmentSchema.keyof().options.map((key) => {
+      const value = environmentVariables[key];
+      return [
+        `import.meta.env.${key}`,
+        value === undefined ? 'undefined' : JSON.stringify(value),
+      ];
+    }),
+  );
 }

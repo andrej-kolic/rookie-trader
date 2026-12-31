@@ -10,9 +10,9 @@ on:
         default: default
         options:
           - default
-          - app-vite
-          - app-webpack
-          - app-esbuild
+          - web-vite
+          - web-rspack
+          - web-esbuild
 
       environment:
         type: choice
@@ -63,6 +63,7 @@ jobs:
           check-dependencies: 'false'
           check-unused: 'false'
           check-format: 'false'
+          check-route-tree: 'false'
           check-type: 'false'
           run-lint: 'false'
           run-tests: 'false'

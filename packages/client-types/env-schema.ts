@@ -7,7 +7,7 @@ import { z } from 'zod';
  */
 export const environmentSchema = z.strictObject({
   BUILD_ENVIRONMENT: z.enum(['development', 'staging', 'production']),
-  BUNDLER: z.enum(['app-vite', 'app-webpack', 'app-esbuild']),
+  BUNDLER: z.enum(['web-vite', 'web-rspack', 'web-esbuild']),
   MODE: z.string().min(1),
   // This is true in a build and false on a dev server.
   PROD: z.boolean(),

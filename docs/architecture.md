@@ -5,7 +5,7 @@ How the app is put together and why. For what each part of the page does, see [F
 ## Packages
 
 - **`packages/core`** (`@repo/core`) holds everything that needs no React and no browser: Kraken's streams, backend calls, models and stores. It is plain TypeScript, so a mobile app or a CLI could use it too. A browser or Node API used in it fails `pnpm check:type` or `pnpm lint`. Why: [T0019-shared-core-package](template/decisions/T0019-shared-core-package.md).
-- **`packages/web`** (`@repo/web`) is the React app. Three thin apps (`apps/app-vite`, `apps/app-webpack`, `apps/app-esbuild`) bundle it with different tools.
+- **`packages/web`** (`@repo/web`) is the React app. Three thin apps (`apps/web-vite`, `apps/web-rspack`, `apps/web-esbuild`) bundle it with different tools.
 - **`packages/ui`** (`@repo/ui`) holds the presentational components, developed in Storybook (`apps/ui-storybook`). They take formatted strings as props and know nothing about Kraken.
 - **`packages/client-types`** (`@repo/client-types`) lists the environment variables a build accepts ([Environment variables](#environment-variables)).
 
@@ -33,13 +33,20 @@ A `…-mapper.ts` file turns Kraken's or the backend's data into these models. W
 
 Paths are relative to `packages/web/src/`.
 
-| Folder        | What it holds                                                                                                      |
-| ------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `config/`     | Values set when the app is built, such as the backend's URL                                                        |
-| `stores/`     | The app's one instance of each `core` store, and the hook that reads it. The sign-in store saves to `localStorage` |
-| `hooks/`      | Read `core`'s streams and requests for React components; return models plus `loading` and `error`                  |
-| `containers/` | Map models to `@repo/ui` props                                                                                     |
-| `pages/`      | The Trade and History pages                                                                                        |
+| Folder        | What it holds                                                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `routes/`     | One file per address ([Pages](#pages))                                                                                                                        |
+| `pages/`      | The Trade and History pages, each put together from features                                                                                                  |
+| `features/`   | One folder per feature, named as in `core`: hooks that read `core`'s streams and requests, and `…Container` components that turn models into `@repo/ui` props |
+| `app/`        | The router, how a pair is written in an address, and the log levels                                                                                           |
+| `components/` | What every page shows: the header, sign-in, system status, and the "not found" and error screens                                                              |
+| `hooks/`      | Hooks that several features or every page use, such as `useStream` and `useAuth`                                                                              |
+| `stores/`     | The app's one instance of each `core` store, and the hook that reads it. The sign-in store saves to `localStorage`                                            |
+| `config/`     | Values set when the app is built, such as the backend's URL                                                                                                   |
+
+`pnpm lint` fails when a feature imports another feature or a page, a page imports another page, or shared code (every folder except `routes/`, `pages/` and `features/`) imports a feature or a page. Why: [T0042-pages-built-from-feature-parts](template/decisions/T0042-pages-built-from-feature-parts.md).
+
+`packages/web/polyfills/` holds small stand-ins for the Node modules that `ts-kraken` imports and the browser doesn't have, such as `ws`. `packages/web/src/tooling.ts` lists them, and all three bundlers use that list.
 
 ## Environment variables
 
@@ -74,7 +81,7 @@ const { data, loading, error } = useStream(
 
 ## Requests
 
-The candles and the total of past trades are plain requests, cached by [TanStack Query](https://tanstack.com/query/latest). Each is defined once in `core`, in its feature's `queries.ts`: what to request, how often, and the key it is cached under. Any client can use the definition; `web` reads it with `useQuery` in `hooks/`. Why: [T0037-query-definitions-in-core](template/decisions/T0037-query-definitions-in-core.md).
+The candles and the total of past trades are plain requests, cached by [TanStack Query](https://tanstack.com/query/latest). Each is defined once in `core`, in its feature's `queries.ts`: what to request, how often, and the key it is cached under. Any client can use the definition; `web` reads it with `useQuery` in the feature's folder. Why: [T0037-query-definitions-in-core](template/decisions/T0037-query-definitions-in-core.md).
 
 - **Candles** (`candleQueries.list`): the first request loads the newest 721 candles, and each refresh only the new ones. Refreshes stop while the browser tab is hidden, and one runs when it is shown again. If more than 721 candles were missed, the new ones replace the old ones, so the chart never has a hole.
 - **Total of past trades** (`tradeHistoryQueries.count`): requested once per market and period, because the stored days are over and the total never changes.
@@ -97,7 +104,7 @@ The total in the period comes from a separate request, `GET /trades/count` ([Req
 
 ## Performance limits
 
-The order book can send many updates per second. Every update is merged into the book, but `watchOrderBook` emits it at most twice per second, unless the client passes another `intervalMs`; 0 emits every update. The price chart keeps at most 1,000 candles (`MAX_CANDLES` in `core`'s `candles/candle-mapper.ts`). `createTradeHistory` updates its state at most ten times per second while trades arrive, unless the client passes another `intervalMs`, and the History table draws only the rows on the screen. It has no limit on the number of trades unless the client passes `maxTrades`; `web` passes 500,000 (`MAX_TRADES` in `hooks/use-trade-history.ts`), because browsers limit the height of a scrolling area.
+The order book can send many updates per second. Every update is merged into the book, but `watchOrderBook` emits it at most twice per second, unless the client passes another `intervalMs`; 0 emits every update. The price chart keeps at most 1,000 candles (`MAX_CANDLES` in `core`'s `candles/candle-mapper.ts`). `createTradeHistory` updates its state at most ten times per second while trades arrive, unless the client passes another `intervalMs`, and the History table draws only the rows on the screen. It has no limit on the number of trades unless the client passes `maxTrades`; `web` passes 500,000 (`MAX_TRADES` in `features/trade-history/use-trade-history.ts`), because browsers limit the height of a scrolling area.
 
 When you measure memory on the History page, turn off the React Developer Tools extension or use an Incognito window. The extension keeps every row the table has removed, so DOM nodes grow past a million while scrolling. Without it they fall back to about 1,000.
 
@@ -127,6 +134,18 @@ Tailwind v4, with theme colours defined as CSS tokens and component variants wri
 
 ## Pages
 
-`WebApp` shows one of the components in `web`'s `pages/`, chosen by `web`'s `hooks/use-route.ts` from the part of the URL after `#`: `#/history` opens History, anything else opens Trade. Leaving Trade closes its subscriptions.
+Pages are [TanStack Router](https://tanstack.com/router) files in `packages/web/src/routes/`; how to add one: [Add a route](template/routing.md).
 
-The page name comes after `#` because the site is hosted as plain files. There is no file for an address such as `/history`, so reloading it would show the 404 page.
+| Address    | File          | What it opens                                                |
+| ---------- | ------------- | ------------------------------------------------------------ |
+| `/`        | `index.tsx`   | No page: redirects to the pair opened last, or to `/BTC-USD` |
+| `/BTC-USD` | `$pair.tsx`   | Trade. Leaving it closes its subscriptions                   |
+| `/history` | `history.tsx` | History, with its filter after `?`                           |
+
+- **The address decides which pair is open.** Picking a market changes the address. The Trade page then puts the pair in the store of the selected pair, which the order book, chart and ticker read. `BTC/USD` is written `BTC-USD`, because a `/` would start a new part of the address.
+- **The pair opened last is remembered per tab**, in `sessionStorage` (`rookie-trader-last-pair`). The Trade link on History and `/` lead to it, also after a reload.
+- **Old links still work.** `/` redirects links from before the pages had addresses: `/?pair=BTC/USD` to `/BTC-USD`, and `/#/history?market=BTC/USD` to `/history?market=BTC/USD`.
+- **Each page loads in its own file**, so opening Trade does not download History. `pnpm check:page-split` builds all three apps and fails when a page ends up in the files that load first. It finds the pages by their [test IDs](test-ids.md).
+- **The web server must send `index.html` for an address without a file**, or reloading `/history` shows a 404 page. The dev and preview servers do.
+
+Why: [T0015-file-based-routing](template/decisions/T0015-file-based-routing.md).

@@ -6,7 +6,7 @@ Live Kraken market data and your Kraken account in one browser page, built as a 
 
 ## 📖 Overview
 
-Pick a market to see its live ticker, order book and candlestick chart. Sign in with a Kraken API key to see your balances, open orders and recent trades. The same app is built with Vite, Webpack and ESBuild, and its UI components are developed in Storybook.
+Pick a market to see its live ticker, order book and candlestick chart. Sign in with a Kraken API key to see your balances, open orders and recent trades. The same app is built with Vite, Rspack and esbuild, and its UI components are developed in Storybook.
 
 Placing and cancelling orders is not built yet.
 
@@ -20,7 +20,7 @@ Placing and cancelling orders is not built yet.
 - **Languages**: 100% [TypeScript](https://www.typescriptlang.org/).
 - **Frontend**: React.
 - **Component Development**: [Storybook](https://storybook.js.org/) for UI component development and testing.
-- **Bundlers**: Vite, Webpack, and ESBuild (demonstrating multiple build strategies).
+- **Bundlers**: Vite, Rspack, and esbuild (demonstrating multiple build strategies).
 - **Infrastructure**: AWS (CloudFormation) and Netlify.
 
 ## 🛠 Prerequisites
@@ -54,16 +54,16 @@ Placing and cancelling orders is not built yet.
    To start a specific app (e.g., using vite):
 
    ```bash
-   BUNDLER=app-vite pnpm dev:app
+   BUNDLER=web-vite pnpm dev:app
    ```
 
 ## 📂 Project Structure
 
 ### Apps
 
-- **`app-esbuild`**: Main application bundled with ESBuild.
-- **`app-vite`**: Main application bundled with Vite.
-- **`app-webpack`**: Main application bundled with Webpack.
+- **`web-esbuild`**: Main application bundled with esbuild.
+- **`web-vite`**: Main application bundled with Vite.
+- **`web-rspack`**: Main application bundled with Rspack.
 - **`ui-storybook`**: Storybook development environment for the UI library.
 
 ### Packages
@@ -73,7 +73,7 @@ Placing and cancelling orders is not built yet.
 - **`client-types`**: The list of `APP_REACT_*` variables a build accepts, and their types.
 - **`commons`**: The logger every package uses (built with tsdown).
 - **`core`**: Everything that needs no React or browser: Kraken's streams, backend calls, models and stores.
-- **`dev-tools`**: Shared bundler settings, and the command that finds the running app's address.
+- **`dev-tools`**: Loads and checks the environment variables for the bundlers, and finds the running app's address.
 - **`@repo/ui`**: Shared React component library.
 - **`@repo/oxlint-config`**: Shared oxlint configurations.
 - **`@repo/typescript-config`**: Shared TypeScript configurations.
@@ -89,7 +89,7 @@ Placing and cancelling orders is not built yet.
 ### Development
 
 - `pnpm dev`: Start all applications in development mode.
-- `pnpm dev:app`: Start a specific app (requires `BUNDLER` env var, e.g., `BUNDLER=app-vite pnpm dev:app`).
+- `pnpm dev:app`: Start a specific app (requires `BUNDLER` env var, e.g., `BUNDLER=web-vite pnpm dev:app`).
 - `pnpm dev:ui`: Start Storybook development server.
 
 ### Preview
@@ -127,6 +127,7 @@ Placing and cancelling orders is not built yet.
 
 ### Quality Checks
 
+- `pnpm check:page-split`: Build the three apps and check that each page loads in its own file.
 - `pnpm quality-checks`: Run every check below, plus dependency versions, format, types, lint and tests.
 - `pnpm check:unused`: Find unused files, dependencies and exports with Knip.
 - `pnpm check:links`: Find broken links between Markdown files, except in `docs/template/`.

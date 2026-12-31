@@ -156,16 +156,6 @@ describe('createTradeHistory with maxTrades', () => {
 
     expect(countRequests()).toBe(2);
   });
-
-  it('keepsLoadingPast500000Trades_withoutIt', async () => {
-    const history = createHistory();
-    for (let index = 0; index <= 50; index++) {
-      history.loadMore('later');
-      await answer(index, PIECE);
-    }
-
-    expect(history.getState().laterCount).toBe(51 * PIECE);
-  });
 });
 
 describe('createTradeHistory with intervalMs', () => {

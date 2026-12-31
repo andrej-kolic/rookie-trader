@@ -1,15 +1,31 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from '@tanstack/react-router';
 import userEvent from '@testing-library/user-event';
 import { Header } from '..';
 
 // The status indicator in the header subscribes to the Kraken WebSocket
 vi.mock('ts-kraken', () => import('../../../../test/fake-kraken'));
 
-function renderAuthenticatedHeader() {
-  render(
+/** The links in the header need a router around it. */
+async function renderInRouter(content: React.ReactNode) {
+  const router = createRouter({
+    routeTree: createRootRoute({ component: () => content }),
+    history: createMemoryHistory(),
+  });
+  render(<RouterProvider router={router} />);
+  await screen.findByText('Outside');
+}
+
+async function renderAuthenticatedHeader() {
+  await renderInRouter(
     <div>
-      <Header title="Rookie" page="trade" isAuthenticated />
+      <Header title="Rookie" isAuthenticated />
       <p>Outside</p>
     </div>,
   );
@@ -19,7 +35,7 @@ function renderAuthenticatedHeader() {
 describe('Header disconnect menu', () => {
   it('closesMenu_whenClickedOutside', async () => {
     const user = userEvent.setup();
-    await user.click(renderAuthenticatedHeader());
+    await user.click(await renderAuthenticatedHeader());
     expect(screen.getByRole('button', { name: 'Disconnect' })).toBeTruthy();
 
     await user.click(screen.getByText('Outside'));
@@ -29,7 +45,7 @@ describe('Header disconnect menu', () => {
 
   it('keepsMenuOpen_whenClickedInsideMenu', async () => {
     const user = userEvent.setup();
-    await user.click(renderAuthenticatedHeader());
+    await user.click(await renderAuthenticatedHeader());
 
     await user.click(screen.getByText('✓ Connected to Kraken'));
 
@@ -38,7 +54,7 @@ describe('Header disconnect menu', () => {
 
   it('closesMenu_whenToggleClickedAgain', async () => {
     const user = userEvent.setup();
-    const toggle = renderAuthenticatedHeader();
+    const toggle = await renderAuthenticatedHeader();
     await user.click(toggle);
 
     await user.click(toggle);
@@ -48,7 +64,7 @@ describe('Header disconnect menu', () => {
 
   it('closesMenu_whenEscapePressed', async () => {
     const user = userEvent.setup();
-    await user.click(renderAuthenticatedHeader());
+    await user.click(await renderAuthenticatedHeader());
 
     await user.keyboard('{Escape}');
 
@@ -57,10 +73,10 @@ describe('Header disconnect menu', () => {
 });
 
 describe('Header keyboard shortcuts popup', () => {
-  function renderHeader() {
-    render(
+  async function renderHeader() {
+    await renderInRouter(
       <div>
-        <Header title="Rookie" page="trade" />
+        <Header title="Rookie" />
         <p>Outside</p>
       </div>,
     );
@@ -70,7 +86,7 @@ describe('Header keyboard shortcuts popup', () => {
   it('listsShortcuts_whenHelpButtonClicked', async () => {
     const user = userEvent.setup();
 
-    await user.click(renderHeader());
+    await user.click(await renderHeader());
 
     expect(
       screen.getByRole('heading', { name: 'Keyboard shortcuts' }),
@@ -80,7 +96,7 @@ describe('Header keyboard shortcuts popup', () => {
 
   it('closesPopup_whenClickedOutside', async () => {
     const user = userEvent.setup();
-    await user.click(renderHeader());
+    await user.click(await renderHeader());
 
     await user.click(screen.getByText('Outside'));
 
@@ -91,24 +107,12 @@ describe('Header keyboard shortcuts popup', () => {
 
   it('closesPopup_whenEscapePressed', async () => {
     const user = userEvent.setup();
-    await user.click(renderHeader());
+    await user.click(await renderHeader());
 
     await user.keyboard('{Escape}');
 
     expect(
       screen.queryByRole('heading', { name: 'Keyboard shortcuts' }),
     ).toBeNull();
-  });
-});
-
-describe('Header page links', () => {
-  it('marksOnlyTheOpenPageAsCurrent_andLinksToBoth', () => {
-    render(<Header title="Rookie" page="history" />);
-
-    const link = (name: string) => screen.getByRole('link', { name });
-    expect(link('History').getAttribute('aria-current')).toBe('page');
-    expect(link('Trade').getAttribute('aria-current')).toBeNull();
-    expect(link('History').getAttribute('href')).toBe('#/history');
-    expect(link('Trade').getAttribute('href')).toBe('#/');
   });
 });
