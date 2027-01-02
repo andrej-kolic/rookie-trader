@@ -1,4 +1,4 @@
-import { useRouter, type ErrorComponentProps } from '@tanstack/react-router';
+import type { ErrorComponentProps } from '@tanstack/react-router';
 import { Button } from '@repo/ui';
 import { getEnvironmentVariables } from '../../config/environment';
 
@@ -13,11 +13,11 @@ const focusOnMount = (node: HTMLElement | null) => node?.focus();
 
 /**
  * The router's error screen: shown in place of a page that threw or whose file
- * did not load, while the header stays. "Try again" loads the page again.
+ * did not load, while the header stays. "Try again" reloads the whole app,
+ * because after a deploy a page's old file may be gone, and only the new
+ * `index.html` has the name of the new one.
  */
 export function RouteError({ error }: ErrorComponentProps) {
-  const router = useRouter();
-
   return (
     <main
       className="flex flex-col items-center justify-center gap-4"
@@ -33,7 +33,7 @@ export function RouteError({ error }: ErrorComponentProps) {
           {error instanceof Error ? error.message : String(error)}
         </pre>
       )}
-      <Button onClick={() => void router.invalidate()}>Try again</Button>
+      <Button onClick={() => window.location.reload()}>Try again</Button>
     </main>
   );
 }
