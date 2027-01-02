@@ -25,7 +25,7 @@ export default {
     },
     'infra/netlify': {
       // Run by tools/deploy-netlify.sh, which knip can't follow.
-      ignoreDependencies: ['netlify-cli'],
+      entry: ['tools/deploy-to-netlify.ts'],
     },
     'packages/core': {
       // Kept with their @deprecated functions; nothing imports the files.

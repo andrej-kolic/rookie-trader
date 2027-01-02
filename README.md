@@ -73,7 +73,8 @@ Placing and cancelling orders is not built yet.
 - **`client-types`**: The list of `APP_REACT_*` variables a build accepts, and their types.
 - **`commons`**: The logger every package uses (built with tsdown).
 - **`core`**: Everything that needs no React or browser: Kraken's streams, backend calls, models and stores.
-- **`dev-tools`**: Loads and checks the environment variables for the bundlers, and finds the running app's address.
+- **`dev-tools`**: Loads and checks the environment variables for the bundlers, checks their builds, and finds the running app's address.
+- **`e2e`**: Playwright tests that open a build of the app in a browser, on fake data.
 - **`@repo/ui`**: Shared React component library.
 - **`@repo/oxlint-config`**: Shared oxlint configurations.
 - **`@repo/typescript-config`**: Shared TypeScript configurations.
@@ -117,6 +118,7 @@ Placing and cancelling orders is not built yet.
 
 - `pnpm test`: Run all tests.
 - `pnpm test:watch`: Run tests in watch mode.
+- `pnpm e2e`: Build the app set by `BUNDLER`, open it in a browser and run the E2E tests. First run `pnpm --filter @repo/e2e install:browsers` once: [details](docs/template/e2e.md).
 
 ### Dependencies Management
 
@@ -128,6 +130,8 @@ Placing and cancelling orders is not built yet.
 ### Quality Checks
 
 - `pnpm check:page-split`: Build the three apps and check that each page loads in its own file.
+- `pnpm check:size`: Build the three apps and check their size limits.
+- `pnpm check:env-guards`: Build the three apps and check that switched-off code, such as error reporting, is not in them.
 - `pnpm quality-checks`: Run every check below, plus dependency versions, format, types, lint and tests.
 - `pnpm check:unused`: Find unused files, dependencies and exports with Knip.
 - `pnpm check:links`: Find broken links between Markdown files, except in `docs/template/`.

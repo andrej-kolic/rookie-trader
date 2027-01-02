@@ -14,6 +14,7 @@ const BUILD_DIR = 'dist';
 const environmentVariables = loadEnvironmentVariables({
   envDir: webEnvDir,
   buildEnvironment,
+  devServer: false,
   customEnvVars: {
     BUNDLER: 'web-esbuild',
     // The build environment, as in Vite (--mode); esbuild has no modes of its
@@ -36,6 +37,9 @@ const buildResult = await esbuild.build({
   assetNames: 'assets/[name]-[hash]',
   chunkNames: 'assets/[name]-[hash]',
   minify: true,
+  // .map files without a sourceMappingURL comment: the deploy uploads them to
+  // Sentry and deletes them.
+  sourcemap: 'external',
   define: {
     ...defineEnvironmentVariables(environmentVariables),
     // esbuild otherwise picks React's development build whenever minify is off.

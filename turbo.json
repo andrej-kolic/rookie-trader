@@ -5,6 +5,7 @@
     "TARGET_URL",
     "BUNDLER",
     "BUILD_ENVIRONMENT",
+    "BUILD_PROFILE",
     "CI",
     "NODE_ENV",
     "NODE_DEBUG",
@@ -14,7 +15,12 @@
     "APP_REACT_ENV_FILE_ROOT",
     "APP_REACT_ENV_FILE_STAGING",
     "APP_REACT_ENV_FILE_STAGING_LOCAL",
-    "APP_REACT_KRAKEN_PROXY_URL"
+    "APP_REACT_KRAKEN_PROXY_URL",
+    "APP_REACT_VERSION",
+    "APP_REACT_GUARD_ON",
+    "APP_REACT_GUARD_OFF",
+    "APP_REACT_SENTRY_DSN",
+    "APP_REACT_SENTRY_TRACES_SAMPLE_RATE"
   ],
   "globalPassThroughEnv": ["AWS_SECRET_KEY", "GITHUB_TOKEN"],
 
@@ -40,6 +46,12 @@
     },
     "check:type": {
       "dependsOn": ["^build", "^check:type"]
+    },
+    "check:size": {
+      "dependsOn": ["build"]
+    },
+    "check:env-guards": {
+      "dependsOn": ["build"]
     },
     "check:page-split": {
       "dependsOn": ["build"]

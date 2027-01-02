@@ -51,8 +51,17 @@ catalog:
   # Validation
   zod: 4.6.7
 
+  # Bundle size limits
+  size-limit: 14.3.0
+  '@size-limit/file': 14.3.0
+
   # Browser capture
   playwright-core: 1.66.1
+  # Only e2e uses it, but it must match playwright-core.
+  '@playwright/test': 1.66.1
+
+  # Mocked backend and Kraken (@repo/core, @repo/web, @repo/e2e)
+  msw: 3.0.12
 
   # Testing
   vitest: 5.1.2
@@ -68,7 +77,6 @@ allowBuilds:
   '@parcel/watcher': true
   core-js-pure: false
   esbuild: true
-  netlify-cli: false
   node-jq: true
   sharp: true
   tldjs: false

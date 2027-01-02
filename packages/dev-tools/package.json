@@ -7,11 +7,14 @@
   "exports": {
     "./config/app-port": "./config/app-port.ts",
     "./config/environment": "./config/environment.ts",
-    "./config/package-dir": "./config/package-dir.ts"
+    "./config/package-dir": "./config/package-dir.ts",
+    "./config/size-limit": "./config/size-limit.ts"
   },
   "bin": {
     "dev-tools-app-target": "./bin/app-target.js",
-    "dev-tools-check-page-split": "./bin/check-page-split.js"
+    "dev-tools-check-env-guards": "./bin/check-env-guards.js",
+    "dev-tools-check-page-split": "./bin/check-page-split.js",
+    "dev-tools-sentry-sourcemaps": "./bin/sentry-sourcemaps.js"
   },
   "scripts": {
     "lint": "oxlint --type-aware",
@@ -28,10 +31,12 @@
     "@repo/typescript-config": "workspace:*",
     "@types/node": "catalog:",
     "dotenv-flow": "4.1.0",
+    "size-limit": "catalog:",
     "vitest": "catalog:",
     "zod": "catalog:"
   },
   "dependencies": {
+    "sentry": "4.9.0",
     "tsx": "catalog:"
   }
 }

@@ -1,7 +1,7 @@
 # Code checks that need no build: workflow files and their security, format, lint, types, unused code,
 # dependencies, unit tests, and the dependency review on PRs.
 #
-# The builds run in build-auto.yaml.
+# The builds and their browser tests run in verify-build.yml.
 
 name: 'Verify: Code'
 

@@ -22,6 +22,7 @@ jobs:
     permissions:
       id-token: write
       contents: read
+      actions: read # oidc.sh reads the repo's OIDC sub claim prefix
     if: github.event.inputs.confirm_setup == 'true'
     steps:
       - name: Log Environment
@@ -30,14 +31,14 @@ jobs:
           echo ""
           echo "GITHUB_EVENT_NAME: $GITHUB_EVENT_NAME"
           echo "GITHUB_REF: $GITHUB_REF"
-          echo "github.head_ref: ${{ github.head_ref }}"
+          echo "GITHUB_HEAD_REF: $GITHUB_HEAD_REF"
           echo ""
 
       - name: Checkout code
-        uses: actions/checkout@v5
+        uses: actions/checkout@v6
 
       - name: Configure AWS credentials (Admin access required for OIDC setup)
-        uses: aws-actions/configure-aws-credentials@v5
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           # Note: For initial OIDC setup, you need to use AWS access keys with admin permissions
           # After setup is complete, you can use the OIDC role for subsequent deployments
@@ -46,6 +47,8 @@ jobs:
           aws-region: ${{ env.AWS_DEFAULT_REGION }}
 
       - name: Setup GitHub OIDC Provider and Role
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: ./scripts/oidc.sh
 
   warn-if-not-confirmed:
