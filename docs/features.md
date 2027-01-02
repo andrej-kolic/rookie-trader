@@ -2,7 +2,7 @@
 
 What each part of the page shows and where its data comes from. For how the code is organized, see [Architecture](architecture.md).
 
-The header links to two pages: **Trade**, which opens first, and **History**.
+The header links to two pages: **Trade**, which opens first, and **History**. An address that matches no page shows "Page not found".
 
 ## Trade
 
@@ -24,7 +24,7 @@ Placing and cancelling orders is not built yet.
 In the bar under the header, left of the ticker (above it on phones). Lists every pair Kraken reports as tradeable, with a leverage badge (for example `5x`) on pairs that allow margin.
 
 - Tabs: **Favorites**, **All**, **Spot**, **Margin**. Favorites are saved in the browser.
-- The selected pair is kept in the URL as `?pair=BTC/USD`, so links and Back work. With no pair in the URL, or an unknown one, the app opens BTC/USD.
+- The selected pair is the address of the page, such as `/BTC-USD`, so links and Back work. With no pair in the address, the app opens the pair opened last in this tab, or BTC/USD. With an unknown one, it opens BTC/USD. Old links with `?pair=BTC/USD` still work.
 
 | Key     | Action                   |
 | ------- | ------------------------ |
@@ -48,7 +48,8 @@ Left panel. Asks on top, the spread (absolute and percent) in the middle, bids b
 Right panel. Candlesticks with a volume histogram underneath, from Kraken's REST OHLC endpoint.
 
 - Intervals: 1m, 5m, 15m, 1h, 4h, 1d, 1w.
-- Refreshes every quarter of the candle length, between 10 seconds and 5 minutes. Refreshes fetch only new candles.
+- Refreshes every quarter of the candle length, between 10 seconds and 5 minutes. Refreshes fetch only new candles. They stop while the browser tab is hidden, and the chart catches up when you return.
+- A failed request is retried three times, over about 7 seconds, before the chart shows the error.
 - Opens on the most recent 100 candles; scroll or zoom for older ones.
 
 ## System status
@@ -84,9 +85,9 @@ The trades of a market and period, oldest first. They come from the `rookie-api`
 
 - Markets: BTC/USD, ETH/USD and SOL/USD.
 - Period: any days from 1 January to 30 September 2026, in UTC. Both the first and the last day are included. A new period loads half a second after the last change, so a half-typed day loads nothing.
-- The choice is kept in the URL, such as `#/history?market=BTC/USD&from=2026-03-01&to=2026-03-31`, so links, reload and Back work. Without a valid period, the page opens the whole period at noon on 30 September, with earlier trades above and later ones below. Without a valid market, it opens the pair selected on the Trade page, or BTC/USD when History does not have that pair.
+- The choice is kept in the URL, such as `/history?market=BTC/USD&from=2026-03-01&to=2026-03-31`, so links, reload and Back work. Old links that start with `/#/history` still work. Without a valid period, the page opens the whole period at noon on 30 September, with earlier trades above and later ones below. Without a valid market, it opens BTC/USD. The link in the header opens the pair selected on the Trade page, when History has that pair.
 - Columns: row number, Side, Price, Amount, Type, Time (UTC).
-- The line above the table shows three figures: **Loaded**, **Total** (in the period) and **Latency** (from the request to the first trade received), such as `20,000`, `17,358,731` and `0.45 s`. They stay in place while trades load: only the numbers change, and a spinner next to the loaded number turns. A grey bar stands for a figure that has not arrived, and `–` for one that failed. The total loads separately. A jump or a new market or period measures the time again. At the right, the line says when all trades are loaded, or that 500,000 is reached.
+- The line above the table shows three figures: **Loaded**, **Total** (in the period) and **Latency** (from the request to the first trade received), such as `20,000`, `17,358,731` and `0.45 s`. They stay in place while trades load: only the numbers change. A grey bar stands for a figure that has not arrived, and `–` for one that failed. The total loads separately, and is requested three more times if it fails. A jump or a new market or period measures the time again. At the right, the line says “Loading…” while more trades arrive, when all trades are loaded, or that 500,000 is reached.
 - The first request after a quiet period can take over 20 seconds, because the database has to wake up. The page says so after 3 seconds.
 - If loading breaks off, the trades that arrived stay and **Retry** loads only the missing ones, and the total if it failed too.
 - The list stops at 500,000 trades. To see others, jump to another time.

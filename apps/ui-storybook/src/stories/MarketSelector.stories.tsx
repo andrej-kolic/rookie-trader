@@ -219,7 +219,7 @@ export const SingleMarket: Story = {
 
     return (
       <MarketSelector
-        items={[sampleMarkets[0]]}
+        items={sampleMarkets.slice(0, 1)}
         selectedId={selectedId}
         onSelect={setSelectedId}
         favorites={favorites}
@@ -300,8 +300,9 @@ export const OnlyMarginMarkets: Story = {
   args: {} as MarketSelectorProps,
   render: () => {
     const marginMarkets = sampleMarkets.filter((m) => m.isMarginable);
-    const [selectedId, setSelectedId] = useState(marginMarkets[0].id);
-    const [favorites, setFavorites] = useState<string[]>([marginMarkets[0].id]);
+    const firstId = marginMarkets[0]?.id ?? '';
+    const [selectedId, setSelectedId] = useState(firstId);
+    const [favorites, setFavorites] = useState<string[]>([firstId]);
 
     return (
       <MarketSelector
@@ -326,7 +327,7 @@ export const OnlySpotMarkets: Story = {
   args: {} as MarketSelectorProps,
   render: () => {
     const spotMarkets = sampleMarkets.filter((m) => !m.isMarginable);
-    const [selectedId, setSelectedId] = useState(spotMarkets[0].id);
+    const [selectedId, setSelectedId] = useState(spotMarkets[0]?.id ?? '');
     const [favorites, setFavorites] = useState<string[]>([]);
 
     return (

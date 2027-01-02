@@ -1,7 +1,11 @@
 import { defineConfig } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
+import browserslistToEsbuild from 'browserslist-to-esbuild';
 
 export default defineConfig({
   plugins: [tailwindcss()],
-  // publicDir: appCorePublic
+  build: {
+    target: browserslistToEsbuild(),
+  },
+  // publicDir: webPublic
 });

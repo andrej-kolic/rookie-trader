@@ -19,7 +19,8 @@ export function useDismiss(
     if (!open) return;
 
     const handleMouseDown = (event: MouseEvent) => {
-      const target = event.target as Node;
+      const { target } = event;
+      if (!(target instanceof Node)) return;
       if (!latest.current.refs.some((ref) => ref.current?.contains(target))) {
         latest.current.onDismiss();
       }

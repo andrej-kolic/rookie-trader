@@ -1,17 +1,97 @@
 packages:
-  - 'apps/*'
-  - 'packages/*'
-  - 'infra/*'
+  - apps/*
+  - packages/*
+  - infra/*
+
+# What goes in the catalog: AGENTS.md "Monorepo conventions".
+catalog:
+  # React ecosystem
+  react: 19.3.1
+  react-dom: 19.3.1
+  '@types/react': 19.3.4
+  '@types/react-dom': 19.3.0
+
+  # Node
+  '@types/node': '26.6.12'
+
+  # Build tools
+  vite: 8.4.4
+  browserslist-to-esbuild: 2.1.1
+  tsx: '4.23.16'
+  serve: 14.2.8
+  '@turbo/gen': 2.11.17
+  # turbo: only the root uses it, but `turbo gen` runs @turbo/gen at turbo's
+  # own version, so the installed @turbo/gen types must match it.
+  turbo: 2.11.17
+
+  # Styling: tailwindcss and @tailwindcss/* are released together and must share one version.
+  tailwindcss: 4.3.5
+  '@tailwindcss/vite': 4.3.5
+  '@tailwindcss/postcss': 4.3.5
+  postcss: 8.5.35
+  # Class names (@repo/web, @repo/ui)
+  tailwind-merge: 3.7.0
+  tailwind-variants: 3.3.1
+  # Icons (@repo/web, @repo/ui)
+  lucide-react: 1.94.0
+
+  # Lint
+  oxlint: 1.98.0
+
+  # Streams, stores and Kraken's API
+  rxjs: 7.8.2
+  ts-kraken: 4.0.14
+  zustand: 5.1.0
+
+  # Server state (@repo/core, @repo/web): react-query depends on query-core at
+  # its own exact version, so the two move together.
+  '@tanstack/query-core': 5.108.9
+  '@tanstack/react-query': 5.108.9
+
+  # Validation
+  zod: 4.6.7
+
+  # Bundle size limits
+  size-limit: 14.3.0
+  '@size-limit/file': 14.3.0
+
+  # Browser capture
+  playwright-core: 1.66.1
+  # Only e2e uses it, but it must match playwright-core.
+  '@playwright/test': 1.66.1
+
+  # Mocked backend and Kraken (@repo/core, @repo/web, @repo/e2e)
+  msw: 3.0.12
+
+  # Testing
+  vitest: 5.1.2
+  jsdom: 31.3.0
+  '@testing-library/dom': '10.4.2'
+  '@testing-library/jest-dom': '8.0.0'
+  '@testing-library/react': 16.3.3
+  '@testing-library/user-event': 14.6.1
+
+engineStrict: true
 
 allowBuilds:
+  '@parcel/watcher': true
   core-js-pure: false
   esbuild: true
-  netlify-cli: false
   node-jq: true
   sharp: true
   tldjs: false
   unix-dgram: false
-  unrs-resolver: false
+  unrs-resolver: true
 
-minimumReleaseAgeExclude:
-  - rulesync@24.0.0
+onlyBuiltDependencies:
+  - '@parcel/watcher'
+  - esbuild
+  - sharp
+  - unrs-resolver
+
+overrides:
+  # serve 14.2.7 (latest) pins compression 1.8.1, which has a high-severity advisory
+  'serve>compression': 1.8.2
+  # @craftamap/esbuild-plugin-html 0.9.0 (latest) allows only jsdom 26, whose parse5 7 has a
+  # high-severity advisory
+  '@craftamap/esbuild-plugin-html>jsdom': 'catalog:'

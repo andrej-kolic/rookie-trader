@@ -12,7 +12,8 @@ const preview: Preview = {
         date: /Date$/i,
       },
     },
-    // Dark docs chrome (text, tables, code blocks); preview.css paints the page colour
+    // Dark docs chrome (text, tables, code blocks); preview.css paints the page
+    // colour
     docs: { theme: themes.dark },
     backgrounds: {
       // Theme surfaces from @repo/ui/theme.css

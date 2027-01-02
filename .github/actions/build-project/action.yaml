@@ -1,19 +1,29 @@
 name: 'Build Project'
-description: 'Setup Node.js environment, install dependencies, and run build pipeline with optional checks using Turborepo parallel execution'
+description: "Checks the code, builds one app, then checks the build's size, env guards and page split"
 
 inputs:
-  node-version:
-    description: 'Node.js version to use'
+  run-build:
+    description: "Build the project and check the build; 'false' skips both and runs only the code checks"
     required: false
-    default: '24'
+    default: 'true'
 
   check-dependencies:
     description: 'Run dependency check (pnpm check:dependencies)'
     required: false
     default: 'true'
 
+  check-unused:
+    description: 'Run unused code check (pnpm check:unused)'
+    required: false
+    default: 'true'
+
   check-format:
     description: 'Run format check (pnpm check:format)'
+    required: false
+    default: 'true'
+
+  check-route-tree:
+    description: 'Fail when the committed web route tree (routeTree.gen.ts) differs from a fresh generate'
     required: false
     default: 'true'
 
@@ -27,8 +37,18 @@ inputs:
     required: false
     default: 'true'
 
+  check-type:
+    description: 'Run type check (pnpm check:type)'
+    required: false
+    default: 'true'
+
+  check-size:
+    description: "Run bundle size check (pnpm check:size); needs run-build 'true'"
+    required: false
+    default: 'true'
+
   build-filter:
-    description: 'Build filter for specific packages/apps (e.g., app-vite)'
+    description: 'Build filter for specific packages/apps (e.g., web-vite)'
     required: false
 
   build-environment:
@@ -39,136 +59,114 @@ runs:
   using: 'composite'
 
   steps:
-    # Log input
-
-    - shell: bash
-      run: |
-        echo " "
-        echo " "
-        echo "Log input"
-        echo "──────────────────────────────────────"
-        echo " "
     - name: Log input
       shell: bash
+      env:
+        RUN_BUILD: ${{ inputs.run-build }}
+        CHECK_DEPENDENCIES: ${{ inputs.check-dependencies }}
+        CHECK_UNUSED: ${{ inputs.check-unused }}
+        CHECK_FORMAT: ${{ inputs.check-format }}
+        CHECK_ROUTE_TREE: ${{ inputs.check-route-tree }}
+        RUN_LINT: ${{ inputs.run-lint }}
+        RUN_TESTS: ${{ inputs.run-tests }}
+        CHECK_TYPE: ${{ inputs.check-type }}
+        CHECK_SIZE: ${{ inputs.check-size }}
+        BUILD_FILTER: ${{ inputs.build-filter }}
+        BUILD_ENVIRONMENT: ${{ inputs.build-environment }}
       run: |
-        echo " "
-        echo "Node.js version: ${{ inputs.node-version }}"
-        echo "Check dependencies: ${{ inputs.check-dependencies }}"
-        echo "Check format: ${{ inputs.check-format }}"
-        echo "Run lint: ${{ inputs.run-lint }}"
-        echo "Run tests: ${{ inputs.run-tests }}"
-        echo "Build filter: ${{ inputs.build-filter }}"
-        echo "Build environment: ${{ inputs.build-environment }}"
-        echo " "
+        echo "Run build: $RUN_BUILD"
+        echo "Check dependencies: $CHECK_DEPENDENCIES"
+        echo "Check unused: $CHECK_UNUSED"
+        echo "Check format: $CHECK_FORMAT"
+        echo "Check route tree: $CHECK_ROUTE_TREE"
+        echo "Run lint: $RUN_LINT"
+        echo "Run tests: $RUN_TESTS"
+        echo "Check type: $CHECK_TYPE"
+        echo "Check size: $CHECK_SIZE"
+        echo "Build filter: $BUILD_FILTER"
+        echo "Build environment: $BUILD_ENVIRONMENT"
+        echo "Build profile: ${BUILD_PROFILE:-none}"
 
-    # Setup pnpm
+    - name: Setup
+      uses: ./.github/actions/setup
 
-    - shell: bash
-      run: |
-        echo " "
-        echo " "
-        echo "Setup pnpm"
-        echo "──────────────────────────────────────"
-        echo " "
-    - name: Setup pnpm
-      uses: pnpm/action-setup@v4
-
-    # Setup Setup Node.js
-
-    - shell: bash
-      run: |
-        echo " "
-        echo " "
-        echo "Setup Node.js"
-        echo "──────────────────────────────────────"
-        echo " "
-    - name: Setup Node.js
-      uses: actions/setup-node@v5
-      with:
-        node-version: ${{ inputs.node-version }}
-        cache: 'pnpm'
-
-    # Install dependencies
-
-    - shell: bash
-      run: |
-        echo " "
-        echo " "
-        echo "Install dependencies"
-        echo "──────────────────────────────────────"
-        echo " "
-    - name: Install dependencies
-      shell: bash
-      run: pnpm install
-
-    # Check dependencies
-
-    - if: inputs.check-dependencies == 'true'
-      shell: bash
-      run: |
-        echo " "
-        echo " "
-        echo "Check dependencies"
-        echo "──────────────────────────────────────"
-        echo " "
     - name: Check dependencies
       if: inputs.check-dependencies == 'true'
       shell: bash
-      run: BUILD_ENVIRONMENT=${{ inputs.build-environment }} pnpm check:dependencies
+      env:
+        BUILD_ENVIRONMENT: ${{ inputs.build-environment }}
+      run: pnpm check:dependencies
 
-    # Check format
-
-    - if: inputs.check-format == 'true'
+    - name: Check unused
+      if: inputs.check-unused == 'true'
       shell: bash
-      run: |
-        echo " "
-        echo " "
-        echo "Check format"
-        echo "──────────────────────────────────────"
-        echo " "
+      env:
+        BUILD_ENVIRONMENT: ${{ inputs.build-environment }}
+        # knip loads packages/e2e/playwright.config.ts, which needs BUNDLER set; any bundler works.
+        BUNDLER: web-vite
+      run: pnpm check:unused
+
     - name: Check format
       if: inputs.check-format == 'true'
       shell: bash
-      run: BUILD_ENVIRONMENT=${{ inputs.build-environment }} pnpm check:format
+      env:
+        BUILD_ENVIRONMENT: ${{ inputs.build-environment }}
+      run: pnpm check:format
 
-    # Build and run quality checks
-
-    - shell: bash
-      run: |
-        echo " "
-        echo " "
-        echo "Build and run quality checks"
-        echo "──────────────────────────────────────"
-        echo " "
-    - name: Build and run quality checks
+    - name: Check route tree
+      if: inputs.check-route-tree == 'true'
       shell: bash
       run: |
-        # Build tasks list based on inputs
+        pnpm --filter @repo/web generate:routes
+        # git diff ignores untracked files, so first fail when the tree is not committed at all
+        git ls-files --error-unmatch packages/web/src/routeTree.gen.ts
+        git diff --exit-code packages/web/src/routeTree.gen.ts
+
+    - name: Build and run quality checks
+      shell: bash
+      env:
+        RUN_BUILD: ${{ inputs.run-build }}
+        CHECK_SIZE: ${{ inputs.check-size }}
+        CHECK_TYPE: ${{ inputs.check-type }}
+        RUN_LINT: ${{ inputs.run-lint }}
+        RUN_TESTS: ${{ inputs.run-tests }}
+        BUILD_FILTER: ${{ inputs.build-filter }}
+        BUILD_ENVIRONMENT: ${{ inputs.build-environment }}
+      run: |
         TASKS=""
 
-        # Always include build for the specific filter
-        TASKS="build"
+        # The build and the checks that run on it: env guards and page split always, size when asked.
+        if [ "$RUN_BUILD" = "true" ]; then
+          TASKS="build check:env-guards check:page-split"
+          if [ "$CHECK_SIZE" = "true" ]; then
+            TASKS="$TASKS check:size"
+          fi
+        fi
 
-        # Add conditional tasks
-        if [ "${{ inputs.run-lint }}" = "true" ]; then
+        if [ "$CHECK_TYPE" = "true" ]; then
+          TASKS="$TASKS check:type"
+        fi
+
+        if [ "$RUN_LINT" = "true" ]; then
           TASKS="$TASKS lint"
         fi
 
-        if [ "${{ inputs.run-tests }}" = "true" ]; then
+        if [ "$RUN_TESTS" = "true" ]; then
           TASKS="$TASKS test"
         fi
 
-        echo "Running tasks in parallel: $TASKS"
-        echo " "
-
-        # Add conditional filter
-        FILTER=""
-        if [ -n "${{ inputs.build-filter }}" ]; then
-          FILTER="--filter ${{ inputs.build-filter }}..."
-        else
-          echo "No build filter provided, running tasks ($TASKS) across the entire monorepo."
-          echo " "
+        if [ -z "$TASKS" ]; then
+          echo "No Turbo tasks to run."
+          exit 0
         fi
 
-        # Run turbo with all tasks, filtered to the specific build target
-        BUILD_ENVIRONMENT=${{ inputs.build-environment }} pnpm turbo $TASKS $FILTER
+        echo "Running tasks in parallel: $TASKS"
+
+        FILTER=""
+        if [ -n "$BUILD_FILTER" ]; then
+          FILTER="--filter $BUILD_FILTER..."
+        else
+          echo "No build filter provided, running tasks ($TASKS) across the entire monorepo."
+        fi
+
+        pnpm turbo $TASKS $FILTER

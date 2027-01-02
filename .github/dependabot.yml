@@ -1,0 +1,46 @@
+version: 2
+updates:
+  # "/" covers .github/workflows only; each local action needs its own entry.
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/build-project
+      - /.github/actions/setup
+      - /infra/aws/.github/actions/deploy
+    # Fixed, so the commit-message check never depends on what Dependabot
+    # guesses from history; commitlint.config.js skips these headers.
+    commit-message:
+      prefix: chore
+      include: scope
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - '*'
+
+  # "/" covers every workspace package: Dependabot reads pnpm-workspace.yaml and updates the root
+  # pnpm-lock.yaml. Per-package entries leave the lockfile out (dependabot-core#11135).
+  - package-ecosystem: npm
+    directory: /
+    # Fixed, so the commit-message check never depends on what Dependabot
+    # guesses from history; commitlint.config.js skips these headers.
+    commit-message:
+      prefix: chore
+      include: scope
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    # Majors are left out, so each gets its own PR.
+    groups:
+      npm-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # oxlint 1.97.0 crashes JS plugin rules on comments inside `declare module`, which fails
+      # lint on @types/custom.d.ts (oxc-project/oxc#30960). Only that version is
+      # skipped, so later ones still come; remove this once main has a newer oxlint.
+      - dependency-name: oxlint
+        versions: ['1.97.0']

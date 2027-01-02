@@ -1,20 +1,22 @@
 import { useState, useMemo, useRef } from 'react';
+import { ChevronDown, Star } from 'lucide-react';
 import { Virtuoso, type VirtuosoHandle } from 'react-virtuoso';
-import { Tab } from '../Tab';
+import { Tabs, TabsContent } from '../shadcn/tabs';
+import { TabBar } from '../TabBar';
 import { useDismiss } from '../hooks/useDismiss';
 import { useHotkey } from '../hooks/useHotkey';
 import { marketSelector, marketRow } from './styles';
 
-export type MarketItem = {
+export interface MarketItem {
   id: string;
   symbol: string; // e.g. "BTC/USD"
   base: string;
   quote: string;
   isMarginable: boolean;
   leverage?: string; // e.g. "5x"
-};
+}
 
-export type MarketSelectorProps = {
+export interface MarketSelectorProps {
   items: MarketItem[];
   selectedId: string;
   onSelect: (id: string) => void;
@@ -22,7 +24,7 @@ export type MarketSelectorProps = {
   onToggleFavorite: (id: string) => void;
   placeholder?: string;
   initialOpen?: boolean;
-};
+}
 
 type TabId = 'favorites' | 'all' | 'spot' | 'margin';
 
@@ -74,10 +76,13 @@ export function MarketSelector({
       // but for now let's just show all non-margin or just all?
       // Usually "Spot" implies standard trading.
       // If we treat "Spot" as "All" in this context or specific subset?
-      // Let's treat Spot as everything for now, or maybe exclude futures if we had them.
+      // Let's treat Spot as everything for now, or maybe exclude futures if we
+      // had them.
       // Given the data, let's just show all for Spot too, or maybe non-margin?
-      // Let's stick to "All" showing everything, and "Spot" showing everything (since it's a spot market app).
-      // Actually, let's make "Spot" show everything for now to avoid confusion, or maybe just hide the tab if redundant.
+      // Let's stick to "All" showing everything, and "Spot" showing everything
+      // (since it's a spot market app).
+      // Actually, let's make "Spot" show everything for now to avoid confusion,
+      // or maybe just hide the tab if redundant.
       // Let's keep it simple: Spot = All for this dataset.
     }
 
@@ -163,19 +168,7 @@ export function MarketSelector({
             <span className={s.placeholder()}>{placeholder}</span>
           )}
         </div>
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={s.chevron()}
-        >
-          <polyline points="6 9 12 15 18 9"></polyline>
-        </svg>
+        <ChevronDown size={12} className={s.chevron()} />
       </button>
 
       {isOpen && (
@@ -191,108 +184,91 @@ export function MarketSelector({
                 setActiveIndex(0);
               }}
               onKeyDown={handleSearchKeyDown}
+              // oxlint-disable-next-line jsx-a11y/no-autofocus -- the user opened the list to search it
               autoFocus
             />
           </div>
 
-          <div className={s.tabs()}>
-            {TABS.map(({ id, label }) => (
-              <Tab
-                key={id}
-                active={activeTab === id}
-                onClick={() => {
-                  setActiveTab(id);
-                  setActiveIndex(0);
-                }}
-              >
-                {label}
-              </Tab>
-            ))}
-          </div>
+          <Tabs
+            value={activeTab}
+            onValueChange={(id: TabId) => {
+              setActiveTab(id);
+              setActiveIndex(0);
+            }}
+            className="gap-0"
+          >
+            <TabBar tabs={TABS} className={s.tabs()} />
 
-          <div className={s.listHeader()}>
-            <div className={s.colFav()}></div>
-            <div className={s.colMarket()}>Market</div>
-            <div className={s.colPrice()}>Price</div>
-          </div>
+            {/* One panel for all tabs: they filter the same list. The Tab key
+                skips the panel, because the list in it takes the focus. */}
+            <TabsContent value={activeTab} tabIndex={-1}>
+              <div className={s.listHeader()}>
+                <div className={s.colFav()}></div>
+                <div className={s.colMarket()}>Market</div>
+                <div className={s.colPrice()}>Price</div>
+              </div>
 
-          <div className={s.list()}>
-            {filteredItems.length === 0 ? (
-              <div className={s.empty()}>No markets found</div>
-            ) : (
-              <Virtuoso
-                ref={listRef}
-                style={{ height: '350px' }}
-                data={filteredItems}
-                itemContent={(index, item) => {
-                  const isFav = favorites.includes(item.id);
-                  const row = marketRow({
-                    selected: item.id === selectedId,
-                    favorite: isFav,
-                    active: index === activeIndex,
-                  });
-                  return (
-                    <div
-                      className={row.row()}
-                      onClick={() => {
-                        handleSelect(item.id);
-                      }}
-                      onMouseMove={() => {
-                        setActiveIndex(index);
-                      }}
-                    >
-                      <div className={s.colFav()}>
-                        <button
-                          className={row.favButton()}
-                          onClick={(e) => {
-                            toggleFavorite(e, item.id);
+              <div className={s.list()}>
+                {filteredItems.length === 0 ? (
+                  <div className={s.empty()}>No markets found</div>
+                ) : (
+                  <Virtuoso
+                    ref={listRef}
+                    style={{ height: '350px' }}
+                    data={filteredItems}
+                    itemContent={(index, item) => {
+                      const isFav = favorites.includes(item.id);
+                      const row = marketRow({
+                        selected: item.id === selectedId,
+                        favorite: isFav,
+                        active: index === activeIndex,
+                      });
+                      return (
+                        // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the search field handles the arrow keys and Enter
+                        <div
+                          className={row.row()}
+                          onClick={() => {
+                            handleSelect(item.id);
+                          }}
+                          onMouseMove={() => {
+                            setActiveIndex(index);
                           }}
                         >
-                          {isFav ? (
-                            <svg
-                              width="14"
-                              height="14"
-                              viewBox="0 0 24 24"
-                              fill="currentColor"
-                              stroke="currentColor"
-                              strokeWidth="2"
+                          <div className={s.colFav()}>
+                            <button
+                              className={row.favButton()}
+                              onClick={(e) => {
+                                toggleFavorite(e, item.id);
+                              }}
                             >
-                              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                            </svg>
-                          ) : (
-                            <svg
-                              width="14"
-                              height="14"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            >
-                              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                            </svg>
-                          )}
-                        </button>
-                      </div>
-                      <div className={s.colMarket()}>
-                        <span className={s.symbol()}>{item.symbol}</span>
-                        <div className={s.badges()}>
-                          {item.leverage && (
-                            <span className={s.badge()}>{item.leverage}</span>
-                          )}
+                              <Star
+                                size={14}
+                                fill={isFav ? 'currentColor' : 'none'}
+                              />
+                            </button>
+                          </div>
+                          <div className={s.colMarket()}>
+                            <span className={s.symbol()}>{item.symbol}</span>
+                            <div className={s.badges()}>
+                              {item.leverage && (
+                                <span className={s.badge()}>
+                                  {item.leverage}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <div className={s.colPrice()}>
+                            {/* We don't have the price yet. */}
+                            <span className={s.placeholder()}>--</span>
+                          </div>
                         </div>
-                      </div>
-                      <div className={s.colPrice()}>
-                        {/* Placeholder for price since we don't have it yet */}
-                        <span className={s.placeholder()}>--</span>
-                      </div>
-                    </div>
-                  );
-                }}
-              />
-            )}
-          </div>
+                      );
+                    }}
+                  />
+                )}
+              </div>
+            </TabsContent>
+          </Tabs>
         </div>
       )}
     </div>

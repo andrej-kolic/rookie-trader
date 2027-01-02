@@ -3,6 +3,7 @@
   "display": "Typescript Library",
   "extends": "./base.json",
   "compilerOptions": {
-    "types": ["jest", "node"]
+    "declaration": true,
+    "declarationMap": true
   }
 }

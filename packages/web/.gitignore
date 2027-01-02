@@ -1,0 +1,7 @@
+compile/
+build/
+dist/
+lib/
+
+# The root .gitignore ignores every .env; this one holds defaults for every build.
+!.env

@@ -1,12 +1,8 @@
 {
-  "extends": "@repo/typescript-config/react-library.json",
+  "extends": "@repo/typescript-config/react-jit.json",
   "compilerOptions": {
-    "outDir": "build",
-    "rootDir": "./src",
-
-    /** needed for Jest 'ts-jest/presets/js-with-ts' preset to transform ESM files */
-    "allowJs": true
+    "types": ["vitest/globals", "node"]
   },
-  "include": ["src/**/*", "../../@types"], // TODO: @types as package?
-  "exclude": ["dist", "build", "node_modules", "src/**/*/assets"]
+  "include": ["src/**/*", "test/**/*", "../../@types"],
+  "exclude": ["node_modules", "src/**/*/assets"]
 }

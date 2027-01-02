@@ -2,9 +2,15 @@
 
 /** @type {import("syncpack").RcFile} */
 const config = {
-  lintFormatting: false,
-
-  dependencyTypes: ['prod', 'dev'],
+  // With the pnpm catalog as a source, syncpack fails any package that pins a
+  // catalog dependency instead of using catalog: (DiffersToCatalog)
+  source: [
+    'package.json',
+    'pnpm-workspace.yaml',
+    'apps/*/package.json',
+    'packages/*/package.json',
+    'infra/*/package.json',
+  ],
 
   semverGroups: [
     {
@@ -12,6 +18,21 @@ const config = {
       packages: ['**'],
       range: '',
     },
+  ],
+
+  versionGroups: [
+    {
+      label: 'Local packages must use workspace protocol',
+      dependencies: ['$LOCAL'],
+      dependencyTypes: ['dev', 'prod'],
+      pinVersion: 'workspace:*',
+    },
+    //   {
+    //     label: "@types packages should only be under devDependencies",
+    //     dependencies: ["@types/**"],
+    //     dependencyTypes: ["!dev"],
+    //     isBanned: true,
+    //   },
   ],
 
   // semverGroups: [
@@ -34,21 +55,6 @@ const config = {
   //     dependencyTypes: ["dev"],
   //     dependencies: ["**"],
   //     packages: ["**"],
-  //   },
-  // ],
-
-  // versionGroups: [
-  //   {
-  //     label: "@types packages should only be under devDependencies",
-  //     dependencies: ["@types/**"],
-  //     dependencyTypes: ["!dev"],
-  //     isBanned: true,
-  //   },
-  //   {
-  //     label: "Use workspace protocol when developing local packages",
-  //     dependencies: ["$LOCAL"],
-  //     dependencyTypes: ["dev"],
-  //     pinVersion: "workspace:*",
   //   },
   // ],
 };

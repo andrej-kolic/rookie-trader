@@ -4,14 +4,14 @@
  * values are read once from the root element; each falls back to the navy
  * value when the token is missing (e.g. theme.css not loaded).
  */
-export type ChartTheme = {
+export interface ChartTheme {
   background: string;
   text: string;
   grid: string;
   rise: string;
   fall: string;
   font: string;
-};
+}
 
 const FALLBACK: ChartTheme = {
   background: '#202445',
@@ -29,7 +29,7 @@ export function readChartTheme(root: Element = document.documentElement) {
 
   return {
     background: read('--theme-surface', FALLBACK.background),
-    text: read('--theme-muted', FALLBACK.text),
+    text: read('--muted-foreground', FALLBACK.text),
     grid: read('--theme-border', FALLBACK.grid),
     rise: read('--theme-rise', FALLBACK.rise),
     fall: read('--theme-fall', FALLBACK.fall),
@@ -37,7 +37,9 @@ export function readChartTheme(root: Element = document.documentElement) {
   } satisfies ChartTheme;
 }
 
-/** Appends an alpha channel to a 6-digit hex colour; other formats pass through. */
+/**
+ * Appends an alpha channel to a 6-digit hex colour; other formats pass through.
+ */
 export function withAlpha(color: string, alpha: number) {
   if (!/^#[0-9a-f]{6}$/i.test(color)) return color;
   const byte = Math.round(Math.min(Math.max(alpha, 0), 1) * 255);

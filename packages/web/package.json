@@ -1,0 +1,68 @@
+{
+  "name": "@repo/web",
+  "version": "0.0.0",
+  "type": "module",
+  "main": "./src/index.tsx",
+  "types": "./src/index.tsx",
+  "exports": {
+    ".": "./src/index.tsx",
+    "./optional-features": "./src/app/optional-features.ts",
+    "./tooling": "./src/tooling.ts",
+    "./*": "./src/*"
+  },
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "dev": "tsr watch",
+    "lint": "oxlint --type-aware",
+    "generate:component": "turbo gen react-component",
+    "generate:routes": "tsr generate",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check:type": "tsc --noEmit",
+    "msw:init": "msw init public --save"
+  },
+  "dependencies": {
+    "@repo/commons": "workspace:*",
+    "@repo/core": "workspace:*",
+    "@repo/ui": "workspace:*",
+    "@sentry/react": "11.28.0",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "1.171.0",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-error-boundary": "6.1.7",
+    "rxjs": "catalog:",
+    "tailwind-merge": "catalog:",
+    "tailwind-variants": "catalog:",
+    "tailwindcss": "catalog:",
+    "zustand": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/client-types": "workspace:*",
+    "@repo/oxlint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@tanstack/router-cli": "1.168.2",
+    "@testing-library/dom": "catalog:",
+    "@testing-library/jest-dom": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@testing-library/user-event": "catalog:",
+    "@turbo/gen": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "eslint-import-resolver-typescript": "4.4.6",
+    "eslint-plugin-boundaries": "7.4.5",
+    "jsdom": "catalog:",
+    "msw": "catalog:",
+    "oxlint": "catalog:",
+    "ts-kraken": "catalog:",
+    "vitest": "catalog:"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
+  }
+}

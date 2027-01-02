@@ -1,32 +1,3 @@
-/* eslint-disable import/no-default-export -- enable default exports */
-
-/**
- * Type definitions for import.meta.env
- */
-
-/** can be extended in package to contain specific keys */
-interface ImportMetaEnv {
-  // set by bundler:
-  readonly MODE: string;
-  readonly BUNDLER: string;
-  readonly BUILD_ENVIRONMENT: string;
-
-  // client:
-  readonly APP_REACT_TITLE: string;
-  readonly APP_REACT_ENV_FILE: string;
-  readonly APP_REACT_ENV_FILE_ROOT: string;
-  readonly APP_REACT_ENV_FILE_STAGING: string;
-  readonly APP_REACT_ENV_FILE_STAGING_LOCAL: string;
-
-  readonly APP_REACT_KRAKEN_PROXY_URL: string;
-
-  readonly [key: string]: string;
-}
-
-interface ImportMeta {
-  readonly env: ImportMetaEnv;
-}
-
 /**
  * # Custom
  *
@@ -67,6 +38,5 @@ declare module '*.png' {
 declare module '*.svg' {
   const reference: string;
 
-  // _eslint-disable-next-line import/no-default-export
   export default reference;
 }

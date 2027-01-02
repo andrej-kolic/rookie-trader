@@ -1,0 +1,34 @@
+{
+  "name": "@repo/core",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./test/fake-trade-server.ts",
+    "./mocks/handlers": "./src/mocks/handlers.ts",
+    "./mocks/browser": "./src/mocks/msw-browser.ts"
+  },
+  "scripts": {
+    "lint": "oxlint --type-aware",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check:type": "tsc --noEmit -p tsconfig.lib.json && tsc --noEmit -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@repo/commons": "workspace:*",
+    "@tanstack/query-core": "catalog:",
+    "msw": "catalog:",
+    "rxjs": "catalog:",
+    "ts-kraken": "catalog:",
+    "zod": "catalog:",
+    "zustand": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/oxlint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "vitest": "catalog:"
+  }
+}

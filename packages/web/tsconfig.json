@@ -1,0 +1,12 @@
+{
+  "extends": "@repo/typescript-config/react-jit.json",
+  "compilerOptions": {
+    // oxlint-config imports its files with their .ts extension, which TypeScript
+    // allows only when it writes no files.
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "types": ["vitest/globals", "node"]
+  },
+  "include": ["src/**/*", "test/**/*", "oxlint.config.ts"],
+  "exclude": ["node_modules", "src/**/*/assets"]
+}

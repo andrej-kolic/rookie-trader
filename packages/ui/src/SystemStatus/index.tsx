@@ -18,7 +18,7 @@ const systemStatus = tv({
     legendDot: 'mt-1.5',
     legendText: 'flex flex-col gap-0.5',
     legendLabel: 'text-sm font-medium text-ink capitalize',
-    legendDescription: 'text-xs text-muted',
+    legendDescription: 'text-xs text-muted-foreground',
     // Same footprint as the pill, so the header doesn't shift when it loads
     skeleton: 'h-[30px] w-[88px] skeleton rounded-lg',
   },
@@ -28,7 +28,7 @@ const systemStatus = tv({
       maintenance: { trigger: 'text-danger', legendDot: 'text-danger' },
       cancel_only: { trigger: 'text-caution', legendDot: 'text-caution' },
       limit_only: { trigger: 'text-gold', legendDot: 'text-gold' },
-      post_only: { trigger: 'text-accent', legendDot: 'text-accent' },
+      post_only: { trigger: 'text-primary', legendDot: 'text-primary' },
       offline: { trigger: 'text-dim', legendDot: 'text-dim' },
     },
     current: {
@@ -67,17 +67,20 @@ const STATUS_LEGEND: { status: SystemStatusType; description: string }[] = [
   },
 ];
 
-const KNOWN_STATUSES = Object.keys(systemStatus.variants.status);
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Object.keys returns string[]
+const KNOWN_STATUSES = Object.keys(
+  systemStatus.variants.status,
+) as SystemStatusType[];
 
 function formatStatus(status: string): string {
   return status.replace('_', ' ');
 }
 
-export type SystemStatusProps = {
+export interface SystemStatusProps {
   status: SystemStatusType | (string & {}) | null | undefined;
   loading?: boolean;
   className?: string;
-};
+}
 
 /** Exchange status pill; clicking it shows a legend of every status */
 export function SystemStatus({
@@ -106,9 +109,7 @@ export function SystemStatus({
   }
   // Unknown statuses fall back to the online colour
   const s = systemStatus({
-    status: KNOWN_STATUSES.includes(status)
-      ? (status as SystemStatusType)
-      : 'online',
+    status: KNOWN_STATUSES.find((known) => known === status) ?? 'online',
   });
 
   return (

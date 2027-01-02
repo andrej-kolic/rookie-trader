@@ -1,8 +1,9 @@
 import React from 'react';
 import { tv, type VariantProps } from 'tailwind-variants';
+import { Button } from '../shadcn/button';
 
-export const iconButton = tv({
-  base: 'relative flex size-8 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-current text-ink opacity-75 transition-[opacity,background] duration-150 hover:bg-white/8 hover:opacity-100 [&_svg]:size-4',
+const iconButton = tv({
+  base: 'relative rounded-full border-[1.5px] border-current opacity-75 hover:opacity-100',
   variants: {
     // Small dot on the ring's top-right edge, e.g. to show a live connection
     dot: {
@@ -12,17 +13,23 @@ export const iconButton = tv({
   },
 });
 
-export type IconButtonProps = React.ComponentProps<'button'> &
+export type IconButtonProps = Omit<
+  React.ComponentProps<typeof Button>,
+  'variant' | 'size' | 'className'
+> &
   VariantProps<typeof iconButton>;
 
-/** Round outlined button holding a single 16px icon, sized to match the GitHub mark */
-export function IconButton({
-  dot,
-  className,
-  type = 'button',
-  ...props
-}: IconButtonProps) {
+/**
+ * Round outlined button holding a single 16px icon, sized to match the GitHub
+ * mark
+ */
+export function IconButton({ dot, ...props }: IconButtonProps) {
   return (
-    <button type={type} className={iconButton({ dot, className })} {...props} />
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      className={iconButton({ dot })}
+      {...props}
+    />
   );
 }
