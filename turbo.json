@@ -42,6 +42,9 @@
     "check:type": {
       "dependsOn": ["^build", "^check:type"]
     },
+    "check:size": {
+      "dependsOn": ["build"]
+    },
     "check:page-split": {
       "dependsOn": ["build"]
     },

@@ -12,6 +12,7 @@
     "lint": "oxlint --type-aware",
     "preview": "vite preview --configLoader runner",
     "check:type": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "check:size": "size-limit",
     "check:page-split": "dev-tools-check-page-split dist @repo/web/tooling",
     "clear:dist": "rm -rf ./dist"
   },
@@ -24,12 +25,14 @@
     "@repo/client-types": "workspace:*",
     "@repo/dev-tools": "workspace:*",
     "@repo/oxlint-config": "workspace:*",
+    "@size-limit/file": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "6.3.1",
     "browserslist-to-esbuild": "catalog:",
+    "size-limit": "catalog:",
     "vite": "catalog:"
   }
 }

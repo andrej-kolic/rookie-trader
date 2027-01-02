@@ -186,6 +186,9 @@ catalogs:
     '@playwright/test':
       specifier: 1.66.1
       version: 1.66.1
+    '@size-limit/file':
+      specifier: 14.3.0
+      version: 14.3.0
     '@tailwindcss/postcss':
       specifier: 4.3.5
       version: 4.3.5
@@ -255,6 +258,9 @@ catalogs:
     serve:
       specifier: 14.2.8
       version: 14.2.8
+    size-limit:
+      specifier: 14.3.0
+      version: 14.3.0
     tailwind-merge:
       specifier: 3.7.0
       version: 3.7.0
@@ -434,6 +440,9 @@ importers:
       '@repo/oxlint-config':
         specifier: workspace:*
         version: link:../../packages/oxlint-config
+      '@size-limit/file':
+        specifier: 'catalog:'
+        version: 14.3.0(size-limit@14.3.0)
       '@tailwindcss/postcss':
         specifier: 'catalog:'
         version: 4.3.5
@@ -461,6 +470,9 @@ importers:
       serve:
         specifier: 'catalog:'
         version: 14.2.8(supports-color@10.2.2)
+      size-limit:
+        specifier: 'catalog:'
+        version: 14.3.0
       tsx:
         specifier: 'catalog:'
         version: 4.23.16
@@ -501,6 +513,9 @@ importers:
       '@rspack/plugin-react-refresh':
         specifier: 2.0.4
         version: 2.0.4(@rspack/core@2.3.7)(react-refresh@0.19.0)
+      '@size-limit/file':
+        specifier: 'catalog:'
+        version: 14.3.0(size-limit@14.3.0)
       '@tailwindcss/postcss':
         specifier: 'catalog:'
         version: 4.3.5
@@ -525,6 +540,9 @@ importers:
       serve:
         specifier: 'catalog:'
         version: 14.2.8(supports-color@10.2.2)
+      size-limit:
+        specifier: 'catalog:'
+        version: 14.3.0
       tsx:
         specifier: 'catalog:'
         version: 4.23.16
@@ -550,6 +568,9 @@ importers:
       '@repo/oxlint-config':
         specifier: workspace:*
         version: link:../../packages/oxlint-config
+      '@size-limit/file':
+        specifier: 'catalog:'
+        version: 14.3.0(size-limit@14.3.0)
       '@tailwindcss/vite':
         specifier: 'catalog:'
         version: 4.3.5(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
@@ -568,6 +589,9 @@ importers:
       browserslist-to-esbuild:
         specifier: 'catalog:'
         version: 2.1.1(browserslist@4.30.0)
+      size-limit:
+        specifier: 'catalog:'
+        version: 14.3.0
       vite:
         specifier: 'catalog:'
         version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
@@ -722,6 +746,9 @@ importers:
       dotenv-flow:
         specifier: 4.1.0
         version: 4.1.0
+      size-limit:
+        specifier: 'catalog:'
+        version: 14.3.0
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@31.3.0)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
@@ -3745,6 +3772,12 @@ packages:
   '@sindresorhus/transliterate@1.6.0':
     resolution: {integrity: sha512-doH1gimEu3A46VX6aVxpHTeHrytJAG6HgdxntYnCFiIFHEM/ZGpG8KiZGBChchjQmG0XFIBL552kBTjVcMZXwQ==}
     engines: {node: '>=12'}
+
+  '@size-limit/file@14.3.0':
+    resolution: {integrity: sha512-GWKOi0rorXPbYmwbT926Z91t28rg5gd5hv8ywY1FNcaYf8NbibgK5K5YabYbLkV6KpGwuuixBRtIzl3ZpPzUfw==}
+    engines: {node: ^22.19.0 || ^24.5.0 || >=26.0.0}
+    peerDependencies:
+      size-limit: 14.3.0
 
   '@so-ric/colorspace@1.1.6':
     resolution: {integrity: sha512-/KiKkpHNOBgkFJwu9sh48LkHSMYGyuTcSFK/qMBdnOAlrRJzRSXAOFB5qwzaVQuDl8wAvHVMkaASQDReTahxuw==}
@@ -7184,6 +7217,10 @@ packages:
   lightweight-charts@4.1.3:
     resolution: {integrity: sha512-SJacmEyx3LmT2Qsc7Kq7cEX7nEHtQv0MOlujhRlcDxhW62pG6nkBlcM52/jNqkq8B28KQeVmgOQ7zrdJ4BCPDw==}
 
+  lilconfig@3.1.5:
+    resolution: {integrity: sha512-aRAOI9Ia43ygL4o1EOmC/sc/0OFxrm7qcQngiIyWaqVnSnz932ybJ07zyCcgMNGSDP8Yxaf88Xj1zHEXmvQ4SA==}
+    engines: {node: '>=14'}
+
   lines-and-columns@1.2.4:
     resolution: {integrity: sha512-7ylylesZQ/PV29jhEDl3Ufjo6ZX7gCqJr5F7PKrqc93v7fzSymt1BpwEU8nAUXs8qzzvqhbjhK5QZg6Mt/HkBg==}
 
@@ -8613,6 +8650,11 @@ packages:
 
   sisteransi@1.0.5:
     resolution: {integrity: sha512-bLGGlR1QxBcynn2d5YmDX4MGjlZvy2MRBDRNHLJ8VI6l6+9FUiyTFNJ0IveOSP0bcXgVDPRcfGqA0pjaqUpfVg==}
+
+  size-limit@14.3.0:
+    resolution: {integrity: sha512-SoT7DtEYQ9AkOIyrNmmHu8IyJyA3P/Q6EUVjUUinT0iBuaI6IOpWxwyI+teUxg8WdLwcTwbu9moKvw/LGlCE7g==}
+    engines: {node: ^22.19.0 || ^24.5.0 || >=26.0.0}
+    hasBin: true
 
   slash@3.0.0:
     resolution: {integrity: sha512-g9Q1haeby36OSStwb4ntCGGGaKsaVSjQ68fBxoQcutl5fS1vuY18H3wSt3jFyFtrkx+Kz0V1G85A4MyAdDMi2Q==}
@@ -12192,6 +12234,10 @@ snapshots:
     dependencies:
       escape-string-regexp: 5.0.0
 
+  '@size-limit/file@14.3.0(size-limit@14.3.0)':
+    dependencies:
+      size-limit: 14.3.0
+
   '@so-ric/colorspace@1.1.6':
     dependencies:
       color: 5.0.3
@@ -15759,6 +15805,8 @@ snapshots:
     dependencies:
       fancy-canvas: 2.1.0
 
+  lilconfig@3.1.5: {}
+
   lines-and-columns@1.2.4: {}
 
   lint-staged@17.7.1:
@@ -17523,6 +17571,11 @@ snapshots:
   signal-exit@4.1.0: {}
 
   sisteransi@1.0.5: {}
+
+  size-limit@14.3.0:
+    dependencies:
+      lilconfig: 3.1.5
+      nanospinner: 1.2.2
 
   slash@3.0.0: {}
 

@@ -6,6 +6,7 @@ Kraken trading front end in a pnpm + Turborepo monorepo. Start with [README.md](
 
 - `pnpm quality-checks` — dependencies, unused code, agent files, links, format, types, lint and tests; run before proposing a commit.
 - `pnpm e2e` — build the app on fake data, open it in a browser and run the E2E tests: [docs/template/e2e.md](docs/template/e2e.md).
+- `pnpm check:size` — build the three apps and check their size limits: [docs/template/bundle-size.md](docs/template/bundle-size.md).
 - `pnpm check:format`, `pnpm format:code` — oxfmt, including Markdown.
 - `pnpm dev:app` — run the app on the bundler set by `BUNDLER` in `.env`: `web-vite`, `web-rspack` or `web-esbuild`.
 

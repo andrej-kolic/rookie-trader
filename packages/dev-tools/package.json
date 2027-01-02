@@ -7,7 +7,8 @@
   "exports": {
     "./config/app-port": "./config/app-port.ts",
     "./config/environment": "./config/environment.ts",
-    "./config/package-dir": "./config/package-dir.ts"
+    "./config/package-dir": "./config/package-dir.ts",
+    "./config/size-limit": "./config/size-limit.ts"
   },
   "bin": {
     "dev-tools-app-target": "./bin/app-target.js",
@@ -28,6 +29,7 @@
     "@repo/typescript-config": "workspace:*",
     "@types/node": "catalog:",
     "dotenv-flow": "4.1.0",
+    "size-limit": "catalog:",
     "vitest": "catalog:",
     "zod": "catalog:"
   },

@@ -51,6 +51,10 @@ catalog:
   # Validation
   zod: 4.6.7
 
+  # Bundle size limits
+  size-limit: 14.3.0
+  '@size-limit/file': 14.3.0
+
   # Browser capture
   playwright-core: 1.66.1
   # Only e2e uses it, but it must match playwright-core.

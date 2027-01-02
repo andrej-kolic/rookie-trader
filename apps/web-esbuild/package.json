@@ -16,6 +16,7 @@
     "lint": "oxlint --type-aware",
     "preview": "tsx ./scripts/preview.ts",
     "check:type": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "check:size": "size-limit",
     "check:page-split": "dev-tools-check-page-split dist @repo/web/tooling",
     "clear:output": "rm -rf ./dev",
     "clear:dist": "rm -rf ./dist"
@@ -30,6 +31,7 @@
     "@repo/client-types": "workspace:*",
     "@repo/dev-tools": "workspace:*",
     "@repo/oxlint-config": "workspace:*",
+    "@size-limit/file": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
@@ -39,6 +41,7 @@
     "esbuild-plugin-copy": "2.1.1",
     "postcss": "catalog:",
     "serve": "catalog:",
+    "size-limit": "catalog:",
     "tsx": "catalog:"
   }
 }
