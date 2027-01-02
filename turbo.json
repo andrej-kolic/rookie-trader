@@ -5,6 +5,7 @@
     "TARGET_URL",
     "BUNDLER",
     "BUILD_ENVIRONMENT",
+    "BUILD_PROFILE",
     "CI",
     "NODE_ENV",
     "NODE_DEBUG",

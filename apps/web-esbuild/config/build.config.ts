@@ -14,6 +14,7 @@ const BUILD_DIR = 'dist';
 const environmentVariables = loadEnvironmentVariables({
   envDir: webEnvDir,
   buildEnvironment,
+  devServer: false,
   customEnvVars: {
     BUNDLER: 'web-esbuild',
     // The build environment, as in Vite (--mode); esbuild has no modes of its

@@ -22,9 +22,7 @@ export const environmentSchema = z.strictObject({
     })
     .transform((url) => url.replace(/\/+$/, '')),
 
-  // The title is optional because `packages/web/.env`, which sets it, is not in
-  // git, so CI builds for development and production have none.
-  APP_REACT_TITLE: z.string().optional(),
+  APP_REACT_TITLE: z.string().min(1),
 
   // Every env file sets the first one to its own name, so the app can show
   // which file won. The others are set by one file each.

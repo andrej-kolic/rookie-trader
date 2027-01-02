@@ -45,6 +45,9 @@ const rspackConfig = (
   const environmentVariables = loadEnvironmentVariables({
     envDir: webEnvDir,
     buildEnvironment,
+    // The Rspack CLI sets RSPACK_SERVE only for `rspack serve`; --mode can be
+    // development in a build too.
+    devServer: env.RSPACK_SERVE === true,
     customEnvVars: {
       BUNDLER: 'web-rspack',
       // The build environment, as in Vite (--mode); options.mode is only

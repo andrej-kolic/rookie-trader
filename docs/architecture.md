@@ -57,6 +57,8 @@ Paths are relative to `packages/web/src/`.
   → at APP_REACT_KRAKEN_PROXY_URL
 ```
 
+`packages/web/.env` holds the defaults of every build, and `.env.<BUILD_ENVIRONMENT>` what one environment changes, such as the title on staging. Your own values go in the `.local` files, which git ignores. Checks such as `pnpm check:page-split` set `BUILD_PROFILE`: those builds skip the `.local` files and get a fake backend address from `.env.profile`. Which files load when: [Add an env variable](template/env.md#which-env-files-load).
+
 To add a variable, set it in the env file, then add it to `env-schema.ts`, to `packages/web/src/config/environment.ts`, and to `globalEnv` in `turbo.json`. After changing an env file, stop the dev server and start it again; pressing `r` in Vite keeps the old values. Why: [T0007-env-validated-at-build](template/decisions/T0007-env-validated-at-build.md).
 
 ## Live data
