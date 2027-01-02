@@ -77,7 +77,6 @@ allowBuilds:
   '@parcel/watcher': true
   core-js-pure: false
   esbuild: true
-  netlify-cli: false
   node-jq: true
   sharp: true
   tldjs: false

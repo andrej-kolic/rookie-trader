@@ -6,16 +6,23 @@ Parameters:
     Type: String
     Description: Name of the project/application
     AllowedPattern: ^[a-z0-9\-]{3,20}$
-  GitHubOrg:
-    Type: String
-    Description: 'GitHub organization or username'
-  GitHubRepo:
-    Type: String
-    Description: 'GitHub repository name'
+  GitHubSubjects:
+    Type: CommaDelimitedList
+    Description: 'OIDC sub claims that may assume the deploy role, one <prefix>:environment:<name> per GitHub environment'
+    AllowedPattern: ^repo:\S+:environment:\S+$
   OIDCProviderArn:
     Type: String
     Description: 'ARN of the GitHub OIDC Provider (if it already exists)'
     Default: ''
+  HostedZoneIds:
+    Type: CommaDelimitedList
+    Description: 'Route 53 hosted zone IDs the deploy role may change records in'
+  StageStackArns:
+    Type: CommaDelimitedList
+    Description: 'ARNs of the stage stacks and their nested stacks, two per environment: stack/<project>-<environment>/* and stack/<project>-<environment>-*/*'
+  StageBucketArns:
+    Type: CommaDelimitedList
+    Description: 'ARNs of the stage buckets and their objects, two per environment: <project>-<environment>-* and <project>-<environment>-*/*'
 
 Conditions:
   CreateOIDCProvider: !Equals [!Ref OIDCProviderArn, '']
@@ -45,11 +52,15 @@ Resources:
                 - !Ref GitHubOIDCProvider
                 - !Ref OIDCProviderArn
             Action: sts:AssumeRoleWithWebIdentity
+            # Only jobs that run in one of the listed environments, e.g.
+            # repo:<owner>/<repo>:environment:staging. Repos created after
+            # 2026-07-15 send owner and repo IDs in the prefix, so it comes
+            # from GitHub's API instead of the org and repo names.
+            # docs/template/decisions/T0029-deploy-role-trusts-sub-prefix-per-environment.md
             Condition:
               StringEquals:
                 'token.actions.githubusercontent.com:aud': sts.amazonaws.com
-              StringLike:
-                'token.actions.githubusercontent.com:sub': !Sub 'repo:${GitHubOrg}/${GitHubRepo}:*'
+                'token.actions.githubusercontent.com:sub': !Ref GitHubSubjects
       ManagedPolicyArns:
         - !Ref GitHubActionsPolicy
       Tags:
@@ -62,7 +73,8 @@ Resources:
       PolicyDocument:
         Version: '2012-10-17'
         Statement:
-          # CloudFormation actions require stack-specific ARNs for least privilege
+          # Only the stage stacks, not this role's own stack or another
+          # project's whose name starts the same way.
           - Effect: Allow
             Action:
               - cloudformation:CreateStack
@@ -74,6 +86,17 @@ Resources:
               - cloudformation:DeleteChangeSet
               - cloudformation:DescribeChangeSet
               - cloudformation:GetTemplate
+            Resource: !Ref StageStackArns
+          # cloudfront-site.yaml uses the Serverless transform, and
+          # CreateChangeSet is checked against the transform's ARN too.
+          - Effect: Allow
+            Action:
+              - cloudformation:CreateChangeSet
+            Resource: !Sub 'arn:aws:cloudformation:${AWS::Region}:aws:transform/Serverless-2016-10-31'
+          # These act on a template, not a stack, so they don't support
+          # resource-level permissions.
+          - Effect: Allow
+            Action:
               - cloudformation:GetTemplateSummary
               - cloudformation:ValidateTemplate
               - cloudformation:Package
@@ -106,15 +129,33 @@ Resources:
               - s3:PutEncryptionConfiguration
               - s3:GetBucketAcl
               - s3:PutBucketAcl
-            Resource:
-              - !Sub 'arn:aws:s3:::*-*'
-              - !Sub 'arn:aws:s3:::*-*/*'
+              - s3:GetBucketPublicAccessBlock
+              - s3:PutBucketPublicAccessBlock
+            # The stage buckets, and the bucket deploy.sh packages the
+            # nested templates into.
+            Resource: !Split
+              - ','
+              - !Join
+                - ','
+                - - !Join [',', !Ref StageBucketArns]
+                  - !Sub 'arn:aws:s3:::${ProjectName}-cf-templates-${AWS::AccountId}-${AWS::Region}'
+                  - !Sub 'arn:aws:s3:::${ProjectName}-cf-templates-${AWS::AccountId}-${AWS::Region}/*'
           - Effect: Allow
             Action:
               - route53:GetHostedZone
-              - route53:ListHostedZones
               - route53:ChangeResourceRecordSets
               - route53:ListResourceRecordSets
+            Resource: !Split
+              - ','
+              - !Sub
+                - 'arn:aws:route53:::hostedzone/${ZoneIds}'
+                - ZoneIds:
+                    !Join [',arn:aws:route53:::hostedzone/', !Ref HostedZoneIds]
+          # ListHostedZones is account-wide and GetChange takes a change ID,
+          # so neither supports resource-level permissions.
+          - Effect: Allow
+            Action:
+              - route53:ListHostedZones
               - route53:GetChange
             Resource: '*'
           - Effect: Allow
@@ -159,33 +200,16 @@ Resources:
             Resource: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:response-headers-policy/*'
           - Effect: Allow
             Action:
-              - iam:PassRole
-            Resource: !Sub 'arn:aws:iam::${AWS::AccountId}:role/*'
-          - Effect: Allow
-            Action:
-              - iam:CreateRole
-              - iam:DeleteRole
-              - iam:GetRole
-              - iam:UpdateRole
-              - iam:CreatePolicy
-              - iam:DeletePolicy
-              - iam:GetPolicy
-              - iam:AttachRolePolicy
-              - iam:DetachRolePolicy
-              - iam:PutRolePolicy
-              - iam:DeleteRolePolicy
-              - iam:GetRolePolicy
-              - iam:CreateInstanceProfile
-              - iam:DeleteInstanceProfile
-              - iam:AddRoleToInstanceProfile
-              - iam:RemoveRoleFromInstanceProfile
-              - iam:TagRole
-              - iam:UntagRole
-              - iam:ListRoleTags
-              - iam:TagPolicy
-              - iam:UntagPolicy
-              - iam:ListPolicyTags
-            Resource: !Sub 'arn:aws:iam::${AWS::AccountId}:role/*'
+              - cloudfront:CreateFunction
+              - cloudfront:UpdateFunction
+              - cloudfront:DeleteFunction
+              - cloudfront:DescribeFunction
+              - cloudfront:GetFunction
+              - cloudfront:PublishFunction
+              - cloudfront:TagResource
+              - cloudfront:UntagResource
+              - cloudfront:ListTagsForResource
+            Resource: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:function/*'
           - Effect: Allow
             Action:
               - sts:GetCallerIdentity

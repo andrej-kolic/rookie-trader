@@ -17,16 +17,9 @@ ACTION=${1}
 ENVIRONMENT=${2}
 CONFIG_FILE="${ROOT_DIR}/deploy-config.json"
 BUNDLER_NAME="${BUNDLER:-web-vite}"
-
-get_aws_account_id() {
-    print_info "Checking AWS credentials..."
-    ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text 2> /dev/null)
-    if [ -z "$ACCOUNT_ID" ]; then
-        print_error "AWS credentials not configured. Please run 'aws configure' first."
-        exit 1
-    fi
-    print_debug "AWS Account ID: $ACCOUNT_ID"
-}
+# Every bundler writes content-hashed files to assets/: a changed file gets a new name,
+# so browsers and CloudFront may keep these for a year without checking.
+ASSETS_CACHE_CONTROL="public, max-age=31536000, immutable"
 
 get_config() {
     print_info "Loading configuration for environment: $ENVIRONMENT from $CONFIG_FILE"
@@ -89,7 +82,7 @@ deploy_infrastructure() {
         --region "$REGION" \
         --stack-name "$STACK_NAME" \
         --template-file "${ROOT_DIR}/packaged.template" \
-        --capabilities CAPABILITY_NAMED_IAM CAPABILITY_AUTO_EXPAND \
+        --capabilities CAPABILITY_AUTO_EXPAND \
         --parameter-overrides "${PARAMETERS[@]}" \
         --tags Solution="$PROJECT_NAME" Environment="$ENVIRONMENT"; then
         print_error "Failed to deploy infrastructure"
@@ -158,6 +151,12 @@ sync_site_content() {
         exit 1
     fi
 
+    # Before any upload, so no .map file is ever published: see docs/template/error-reporting.md.
+    if ! pnpm --dir "$MONOREPO_ROOT_DIR" exec dev-tools-sentry-sourcemaps "$SITE_DIR"; then
+        print_error "Source maps left in $SITE_DIR; nothing was deployed."
+        exit 1
+    fi
+
     # exit 0
 
     # Get the S3 bucket name from CloudFormation outputs
@@ -174,9 +173,67 @@ sync_site_content() {
 
     print_info "BUCKET_NAME: $BUCKET_NAME"
 
-    aws s3 sync "$SITE_DIR" "s3://$BUCKET_NAME" --delete
+    # Upload order: hashed assets, then other files, then index.html, so a new page never
+    # points to a file that isn't uploaded yet. cp (not sync) re-sends every file, so each
+    # one gets its Cache-Control even when its content is unchanged.
+    if ! aws s3 cp "$SITE_DIR/assets" "s3://$BUCKET_NAME/assets" --recursive \
+        --cache-control "$ASSETS_CACHE_CONTROL"; then
+        print_error "Failed to upload assets to s3://$BUCKET_NAME/assets"
+        exit 1
+    fi
+
+    # no-cache: browsers may store the file but must check for a newer one before using it.
+    if ! aws s3 cp "$SITE_DIR" "s3://$BUCKET_NAME" --recursive \
+        --exclude "assets/*" --exclude "index.html" --cache-control "no-cache"; then
+        print_error "Failed to upload site files to s3://$BUCKET_NAME"
+        exit 1
+    fi
+
+    if ! aws s3 cp "$SITE_DIR/index.html" "s3://$BUCKET_NAME/index.html" \
+        --cache-control "no-cache"; then
+        print_error "Failed to upload index.html to s3://$BUCKET_NAME"
+        exit 1
+    fi
+
+    # --size-only: without it, a local clock ahead of S3 makes sync re-upload every file
+    # cp just sent, without Cache-Control. assets/ is left out: see delete_old_assets.
+    if ! aws s3 sync "$SITE_DIR" "s3://$BUCKET_NAME" --delete --size-only \
+        --exclude "assets/*"; then
+        print_error "Failed to remove deleted files from s3://$BUCKET_NAME"
+        exit 1
+    fi
+
+    delete_old_assets
 
     print_success "Site content synced to s3://$BUCKET_NAME"
+}
+
+# A tab still on an older version loads code on demand (Sentry, through import()) from that
+# version's assets/ files, so they stay for OLD_ASSETS_DAYS. Every deploy re-uploads the
+# current files above, so only files no deploy has sent for that long are older.
+# docs/template/decisions/T0010-keep-old-assets-on-deploy.md
+OLD_ASSETS_DAYS=7
+
+delete_old_assets() {
+    local cutoff
+    cutoff=$(date -u -d "-${OLD_ASSETS_DAYS} days" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null ||
+        date -u -v-"${OLD_ASSETS_DAYS}"d +%Y-%m-%dT%H:%M:%SZ)
+
+    local old_keys
+    if ! old_keys=$(aws s3api list-objects-v2 --bucket "$BUCKET_NAME" --prefix "assets/" \
+        --query "Contents[?LastModified<'${cutoff}'].Key" --output text); then
+        print_error "Failed to list old assets in s3://$BUCKET_NAME/assets"
+        exit 1
+    fi
+
+    local key
+    for key in $old_keys; do
+        [ "$key" = "None" ] && continue
+        if ! aws s3 rm "s3://$BUCKET_NAME/$key"; then
+            print_error "Failed to delete s3://$BUCKET_NAME/$key"
+            exit 1
+        fi
+    done
 }
 
 invalidate_cloudfront_cache() {
@@ -198,9 +255,12 @@ invalidate_cloudfront_cache() {
     print_info "DISTRIBUTION_ID: $DISTRIBUTION_ID"
 
     # Invalidate all objects (you can change the path as needed)
-    aws cloudfront create-invalidation \
+    if ! aws cloudfront create-invalidation \
         --distribution-id "$DISTRIBUTION_ID" \
-        --paths "/*"
+        --paths "/*"; then
+        print_error "Failed to invalidate CloudFront cache"
+        exit 1
+    fi
 
     print_success "CloudFront cache invalidation requested."
 }

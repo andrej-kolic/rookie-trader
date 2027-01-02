@@ -24,6 +24,8 @@ on:
 
 env:
   HUSKY: 0
+  # Sentry's DSN: unset or empty builds without error reporting (docs/template/error-reporting.md).
+  APP_REACT_SENTRY_DSN: ${{ vars.APP_REACT_SENTRY_DSN }}
   # SELECTED_ENVIRONMENT: ${{ github.ref_name }}
   BRANCH_NAME: ${{ github.ref_name }}
   BUILD_ENVIRONMENT: ${{ github.event.inputs.environment }}
@@ -54,7 +56,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
 
-      # Builds before the deploy; the code checks already ran on the PR.
+      # Builds and checks env guards before the deploy; the code checks already ran on the PR.
       - name: Build project
         uses: ./.github/actions/build-project
         with:
@@ -67,6 +69,7 @@ jobs:
           check-type: 'false'
           run-lint: 'false'
           run-tests: 'false'
+          check-size: 'false'
 
       - name: Log Build output
         run: ls "apps/$BUNDLER/dist"
@@ -74,6 +77,11 @@ jobs:
       - name: Deploy to Netlify
         id: netlify_deploy
         run: pnpm run --filter @repo/infra-netlify deploy:ci
+        # Source map upload (docs/template/error-reporting.md); unset skips it.
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
         # NOTE: output saved in a file we can read (deploy_output.json), in this format:
         # {
         #   "site_id": "3f2b1c9e-5d4a-4e8b-9c7f-1a2b3c4d5e6f",
