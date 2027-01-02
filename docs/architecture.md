@@ -132,7 +132,8 @@ Why: [T0039-logger-in-commons](template/decisions/T0039-logger-in-commons.md).
 
 Tailwind v4, with one dark navy theme in `packages/ui/src/theme.css`.
 
-- **Variants** of a component are written with `tailwind-variants`.
+- **Generic controls** (button, text field, select) are [shadcn/ui](https://ui.shadcn.com/docs) components in `packages/ui/src/shadcn/`, style `base-vega`. How to add one: [Style the app](template/styling.md#add-a-shadcn-component). `IconButton` is built on `Button`.
+- **Trading components** (order book, chart, ticker, trades table, market selector) are our own, with variants written in `tailwind-variants`.
 - **Colours** have our names, such as `surface` and `rise`, and shadcn's, such as `primary` and `muted-foreground`. shadcn's `accent` and `muted` are fills, not text colours.
 
 ## Pages

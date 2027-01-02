@@ -5,7 +5,9 @@ export { OrderBookDisplay } from './OrderBookDisplay';
 export { PriceChart } from './PriceChart';
 export { TradeHistoryTable } from './TradeHistoryTable';
 export { SystemStatus } from './SystemStatus';
-export { Button } from './Button';
+export { Button } from './shadcn/button';
+export { Input } from './shadcn/input';
+export { NativeSelect, NativeSelectOption } from './shadcn/native-select';
 export { IconButton } from './IconButton';
 export { Tab, tab } from './Tab';
 export { useDismiss } from './hooks/useDismiss';
@@ -20,7 +22,6 @@ export type {
   OrderBookLevelProps,
 } from './OrderBookDisplay';
 export type { PriceChartProps } from './PriceChart';
-export type { ButtonProps } from './Button';
 export type { IconButtonProps } from './IconButton';
 export type { TabProps } from './Tab';
 export type {

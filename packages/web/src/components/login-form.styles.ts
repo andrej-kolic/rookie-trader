@@ -13,8 +13,6 @@ export const loginForm = tv({
     field: 'flex flex-col gap-1.5',
     label:
       'text-[0.8125rem] font-medium tracking-[0.02em] text-muted-foreground uppercase',
-    input:
-      'w-full rounded-md border border-border bg-void px-3 py-2 text-[0.9375rem] text-ink transition-[border-color] duration-150 outline-none focus:border-primary/70 focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--primary)_12%,transparent)]',
     error:
       'rounded-md border border-danger/40 bg-danger/15 px-3 py-2 text-sm text-danger',
   },

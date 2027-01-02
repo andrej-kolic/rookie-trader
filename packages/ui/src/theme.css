@@ -1,3 +1,10 @@
+/* Animations and state variants, e.g. `data-active:`, in shadcn's components */
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+/* There is only a dark theme, so shadcn's `dark:` classes always apply. */
+@custom-variant dark (&);
+
 /* Navy palette, copied from reys-lab's palette experiment (navy, shade a).
    Components read colours only through these tokens. The ones without `theme-`
    in the name are also shadcn's, whose components look for that name. */
@@ -18,7 +25,6 @@
   /* Main buttons and active tabs. Cyan, not the palette's mint, which is kept for
      rising prices so an active tab or button never reads as "price up". */
   --primary: #4cc9f0;
-  --primary-hover: #70d4f3;
   --primary-foreground: #0d0f23;
   /* The palette's indigo, for decoration only (background glow) */
   --theme-decor: #8b8cf7;
@@ -62,6 +68,13 @@ body {
   line-height: normal;
 }
 
+@layer base {
+  /* Tailwind's reset gives buttons the arrow cursor */
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
 /* Tailwind colour names for the tokens above, e.g. `bg-surface`,
    `text-muted-foreground`, `border-border`, `text-rise`. `inline` keeps them
    resolving through the variables above. Takes effect only when imported from
@@ -78,7 +91,6 @@ body {
   --color-muted-foreground: var(--muted-foreground);
   --color-dim: var(--theme-dim);
   --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-gold: var(--theme-gold);
   --color-rise: var(--theme-rise);

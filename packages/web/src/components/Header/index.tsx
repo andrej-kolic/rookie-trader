@@ -127,9 +127,9 @@ export function Header({
               <div className={s.menu()}>
                 <p className={s.menuLabel()}>✓ Connected to Kraken</p>
                 <Button
-                  intent="danger-subtle"
+                  variant="destructive"
                   size="sm"
-                  className="w-full"
+                  className={s.disconnect()}
                   onClick={() => {
                     setMenuOpen(false);
                     onLogout?.();

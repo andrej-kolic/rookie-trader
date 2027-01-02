@@ -37,6 +37,11 @@ const config: OxlintConfig = defineConfig({
     // `<output>` may hold only inline content, and these status regions hold
     // blocks; `<dialog>` keeps its own open state, which React sets here.
     'jsx-a11y/prefer-tag-over-role': 'off',
+    // The form fields of @repo/ui, so that a label around one counts.
+    'jsx-a11y/label-has-associated-control': [
+      'error',
+      { controlComponents: ['Input', 'NativeSelect'] },
+    ],
     // Who may import what, so a feature can be changed or deleted without
     // breaking another one. Imports inside one page or one feature are always
     // allowed.

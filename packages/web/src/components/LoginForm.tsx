@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Button, useDismiss } from '@repo/ui';
+import { Button, Input, useDismiss } from '@repo/ui';
 import { loginForm } from './login-form.styles';
 
 interface LoginFormProps {
@@ -54,7 +54,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             <label htmlFor="apiKey" className={s.label()}>
               API Key
             </label>
-            <input
+            <Input
               id="apiKey"
               type="text"
               value={apiKey}
@@ -62,7 +62,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 setApiKey(e.target.value);
               }}
               required
-              className={s.input()}
               autoComplete="off"
             />
           </div>
@@ -70,7 +69,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             <label htmlFor="apiSecret" className={s.label()}>
               API Secret
             </label>
-            <input
+            <Input
               id="apiSecret"
               type="password"
               value={apiSecret}
@@ -78,7 +77,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 setApiSecret(e.target.value);
               }}
               required
-              className={s.input()}
               autoComplete="current-password"
             />
           </div>

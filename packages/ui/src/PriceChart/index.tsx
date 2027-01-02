@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Button } from '../Button';
+import { Button } from '../shadcn/button';
 import { priceChart, intervalButton } from './styles';
 import { usePriceChart } from './usePriceChart';
 

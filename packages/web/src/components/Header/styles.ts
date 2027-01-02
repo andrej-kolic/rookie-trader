@@ -22,6 +22,9 @@ export const header = tv({
     keys: 'flex gap-1',
     key: 'rounded border border-border px-1.5 font-sans text-[11px] leading-5 text-ink',
     menuLabel: 'mb-2.5 text-[13px] font-medium text-success',
+    // Outlined, so that it stays quiet until hovered
+    disconnect:
+      'w-full border-destructive/40 dark:bg-transparent dark:hover:border-destructive dark:hover:bg-destructive/15',
     github: 'relative block h-auto w-8 text-ink opacity-75',
   },
 });
