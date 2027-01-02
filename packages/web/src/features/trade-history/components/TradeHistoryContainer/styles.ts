@@ -5,7 +5,7 @@ export const tradeHistory = tv({
   slots: {
     // On phones the page itself scrolls, so the table needs its own height
     root: 'flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-surface max-md:h-[70vh] max-md:flex-none',
-    header: `${cardHeader} gap-x-8 gap-y-1 text-sm text-muted max-md:flex-wrap max-md:py-2`,
+    header: `${cardHeader} gap-x-8 gap-y-1 text-sm text-muted-foreground max-md:flex-wrap max-md:py-2`,
     // On phones it always has its own line, so the table doesn't move when
     // "Loading…" appears or goes away
     status: 'ml-auto max-md:ml-0 max-md:basis-full',
@@ -27,7 +27,7 @@ export const tradeHistoryStats = tv({
   slots: {
     root: 'flex shrink-0 gap-8 whitespace-nowrap max-md:gap-4',
     stat: 'flex flex-col gap-0.5',
-    label: 'text-xs text-muted',
+    label: 'text-xs text-muted-foreground',
     loaded: `${figure} min-w-[7ch]`,
     total: `${figure} min-w-[10ch]`,
     time: `${figure} min-w-[7ch]`,

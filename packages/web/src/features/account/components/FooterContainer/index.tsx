@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Tab } from '@repo/ui';
+import React from 'react';
+import { TabBar, Tabs, TabsContent } from '@repo/ui';
 import { useBalances } from '../../use-balances';
 import { useExecutions } from '../../use-executions';
 import { AuthGuard } from '../../../../components/AuthGuard';
@@ -8,35 +8,20 @@ import { LoadingRows } from './LoadingRows';
 import { BALANCE_COLUMNS, ORDER_COLUMNS, TRADE_COLUMNS } from './columns';
 import { footer } from './styles';
 
-type TabId = 'balances' | 'orders' | 'trades';
-
-const TABS: { id: TabId; label: string }[] = [
+const TABS = [
   { id: 'balances', label: 'Balances' },
   { id: 'orders', label: 'Open orders' },
   { id: 'trades', label: 'Trades' },
-];
+] as const;
 
 export function FooterContainer() {
-  const [activeTab, setActiveTab] = useState<TabId>('balances');
   const balances = useBalances();
   const executions = useExecutions();
   const s = footer();
 
   return (
-    <footer className={s.root()}>
-      <div className={s.tabs()}>
-        {TABS.map(({ id, label }) => (
-          <Tab
-            key={id}
-            active={activeTab === id}
-            onClick={() => {
-              setActiveTab(id);
-            }}
-          >
-            {label}
-          </Tab>
-        ))}
-      </div>
+    <Tabs defaultValue={TABS[0].id} className={s.root()} render={<footer />}>
+      <TabBar tabs={TABS} className={s.tabs()} />
       <div className={s.content()}>
         <AuthGuard
           loading={<LoadingRows label="Loading account" />}
@@ -44,7 +29,7 @@ export function FooterContainer() {
             <div className={s.message()}>Please login to view your account</div>
           }
         >
-          {activeTab === 'balances' && (
+          <TabsContent value="balances">
             <FooterTable
               columns={BALANCE_COLUMNS}
               rows={balances.balances}
@@ -54,8 +39,8 @@ export function FooterContainer() {
               error={balances.error}
               emptyMessage="No balances"
             />
-          )}
-          {activeTab === 'orders' && (
+          </TabsContent>
+          <TabsContent value="orders">
             <FooterTable
               columns={ORDER_COLUMNS}
               rows={executions.openOrders}
@@ -65,8 +50,8 @@ export function FooterContainer() {
               error={executions.error}
               emptyMessage="No open orders"
             />
-          )}
-          {activeTab === 'trades' && (
+          </TabsContent>
+          <TabsContent value="trades">
             <FooterTable
               columns={TRADE_COLUMNS}
               rows={executions.trades}
@@ -76,9 +61,9 @@ export function FooterContainer() {
               error={executions.error}
               emptyMessage="No trades"
             />
-          )}
+          </TabsContent>
         </AuthGuard>
       </div>
-    </footer>
+    </Tabs>
   );
 }

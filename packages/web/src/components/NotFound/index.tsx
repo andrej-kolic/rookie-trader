@@ -8,7 +8,7 @@ export function NotFound() {
       data-testid="not-found"
     >
       <h1 className="text-[20px]">Page not found</h1>
-      <Link to="/" className="text-accent hover:underline">
+      <Link to="/" className="text-primary hover:underline">
         Go to the Trade page
       </Link>
     </main>

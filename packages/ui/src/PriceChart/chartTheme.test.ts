@@ -8,7 +8,7 @@ describe('readChartTheme', () => {
   it('returnsTokenValues_whenThemeTokensAreSet', () => {
     const root = document.documentElement;
     root.style.setProperty('--theme-surface', '#111111');
-    root.style.setProperty('--theme-muted', '#222222');
+    root.style.setProperty('--muted-foreground', '#222222');
     root.style.setProperty('--theme-border', '#333333');
     root.style.setProperty('--theme-rise', '#444444');
     root.style.setProperty('--theme-fall', '#555555');

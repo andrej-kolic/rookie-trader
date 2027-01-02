@@ -139,3 +139,14 @@ describe('MarketSelector "/" shortcut', () => {
     expect(screen.queryByPlaceholderText('Search')).toBeNull();
   });
 });
+
+describe('MarketSelector tabs', () => {
+  it('skipsListPanel_whenTabPressedOnOpenTab', async () => {
+    const { user } = renderOpen();
+
+    await user.click(screen.getByRole('tab', { name: 'All' }));
+    await user.tab();
+
+    expect(document.activeElement).not.toBe(screen.getByRole('tabpanel'));
+  });
+});

@@ -29,7 +29,7 @@ export function readChartTheme(root: Element = document.documentElement) {
 
   return {
     background: read('--theme-surface', FALLBACK.background),
-    text: read('--theme-muted', FALLBACK.text),
+    text: read('--muted-foreground', FALLBACK.text),
     grid: read('--theme-border', FALLBACK.grid),
     rise: read('--theme-rise', FALLBACK.rise),
     fall: read('--theme-fall', FALLBACK.fall),

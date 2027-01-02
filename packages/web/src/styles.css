@@ -16,7 +16,7 @@ body {
     ),
     radial-gradient(
       34rem 18rem at calc(100% - 32px) 37px,
-      color-mix(in oklab, var(--theme-accent) 12%, transparent),
+      color-mix(in oklab, var(--primary) 12%, transparent),
       transparent 72%
     ),
     var(--theme-bg);

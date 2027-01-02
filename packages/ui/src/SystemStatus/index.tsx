@@ -18,7 +18,7 @@ const systemStatus = tv({
     legendDot: 'mt-1.5',
     legendText: 'flex flex-col gap-0.5',
     legendLabel: 'text-sm font-medium text-ink capitalize',
-    legendDescription: 'text-xs text-muted',
+    legendDescription: 'text-xs text-muted-foreground',
     // Same footprint as the pill, so the header doesn't shift when it loads
     skeleton: 'h-[30px] w-[88px] skeleton rounded-lg',
   },
@@ -28,7 +28,7 @@ const systemStatus = tv({
       maintenance: { trigger: 'text-danger', legendDot: 'text-danger' },
       cancel_only: { trigger: 'text-caution', legendDot: 'text-caution' },
       limit_only: { trigger: 'text-gold', legendDot: 'text-gold' },
-      post_only: { trigger: 'text-accent', legendDot: 'text-accent' },
+      post_only: { trigger: 'text-primary', legendDot: 'text-primary' },
       offline: { trigger: 'text-dim', legendDot: 'text-dim' },
     },
     current: {

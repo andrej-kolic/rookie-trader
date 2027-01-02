@@ -9,7 +9,7 @@ import {
   type HistoryPeriod,
   type TradeHistoryFilter,
 } from '@repo/core';
-import { Button } from '@repo/ui';
+import { Button, Input, NativeSelect, NativeSelectOption } from '@repo/ui';
 import { historyFilters } from './styles';
 
 // Typing 20 as the day is reported as day 2 first, so a change waits for the
@@ -95,39 +95,25 @@ export function HistoryFilters({
     <div className={s.root()}>
       <label className={s.field()}>
         <span className={s.label()}>Market</span>
-        <span className="relative">
-          <select
-            className={s.input({ class: 'w-full appearance-none pr-9' })}
-            value={value.market}
-            onChange={(event) => {
-              const market = HISTORY_MARKETS.find(
-                (item) => item === event.target.value,
-              );
-              if (market) onChange({ ...value, market });
-            }}
-          >
-            {HISTORY_MARKETS.map((market) => (
-              <option key={market}>{market}</option>
-            ))}
-          </select>
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            className={s.arrow()}
-          >
-            <path d="m6 9 6 6 6-6" />
-          </svg>
-        </span>
+        <NativeSelect
+          className="w-full"
+          value={value.market}
+          onChange={(event) => {
+            const market = HISTORY_MARKETS.find(
+              (item) => item === event.target.value,
+            );
+            if (market) onChange({ ...value, market });
+          }}
+        >
+          {HISTORY_MARKETS.map((market) => (
+            <NativeSelectOption key={market}>{market}</NativeSelectOption>
+          ))}
+        </NativeSelect>
       </label>
       <div className={s.pair()}>
         <label className={s.field()}>
           <span className={s.label()}>From (UTC)</span>
-          <input
+          <Input
             type="date"
             className={s.input({ joined: 'left' })}
             min={HISTORY_FIRST_DAY}
@@ -140,7 +126,7 @@ export function HistoryFilters({
         </label>
         <label className={s.field()}>
           <span className={s.label()}>To (UTC)</span>
-          <input
+          <Input
             type="date"
             className={s.input({ joined: 'right' })}
             min={HISTORY_FIRST_DAY}
@@ -167,7 +153,7 @@ export function HistoryFilters({
         <div className={s.pair()}>
           <label className={s.field()}>
             <span className={s.label()}>Jump to (UTC)</span>
-            <input
+            <Input
               type="date"
               className={s.input({ joined: 'left' })}
               min={validPeriod.from}
@@ -178,7 +164,7 @@ export function HistoryFilters({
               }}
             />
           </label>
-          <input
+          <Input
             type="time"
             aria-label="Jump to time (UTC)"
             className={s.input({ joined: 'right' })}
@@ -189,9 +175,7 @@ export function HistoryFilters({
             }}
           />
         </div>
-        <Button type="submit" className={s.jumpButton()}>
-          Jump
-        </Button>
+        <Button type="submit">Jump</Button>
       </form>
       {error && (
         <p role="alert" className={s.error()}>

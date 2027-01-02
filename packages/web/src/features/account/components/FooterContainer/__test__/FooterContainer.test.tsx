@@ -104,7 +104,7 @@ describe('FooterContainer orders and trades', () => {
     render(<FooterContainer />);
 
     await publish('executions', { type: 'snapshot', data: [ORDER] });
-    await user.click(screen.getByRole('button', { name: 'Open orders' }));
+    await user.click(screen.getByRole('tab', { name: 'Open orders' }));
 
     expect(screen.getByRole('cell', { name: 'ETH/USD' })).toBeTruthy();
     expect(screen.getByRole('cell', { name: 'sell' })).toBeTruthy();
@@ -133,10 +133,10 @@ describe('FooterContainer orders and trades', () => {
       ],
     });
 
-    await user.click(screen.getByRole('button', { name: 'Open orders' }));
+    await user.click(screen.getByRole('tab', { name: 'Open orders' }));
     expect(screen.getByText('No open orders')).toBeTruthy();
 
-    await user.click(screen.getByRole('button', { name: 'Trades' }));
+    await user.click(screen.getByRole('tab', { name: 'Trades' }));
     expect(screen.getByRole('cell', { name: '4.8 USD' })).toBeTruthy();
   });
 });
