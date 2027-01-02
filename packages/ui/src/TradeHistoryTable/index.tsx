@@ -1,5 +1,5 @@
-import React from 'react';
-import { TableVirtuoso } from 'react-virtuoso';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { TableVirtuoso, type TableVirtuosoHandle } from 'react-virtuoso';
 import { tradeHistoryTable } from './styles';
 
 // Set here, not by the text, because the text height changes when the font
@@ -28,7 +28,7 @@ export interface TradeHistoryTableProps {
   /**
    * The number of the first row, usually 1. Lower it by 50 when 50 rows are
    * added at the start: the rows on the screen then keep their numbers and
-   * their place.
+   * their place. Raise it when rows at the start are removed.
    */
   firstRow: number;
   rowCount: number;
@@ -59,20 +59,51 @@ export function TradeHistoryTable({
   onDrawnRowsChange,
 }: TradeHistoryTableProps): React.JSX.Element {
   const s = tradeHistoryTable();
+  const openingRow =
+    highlightedRow === undefined
+      ? firstRow
+      : Math.max(firstRow, highlightedRow - ROWS_ABOVE_HIGHLIGHTED);
+  const table = useRef<TableVirtuosoHandle>(null);
+  // The row at the top of the screen. It is 5.5 when half of row 5 is hidden.
+  const topRow = useRef(openingRow);
+  const previousFirstRow = useRef(firstRow);
+  const [openingPosition] = useState(() =>
+    createPosition(openingRow - firstRow),
+  );
+
+  // react-virtuoso 4.17.0 scrolls to the opening position after four frames,
+  // and repeats that for 150 ms. When 7,000 of 10,000 rows above are removed
+  // meanwhile, the old position is past the end, and the table shows its last
+  // rows. The library reads the position object at each scroll, so the first
+  // line corrects a scroll that is still to come, and `scrollToIndex` replaces
+  // one that is being repeated.
+  useLayoutEffect(() => {
+    if (firstRow > previousFirstRow.current) {
+      openingPosition.set(openingRow - firstRow);
+      const position = Math.max(0, topRow.current - firstRow);
+      const index = Math.floor(position);
+      table.current?.scrollToIndex({
+        index,
+        offset: (position - index) * ROW_HEIGHT,
+      });
+    }
+    previousFirstRow.current = firstRow;
+  }, [firstRow, openingRow, openingPosition]);
+
   return (
     <TableVirtuoso
+      ref={table}
       className="h-full"
+      onScroll={({ currentTarget }) => {
+        topRow.current = firstRow + currentTarget.scrollTop / ROW_HEIGHT;
+      }}
       firstItemIndex={POSITION_OFFSET + firstRow}
       totalCount={rowCount}
       // Not `fixedItemHeight`: with it, react-virtuoso 4.17.0 crashes when rows
       // are added at the start.
       defaultItemHeight={ROW_HEIGHT}
       increaseViewportBy={EXTRA_PIXELS}
-      initialTopMostItemIndex={
-        highlightedRow === undefined
-          ? 0
-          : Math.max(0, highlightedRow - firstRow - ROWS_ABOVE_HIGHLIGHTED)
-      }
+      initialTopMostItemIndex={openingPosition.location}
       components={{ Table }}
       rangeChanged={({ startIndex, endIndex }) => {
         onDrawnRowsChange?.(
@@ -127,6 +158,19 @@ export function TradeHistoryTable({
       }}
     />
   );
+}
+
+/** A position in the list that can change after the list received it. */
+function createPosition(index: number) {
+  const location = { index, align: 'start' as const };
+  return {
+    // For an object with index 0, the library scrolls without need and draws
+    // the rows later. With a plain 0 it doesn't.
+    location: index === 0 ? 0 : location,
+    set: (newIndex: number) => {
+      location.index = newIndex;
+    },
+  };
 }
 
 // Defined outside the component: a new one on every render would rebuild the

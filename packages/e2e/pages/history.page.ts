@@ -31,6 +31,16 @@ export class HistoryPage {
     });
   }
 
+  /** Tells whether a row is inside the visible part of the table. */
+  async isOnScreen(row: Locator): Promise<boolean> {
+    const [table, box] = await Promise.all([
+      this.root.getByTestId('virtuoso-scroller').boundingBox(),
+      row.boundingBox(),
+    ]);
+    if (!table || !box) return false;
+    return box.y >= table.y && box.y + box.height <= table.y + table.height;
+  }
+
   /** Jumps to a time in UTC, such as `2026-03-02` and `10:00`. */
   async jumpTo(day: string, time: string): Promise<void> {
     await this.root.getByLabel('Jump to (UTC)').fill(day);
