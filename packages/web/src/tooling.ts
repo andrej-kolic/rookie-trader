@@ -1,4 +1,4 @@
-// What the bundler apps and their build check need to know about web, so
+// What the bundler apps and their build checks need to know about web, so
 // @repo/dev-tools never names it: the apps import this and pass it on. Plain
 // data, no imports: every path is relative to web's package folder, and the
 // code that reads a file turns it into a full path.
@@ -19,6 +19,20 @@ export const polyfills = {
   crypto: 'polyfills/crypto.js',
   dotenv: 'polyfills/dotenv.js',
 } as const;
+
+/**
+ * The file whose guard lines `dev-tools-check-env-guards` must find, so that a
+ * build which drops or keeps them proves the env guards work.
+ */
+export const envGuardsFile = 'src/app/env-guards.ts';
+
+/**
+ * The module that starts the fake backend and Kraken, as web imports it: not a
+ * path. `dev-tools-check-env-guards` fails when its file is in a script the
+ * page loads before the app starts, since the app must load it through
+ * import().
+ */
+export const mockModule = '@repo/core/mocks/browser';
 
 /**
  * Each page's data-testid, which only that page renders, and the file that

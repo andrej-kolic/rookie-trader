@@ -24,6 +24,10 @@ const polyfills = Object.fromEntries(
   ]),
 );
 
+// The file that starts the fake backend and Kraken, which @repo/web imports
+// when APP_REACT_KRAKEN_PROXY_URL is "mock".
+const MSW_ENTRY = /[\\/]core[\\/]src[\\/]mocks[\\/]msw-browser\.ts$/;
+
 const distPath = path.resolve('dist');
 
 const debuglog = util.debuglog('web-rspack');
@@ -94,12 +98,47 @@ const rspackConfig = (
       clean: true,
     },
 
-    // The plugin below writes the dev server's source maps. A build has none.
-    devtool: false,
+    // Production: .map files without a sourceMappingURL comment; the deploy
+    // uploads them to Sentry and deletes them.
+    // Development: the plugin below writes the maps instead.
+    devtool: options.mode === 'production' ? 'hidden-source-map' : false,
 
     resolve: {
       extensions: ['.ts', '.tsx', '.js', '.jsx'],
       alias: polyfills,
+    },
+
+    // Names the lazy-loaded files of Sentry and of the fakes (MSW)
+    // sentry-*.js and msw-browser-*.js, as Vite and esbuild do. The size check
+    // measures Sentry's file on its own: see
+    // packages/dev-tools/config/size-limit.ts.
+    optimization: {
+      splitChunks: {
+        cacheGroups: {
+          sentry: {
+            test: /[\\/](@sentry|@sentry-internal|error-reporting[\\/]sentry)/,
+            name: 'sentry',
+            chunks: 'async',
+            enforce: true,
+          },
+          // Every module only the fakes' file uses, so code shared with
+          // other files, such as Zod, stays out of it. Rspack drops
+          // webpackChunkName comments, so the file is found by its entry.
+          mswBrowser: {
+            test: (module, { chunkGraph }) =>
+              chunkGraph
+                .getModuleChunks(module)
+                .every((chunk) =>
+                  chunkGraph
+                    .getChunkModules(chunk)
+                    .some((m) => MSW_ENTRY.test(m.nameForCondition() ?? '')),
+                ),
+            name: 'msw-browser',
+            chunks: 'async',
+            enforce: true,
+          },
+        },
+      },
     },
 
     plugins: [

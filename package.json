@@ -23,6 +23,7 @@
     "check:type": "dotenv -- turbo run check:type",
     "check:page-split": "dotenv -- sh -c 'BUILD_PROFILE=\"${BUILD_PROFILE:-bare}\" turbo run check:page-split \"$@\"' -- ",
     "check:size": "dotenv -- sh -c 'BUILD_PROFILE=\"${BUILD_PROFILE:-bare}\" turbo run check:size \"$@\"' -- ",
+    "check:env-guards": "dotenv -- sh -c 'BUILD_PROFILE=\"${BUILD_PROFILE:-bare}\" turbo run check:env-guards \"$@\"' -- ",
     "check:unused": "dotenv -- knip",
     "check:format": "dotenv -- oxfmt --check",
     "check:agents": "pnpm rules:check && rulesync generate --check -t claudecode -f skills,commands && rulesync generate --check -t cursor -f commands,mcp",

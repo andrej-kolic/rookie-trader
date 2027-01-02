@@ -5,9 +5,25 @@
  */
 
 import { getLogger } from '@repo/commons';
+import type { RootOptions } from 'react-dom/client';
 import { apiBaseUrl } from '../config/api';
+import { errorReportingHandlers } from '../error-reporting';
 
 const log = getLogger('web:app:optional-features');
+
+/**
+ * `createRoot` options that report React's caught, uncaught and recoverable
+ * errors to Sentry. Empty on the dev server and in builds without
+ * `APP_REACT_SENTRY_DSN`.
+ */
+export const rootOptions: RootOptions = {};
+
+if (import.meta.env.PROD && import.meta.env.APP_REACT_SENTRY_DSN) {
+  Object.assign(
+    rootOptions,
+    errorReportingHandlers(import('../error-reporting/sentry')),
+  );
+}
 
 // The apps import this file, so they render only once the fakes answer.
 if (import.meta.env.APP_REACT_KRAKEN_PROXY_URL === 'mock') {

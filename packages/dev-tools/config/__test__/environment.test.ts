@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -12,6 +13,7 @@ import {
 const REQUIRED = [
   'APP_REACT_TITLE="Test App"',
   'APP_REACT_ENV_FILE=".env"',
+  'APP_REACT_VERSION="1.2.3"',
   'APP_REACT_KRAKEN_PROXY_URL="https://api.test"',
 ].join('\n');
 const BUNDLER_VALUES = { BUNDLER: 'web-vite', MODE: 'staging', PROD: true };
@@ -65,6 +67,8 @@ describe('loadEnvironmentVariables', () => {
       APP_REACT_TITLE: 'Test App',
       APP_REACT_ENV_FILE: '.env',
       APP_REACT_KRAKEN_PROXY_URL: 'https://api.test',
+      APP_REACT_VERSION: '1.2.3',
+      APP_REACT_SENTRY_TRACES_SAMPLE_RATE: 0.1,
       BUILD_ENVIRONMENT: 'staging',
       ...BUNDLER_VALUES,
     });
@@ -120,6 +124,64 @@ describe('loadEnvironmentVariables', () => {
       expect(() => load()).toThrow(/must be "mock" or a URL such as/);
     },
   );
+
+  it('throws when APP_REACT_SENTRY_DSN is not a URL', () => {
+    writeEnvFile(`${REQUIRED}\nAPP_REACT_SENTRY_DSN="not-a-url"`);
+
+    expect(() => load()).toThrow(/APP_REACT_SENTRY_DSN/);
+  });
+
+  it('reads APP_REACT_SENTRY_TRACES_SAMPLE_RATE as a number', () => {
+    writeEnvFile(`${REQUIRED}\nAPP_REACT_SENTRY_TRACES_SAMPLE_RATE="0.25"`);
+
+    expect(load().APP_REACT_SENTRY_TRACES_SAMPLE_RATE).toBe(0.25);
+  });
+
+  it('treats an empty APP_REACT_SENTRY_TRACES_SAMPLE_RATE as unset', () => {
+    process.env.APP_REACT_SENTRY_TRACES_SAMPLE_RATE = '';
+    writeEnvFile(REQUIRED);
+
+    expect(load().APP_REACT_SENTRY_TRACES_SAMPLE_RATE).toBe(0.1);
+  });
+
+  it.each(['1.5', '-0.1', 'all'])(
+    'throws when APP_REACT_SENTRY_TRACES_SAMPLE_RATE is %s',
+    (rate) => {
+      writeEnvFile(
+        `${REQUIRED}\nAPP_REACT_SENTRY_TRACES_SAMPLE_RATE="${rate}"`,
+      );
+
+      expect(() => load()).toThrow(/APP_REACT_SENTRY_TRACES_SAMPLE_RATE/);
+    },
+  );
+
+  it('sets GIT_COMMIT to the commit checked out in envDir', () => {
+    writeEnvFile(REQUIRED);
+    const git = (...args: string[]) =>
+      execFileSync('git', args, { cwd: envDir, encoding: 'utf8' }).trim();
+    git('init', '-q');
+    git(
+      '-c',
+      'user.name=test',
+      '-c',
+      'user.email=test@example.com',
+      '-c',
+      'commit.gpgsign=false',
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      'test',
+    );
+
+    expect(load().GIT_COMMIT).toBe(git('rev-parse', 'HEAD'));
+  });
+
+  it('leaves GIT_COMMIT unset outside a git checkout', () => {
+    writeEnvFile(REQUIRED);
+
+    expect(load().GIT_COMMIT).toBeUndefined();
+  });
 
   it('throws naming an APP_REACT_* variable that is not in the schema', () => {
     writeEnvFile(`${REQUIRED}\nAPP_REACT_TYPO="x"`);
@@ -413,6 +475,8 @@ describe('defineEnvironmentVariables', () => {
       APP_REACT_ENV_FILE: '.env',
       APP_REACT_TITLE: 'Test App',
       APP_REACT_KRAKEN_PROXY_URL: 'https://api.test',
+      APP_REACT_VERSION: '1.2.3',
+      APP_REACT_SENTRY_TRACES_SAMPLE_RATE: 0.1,
     });
 
     expect(defined['import.meta.env.BUNDLER']).toBe('"web-esbuild"');

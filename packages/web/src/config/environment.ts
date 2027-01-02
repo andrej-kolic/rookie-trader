@@ -14,6 +14,9 @@ const environmentVariables = {
 
   APP_REACT_TITLE: import.meta.env.APP_REACT_TITLE,
   APP_REACT_KRAKEN_PROXY_URL: import.meta.env.APP_REACT_KRAKEN_PROXY_URL,
+  APP_REACT_VERSION: import.meta.env.APP_REACT_VERSION,
+  APP_REACT_SENTRY_TRACES_SAMPLE_RATE: import.meta.env
+    .APP_REACT_SENTRY_TRACES_SAMPLE_RATE,
 } satisfies EnvironmentVariables;
 
 // TODO: rename to getRuntimeEnvVariables()

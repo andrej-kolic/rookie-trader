@@ -4,7 +4,7 @@
  *
  * That rule fails a test that imports `test` from `@playwright/test`.
  * Tests must import it from `fixtures/app-target.ts`, so that they never send
- * requests to the real backend or Kraken.
+ * requests to Sentry, the real backend or Kraken.
  */
 
 import { defineConfig } from 'oxlint';
@@ -25,7 +25,7 @@ export default defineConfig({
                 name: '@playwright/test',
                 importNames: ['test'],
                 message:
-                  "Import test from '../fixtures/app-target': it answers requests to the backend and Kraken, so the test sends to neither.",
+                  "Import test from '../fixtures/app-target': it answers requests to Sentry, the backend and Kraken, so the test sends to none.",
               },
             ],
           },

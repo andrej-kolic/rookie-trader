@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import dotenvFlow from 'dotenv-flow';
@@ -82,6 +83,22 @@ function envFiles({
   return profile ? files : files.flatMap((file) => [file, `${file}.local`]);
 }
 
+// The commit checked out in `dir`, or undefined outside a git checkout (e.g. a
+// downloaded zip).
+// Read here, not passed in, so local and CI builds get it the same way, as
+// Sentry's bundler plugins do.
+function readGitCommit(dir: string) {
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], {
+      cwd: dir,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Load variables from .env files and process.env. Meant to be used in bundlers.
  * 1. Load .env files from envDir, a later one beating an earlier one: `.env`,
@@ -91,7 +108,8 @@ function envFiles({
  *    set
  * 2. Merge with process.env (process.env has precedence)
  * 3. Filter only variables with PREFIX
- * 4. Enhance with BUILD_ENVIRONMENT and customEnvVars
+ * 4. Enhance with BUILD_ENVIRONMENT, GIT_COMMIT (the commit checked out in
+ *    envDir) and customEnvVars
  * 5. Validate against `environmentSchema`
  *
  * @param envDir directory where .env files are located
@@ -140,10 +158,11 @@ export function loadEnvironmentVariables({
 
   debuglog('custom variables:', customEnvVars);
 
-  // enhance with BUILD_ENVIRONMENT and customEnvVars
+  // enhance with BUILD_ENVIRONMENT, GIT_COMMIT and customEnvVars
   const finalEnvMap = {
     ...filteredEnvMap,
     BUILD_ENVIRONMENT: buildEnvironment,
+    GIT_COMMIT: readGitCommit(envDir),
     ...customEnvVars,
   };
   debuglog('final variable map:', finalEnvMap);
@@ -162,12 +181,13 @@ export function loadEnvironmentVariables({
 /**
  * The `APP_REACT_*` values a build with these settings gets from the env files
  * in `envDir` and from the shell, which wins, as `loadEnvironmentVariables`
- * loads them. On a profile:
- * `{ APP_REACT_KRAKEN_PROXY_URL: 'https://api.example.test', ... }`.
+ * loads them: `{ APP_REACT_TITLE: 'Rookie', ... }` on a
+ * profile.
  * Writes nothing to `process.env` and validates nothing: E2E reads the build's
- * backend address and title with it, and a value written into `process.env`
- * would change Turbo's hash of the build, so the preview would not reuse the
- * checked one (docs/template/decisions/T0040-check-builds-load-env-profile.md).
+ * API address and title with it, and a value written into `process.env` would
+ * change Turbo's hash of the build, so the preview would not reuse the checked
+ * one
+ * (docs/template/decisions/T0040-check-builds-load-env-profile.md).
  *
  * @param envDir directory where .env files are located
  * @param buildEnvironment environment name, e.g. 'staging'

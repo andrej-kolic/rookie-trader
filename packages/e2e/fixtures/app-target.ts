@@ -1,9 +1,11 @@
 /**
  * Every E2E test imports `test` and `expect` from this file, not from
  * Playwright.
- * This file adds two things to each test:
+ * This file adds three things to each test:
  * 1. `appTarget`: the URL of the app being tested.
- * 2. `network`: a fake backend and a fake Kraken, so that no test needs or
+ * 2. `blockSentry`: it stops requests to Sentry, so tests never send anything
+ *    to a real Sentry project.
+ * 3. `network`: a fake backend and a fake Kraken, so that no test needs or
  *    reaches the real ones.
  */
 
@@ -14,6 +16,7 @@ import type { AppTargets } from '@repo/dev-tools/config/app-port';
 import { HttpNetworkFrame, WebSocketNetworkFrame } from 'msw/experimental';
 import { API_URL, IN_APP_MOCK } from '../lib/api-url';
 import { resolvePreviewAppTarget } from '../lib/resolve-preview-target';
+import { SENTRY_ENVELOPE, SENTRY_REPLY } from '../lib/sentry-spans';
 
 interface AppTargetFixtures {
   /**
@@ -21,6 +24,11 @@ interface AppTargetFixtures {
    * `BUNDLER` app's `previewPort`.
    */
   appTarget: AppTargets;
+  /**
+   * Runs in every test without being asked for: answers each request to Sentry
+   * with HTTP 200 in the browser.
+   */
+  blockSentry: void;
   /**
    * The fake backend and Kraken, on in every test. A request or WebSocket to
    * any other address than the app's own is refused, and fails the test.
@@ -30,8 +38,8 @@ interface AppTargetFixtures {
 }
 
 /**
- * Playwright's `test` plus `appTarget` and `network`. Import this in every
- * test, never Playwright's own `test`.
+ * Playwright's `test` plus `appTarget`, `blockSentry` and `network`. Import
+ * this in every test, never Playwright's own `test`.
  */
 export const test = base.extend<AppTargetFixtures>({
   // Playwright requires object destructuring for fixture dependencies.
@@ -39,13 +47,24 @@ export const test = base.extend<AppTargetFixtures>({
   appTarget: async ({}, use) => {
     await use(resolvePreviewAppTarget());
   },
+  blockSentry: [
+    async ({ context }, use) => {
+      await context.route(SENTRY_ENVELOPE, (route) =>
+        route.fulfill(SENTRY_REPLY),
+      );
+      await use();
+    },
+    { auto: true },
+  ],
   network: [
-    async ({ context, appTarget }, use) => {
+    // `blockSentry` is named so that it starts first: the fakes pass a request
+    // to Sentry on to it.
+    async ({ context, appTarget, blockSentry: _ }, use) => {
       const appHost = new URL(appTarget.url).host;
       const unknownRequests: string[] = [];
       const refuseUnknown = (url: URL, name: string) => {
         // The app's own files, and the dev server's reload socket.
-        if (url.host === appHost) return;
+        if (url.host === appHost || SENTRY_ENVELOPE.test(url.href)) return;
         unknownRequests.push(name);
         throw new Error(`The fakes have no answer for ${name}`);
       };

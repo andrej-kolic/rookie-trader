@@ -73,6 +73,12 @@ The fakes are [MSW](https://mswjs.io) handlers in `packages/core/src/mocks/`. Ea
 
 The E2E tests in `packages/e2e` use the same fakes, but answer from Playwright, on a build without them. A request or WebSocket to an address the fakes don't know fails the test. `APP_REACT_KRAKEN_PROXY_URL=mock pnpm e2e` tests the fakes inside the app instead.
 
+## Error reporting
+
+Off: no deployed build has Sentry's code. A build with `APP_REACT_SENTRY_DSN` set sends React's errors and page load times to that [Sentry](https://sentry.io) project, under the release `rookie-trader@<APP_REACT_VERSION>+<commit>`. How to turn it on: [Report errors to Sentry](template/error-reporting.md).
+
+An error in a page shows an error screen under the header (`RouteError`); one outside the pages shows it in place of the whole app (`AppErrorBoundary`). "Try again" reloads the app on both.
+
 ## Live data
 
 Live data comes over Kraken's WebSocket v2 API through `ts-kraken`, as RxJS observables. The price chart is the exception: it polls Kraken's REST OHLC endpoint ([Requests](#requests)).

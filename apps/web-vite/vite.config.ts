@@ -104,6 +104,9 @@ export default defineConfig((configEnv) => {
 
     build: {
       target: browserslistToEsbuild(),
+      // .map files without a sourceMappingURL comment: the deploy uploads them
+      // to Sentry and deletes them.
+      sourcemap: 'hidden',
     },
   };
 });

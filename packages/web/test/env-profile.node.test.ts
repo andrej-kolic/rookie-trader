@@ -46,3 +46,47 @@ describe('.env.profile', () => {
     }
   });
 });
+
+// The features build loads .env.profile.features last, so no other file
+// overrides these values; dev-tools' loader tests cover that order.
+const features = readWebEnvFile('.env.profile.features');
+
+describe('.env.profile.features', () => {
+  // Not optional features: computed by the loader, or test switches for pnpm
+  // check:env-guards.
+  const notFeatures = new Set([
+    'GIT_COMMIT',
+    'APP_REACT_GUARD_ON',
+    'APP_REACT_GUARD_OFF',
+    // Each is set by the env file it is named after.
+    'APP_REACT_ENV_FILE_ROOT',
+    'APP_REACT_ENV_FILE_STAGING',
+    'APP_REACT_ENV_FILE_STAGING_LOCAL',
+  ]);
+
+  it('sets every optional key in the env schema, so the features build turns every feature on', () => {
+    const optionalKeys = Object.entries(environmentSchema.shape)
+      .filter(([, schema]) => schema.safeParse(undefined).success)
+      .map(([key]) => key)
+      .filter((key) => !notFeatures.has(key));
+    const setKeys = Object.entries(features)
+      .filter(([, value]) => value !== '')
+      .map(([key]) => key);
+
+    expect(optionalKeys.length).toBeGreaterThan(0);
+    expect(setKeys).toEqual(expect.arrayContaining(optionalKeys));
+  });
+
+  it('samples every visit, so the web vitals E2E test always gets its spans', () => {
+    const { shape } = environmentSchema;
+
+    expect(
+      shape.APP_REACT_SENTRY_TRACES_SAMPLE_RATE.parse(
+        features.APP_REACT_SENTRY_TRACES_SAMPLE_RATE,
+      ),
+    ).toBe(1);
+    expect(
+      shape.APP_REACT_SENTRY_DSN.parse(features.APP_REACT_SENTRY_DSN),
+    ).toBeDefined();
+  });
+});
