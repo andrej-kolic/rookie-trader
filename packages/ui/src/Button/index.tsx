@@ -5,7 +5,8 @@ const button = tv({
   base: 'cursor-pointer font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60',
   variants: {
     intent: {
-      accent: 'bg-accent text-on-accent enabled:hover:bg-accent-hover',
+      accent:
+        'bg-primary text-primary-foreground enabled:hover:bg-primary-hover',
       danger:
         'bg-danger text-void enabled:hover:bg-[color-mix(in_oklab,var(--theme-danger)_80%,black)]',
       'danger-subtle':

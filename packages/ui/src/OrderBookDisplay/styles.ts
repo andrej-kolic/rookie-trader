@@ -16,12 +16,12 @@ export const orderBook = tv({
       'relative z-1 grid grid-cols-3 gap-2 px-4 py-1.5 font-mono text-[0.8125rem] transition-colors duration-150 hover:bg-white/5 max-[480px]:px-3 max-[480px]:text-xs',
     price: 'text-left font-medium',
     quantity: 'text-right text-xs text-ink',
-    total: 'text-right text-xs text-muted',
+    total: 'text-right text-xs text-muted-foreground',
     depthBar:
       'pointer-events-none absolute top-0 right-0 -z-1 h-full w-(--depth-percentage) bg-linear-to-l opacity-[0.53]',
     spread:
       'flex items-center justify-center gap-2 border-y border-border bg-surface px-4 py-2.5 text-[0.8125rem] font-medium',
-    spreadLabel: 'text-muted',
+    spreadLabel: 'text-muted-foreground',
     spreadValue: 'font-mono text-ink',
     message: 'px-4 py-8 text-center text-sm text-dim',
     skeletonGrid: 'p-4',

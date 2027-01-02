@@ -9,7 +9,7 @@ export const historyFilters = tv({
     // text starts where the straight part of the field's top edge does.
     label: [caption, 'pl-(--radius-md)'],
     input:
-      'h-9 rounded-md border border-border bg-void px-3 text-sm text-ink transition-[border-color] duration-150 outline-none focus:border-accent',
+      'h-9 rounded-md border border-border bg-void px-3 text-sm text-ink transition-[border-color] duration-150 outline-none focus:border-primary',
     /** Two fields shown as one box, with a line between them. */
     pair: 'flex items-end',
     jump: 'flex flex-wrap items-end gap-2',

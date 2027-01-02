@@ -130,7 +130,10 @@ Why: [T0039-logger-in-commons](template/decisions/T0039-logger-in-commons.md).
 
 ## Styling
 
-Tailwind v4, with theme colours defined as CSS tokens and component variants written with `tailwind-variants`.
+Tailwind v4, with one dark navy theme in `packages/ui/src/theme.css`.
+
+- **Variants** of a component are written with `tailwind-variants`.
+- **Colours** have our names, such as `surface` and `rise`, and shadcn's, such as `primary` and `muted-foreground`. shadcn's `accent` and `muted` are fills, not text colours.
 
 ## Pages
 
