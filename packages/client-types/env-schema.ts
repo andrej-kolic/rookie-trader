@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+const BACKEND_URL_MESSAGE =
+  'must be "mock" or a URL such as https://api.example.com';
+
 /**
  * Describes the `import.meta.env` values that the bundlers put into the app.
  * The build fails when a value is wrong, and also when an `APP_REACT_*`
@@ -12,14 +15,18 @@ export const environmentSchema = z.strictObject({
   // This is true in a build and false on a dev server.
   PROD: z.boolean(),
 
-  // The backend's URL. The API functions append paths such as "/login", so a
-  // slash at the end is dropped. Without the protocol check, "localhost:3000"
-  // would pass as a URL whose protocol is "localhost:".
+  // The backend's URL, or "mock" to run the app on a fake backend and a fake
+  // Kraken. The API functions append paths such as "/login", so a slash at the
+  // end is dropped. Without the protocol check, "localhost:3000" would pass as
+  // a URL whose protocol is "localhost:".
   APP_REACT_KRAKEN_PROXY_URL: z
-    .url({
-      protocol: /^https?$/,
-      error: 'must be a URL such as https://api.example.com',
-    })
+    .union(
+      [
+        z.literal('mock'),
+        z.url({ protocol: /^https?$/, error: BACKEND_URL_MESSAGE }),
+      ],
+      BACKEND_URL_MESSAGE,
+    )
     .transform((url) => url.replace(/\/+$/, '')),
 
   APP_REACT_TITLE: z.string().min(1),

@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { WebApp } from '@repo/web';
+import '@repo/web/optional-features';
 import './index.css';
 
 // esbuild has no HMR; its dev server signals each rebuild on /esbuild. The

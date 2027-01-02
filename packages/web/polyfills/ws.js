@@ -1,11 +1,12 @@
 /**
- * WebSocket polyfill for ts-kraken in browser environment
- * ts-kraken imports 'ws' (Node.js WebSocket library), but in browser
- * we use the native WebSocket API instead
+ * Stands in for the Node package `ws`, which `ts-kraken` imports: opens a
+ * browser `WebSocket`. It reads the global at each connection, because the fake
+ * Kraken (`APP_REACT_KRAKEN_PROXY_URL="mock"`) replaces it after this file has
+ * loaded.
+ *
+ * @param {string} url
+ * @param {string | string[]} [protocols]
  */
-
-// Export the native browser WebSocket as default
-export default globalThis.WebSocket || window.WebSocket;
-
-// Also export as named export for different import patterns
-export const WebSocket = globalThis.WebSocket || window.WebSocket;
+export default function BrowserWebSocket(url, protocols) {
+  return new globalThis.WebSocket(url, protocols);
+}

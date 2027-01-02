@@ -98,6 +98,13 @@ describe('loadEnvironmentVariables', () => {
     expect(load().APP_REACT_KRAKEN_PROXY_URL).toBe('http://localhost:3000');
   });
 
+  it('accepts "mock" instead of the backend URL', () => {
+    writeEnvFile(REQUIRED);
+    process.env.APP_REACT_KRAKEN_PROXY_URL = 'mock';
+
+    expect(load().APP_REACT_KRAKEN_PROXY_URL).toBe('mock');
+  });
+
   it('throws naming the backend URL when it is missing', () => {
     writeEnvFile('APP_REACT_ENV_FILE=".env"');
 
@@ -110,7 +117,7 @@ describe('loadEnvironmentVariables', () => {
       writeEnvFile(REQUIRED);
       process.env.APP_REACT_KRAKEN_PROXY_URL = url;
 
-      expect(() => load()).toThrow(/must be a URL such as/);
+      expect(() => load()).toThrow(/must be "mock" or a URL such as/);
     },
   );
 

@@ -6,7 +6,9 @@
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts",
-    "./testing": "./test/fake-trade-server.ts"
+    "./testing": "./test/fake-trade-server.ts",
+    "./mocks/handlers": "./src/mocks/handlers.ts",
+    "./mocks/browser": "./src/mocks/msw-browser.ts"
   },
   "scripts": {
     "lint": "oxlint --type-aware",
@@ -17,6 +19,7 @@
   "dependencies": {
     "@repo/commons": "workspace:*",
     "@tanstack/query-core": "catalog:",
+    "msw": "catalog:",
     "rxjs": "catalog:",
     "ts-kraken": "catalog:",
     "zod": "catalog:",

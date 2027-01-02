@@ -54,6 +54,9 @@ catalog:
   # Browser capture
   playwright-core: 1.66.1
 
+  # Mocked backend and Kraken (@repo/core, @repo/web, @repo/e2e)
+  msw: 3.0.12
+
   # Testing
   vitest: 5.1.2
   jsdom: 31.3.0

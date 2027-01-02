@@ -53,13 +53,23 @@ Paths are relative to `packages/web/src/`.
 `APP_REACT_*` values come from `packages/web/.env*` or the shell, and are built into the JavaScript the browser downloads, so never put a secret in one. Every build and dev server first checks them against `packages/client-types/env-schema.ts`, and stops when one is missing, wrong or not in that file:
 
 ```
-✖ must be a URL such as https://api.example.com
+✖ must be "mock" or a URL such as https://api.example.com
   → at APP_REACT_KRAKEN_PROXY_URL
 ```
 
 `packages/web/.env` holds the defaults of every build, and `.env.<BUILD_ENVIRONMENT>` what one environment changes, such as the title on staging. Your own values go in the `.local` files, which git ignores. Checks such as `pnpm check:page-split` set `BUILD_PROFILE`: those builds skip the `.local` files and get a fake backend address from `.env.profile`. Which files load when: [Add an env variable](template/env.md#which-env-files-load).
 
 To add a variable, set it in the env file, then add it to `env-schema.ts`, to `packages/web/src/config/environment.ts`, and to `globalEnv` in `turbo.json`. After changing an env file, stop the dev server and start it again; pressing `r` in Vite keeps the old values. Why: [T0007-env-validated-at-build](template/decisions/T0007-env-validated-at-build.md).
+
+## Fake data
+
+`APP_REACT_KRAKEN_PROXY_URL="mock"` runs the app without the backend and without Kraken: candles, live data, sign-in and past trades are all made up. Any API key and secret sign in. No committed file sets it; try it with:
+
+```bash
+APP_REACT_KRAKEN_PROXY_URL=mock pnpm dev:app
+```
+
+The fakes are [MSW](https://mswjs.io) handlers in `packages/core/src/mocks/`. Each channel sends one snapshot and then stays silent, so prices don't move. `packages/web/src/app/optional-features.ts` starts them before the app renders, and a build without `"mock"` has none of their code. After updating MSW, run `pnpm --filter @repo/web msw:init`.
 
 ## Live data
 

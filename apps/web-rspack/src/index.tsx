@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { WebApp } from '@repo/web';
+import '@repo/web/optional-features';
 import './index.css';
 
 const rootNode = document.getElementById('root');
