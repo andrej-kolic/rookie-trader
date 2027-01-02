@@ -2,10 +2,10 @@ import React, { useRef, useState } from 'react';
 import LogoIcon from './assets/idea.svg'; // TODO: report for bad path
 import { Link } from '@tanstack/react-router';
 import { isHistoryMarket } from '@repo/core';
-import { Button, IconButton, tab, useDismiss } from '@repo/ui';
+import { Button, IconButton, useDismiss } from '@repo/ui';
 import { useOpenPair } from '../../hooks/use-open-pair';
 import { SystemStatusContainer } from '../SystemStatusContainer';
-import { header } from './styles';
+import { header, navLink } from './styles';
 import { GithubIcon } from './GithubIcon';
 
 const SHORTCUTS: { keys: string[]; action: string }[] = [
@@ -18,8 +18,8 @@ const SHORTCUTS: { keys: string[]; action: string }[] = [
 // The link of the open page is underlined, whatever comes after `?`.
 const linkState = {
   activeOptions: { includeSearch: false },
-  activeProps: { className: tab({ active: true }) },
-  inactiveProps: { className: tab({ active: false }) },
+  activeProps: { className: navLink({ active: true }) },
+  inactiveProps: { className: navLink({ active: false }) },
 };
 
 interface HeaderProps {

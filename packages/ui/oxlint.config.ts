@@ -26,8 +26,8 @@ export default defineConfig({
     },
     {
       // The package's entry file exports hooks and class names beside the
-      // components, and `tab` styles the header links as well as `Tab`.
-      files: ['src/index.tsx', 'src/Tab/index.tsx'],
+      // components.
+      files: ['src/index.tsx'],
       rules: { 'react/only-export-components': 'off' },
     },
   ],

@@ -13,7 +13,7 @@ export const marketSelector = tv({
     search: 'border-b border-border p-3',
     searchInput:
       'w-full rounded border border-border bg-void px-3 py-2 text-sm text-ink outline-none focus:border-primary',
-    tabs: 'flex gap-4 border-b border-border px-3',
+    tabs: 'w-full border-b border-border px-3',
     listHeader:
       'flex border-b border-border px-3 py-2 text-xs text-muted-foreground',
     colFav: 'w-6 shrink-0',

@@ -5,11 +5,14 @@ export const footer = tv({
   slots: {
     // Fixed height (a quarter of the window, within bounds) so switching tabs
     // or data arriving never resizes the chart above; tables scroll inside
-    root: 'flex h-[clamp(160px,25vh,200px)] shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-surface',
+    root: 'h-[clamp(160px,25vh,200px)] shrink-0 gap-0 overflow-hidden rounded-lg border border-border bg-surface',
     // Stretch the tabs to full height so the active underline sits on the
     // divider
-    tabs: `${cardHeader} items-stretch gap-4`,
-    content: 'flex-1 overflow-auto text-ink',
+    tabs: `${cardHeader} w-full items-stretch`,
+    // The open panel takes the keyboard focus, but it can be taller than this
+    // scrolling area, so the focus ring goes around the area
+    content:
+      'flex-1 overflow-auto text-ink -outline-offset-2 outline-primary/60 has-[[role=tabpanel]:focus-visible]:outline-2',
     message: 'px-4 py-8 text-center text-sm text-dim',
     error: 'px-4 py-8 text-center text-sm text-danger',
   },

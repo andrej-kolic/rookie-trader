@@ -28,3 +28,14 @@ export const header = tv({
     github: 'relative block h-auto w-8 text-ink opacity-75',
   },
 });
+
+/** Link to a page, which looks like a tab of `TabBar` */
+export const navLink = tv({
+  base: 'relative py-3 text-[13px] font-medium outline-none focus-visible:before:pointer-events-none focus-visible:before:absolute focus-visible:before:-inset-x-2 focus-visible:before:inset-y-2 focus-visible:before:rounded-md focus-visible:before:ring-2 focus-visible:before:ring-primary/60',
+  variants: {
+    active: {
+      true: 'text-ink after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-full after:bg-primary',
+      false: 'text-muted-foreground hover:text-ink',
+    },
+  },
+});
