@@ -37,6 +37,8 @@ Override the browser target with `TARGET_URL`, never `PORT`, and never put it in
 2. **`docs/template/`** — the docs of the template repo, [turborepo-react-starter](https://github.com/andrej-kolic/turborepo-react-starter), some about parts that are not in this repo. Never add this project's own text there: [T0033-no-project-text-in-template-docs](docs/template/decisions/T0033-no-project-text-in-template-docs.md).
 3. **Vault (via [grounder](https://github.com/andrej-kolic/grounder))** — plans, decisions and their alternatives, investigations, status. Nothing dated or speculative goes in the repo.
 
+Last sync from turborepo-react-starter: commit `1db658d`, 2026-12-27T22:52:00Z. How to sync: [docs/template/sync.md](docs/template/sync.md).
+
 If this project is linked (`grounder status` shows `Linked: yes`):
 
 - `grounder plan <text>` for a plan or roadmap, `grounder note <text>` for a decision or investigation, `grounder handoff <text>` at the end of a session.

@@ -26,6 +26,7 @@ One folder per feature in `packages/core/src/`. Other packages import only what 
 | `account/`       | `watchBalances`, `watchExecutions`, `Balance`, `Order`, `Trade`                                            |
 | `auth/`          | Sign-in: the backend requests, `AuthSession`, and the store that signs in, signs out and saves the session |
 | `system-status/` | `watchSystemStatus`, `SystemStatus`                                                                        |
+| `mocks/`         | The fake backend and the fake Kraken ([Fake data](#fake-data))                                             |
 
 A `…-mapper.ts` file turns Kraken's or the backend's data into these models. What differs per client is passed in: the backend's URL to each function that calls it, the session's token to the account streams, and the storage to `createAuthStore`.
 
@@ -33,16 +34,17 @@ A `…-mapper.ts` file turns Kraken's or the backend's data into these models. W
 
 Paths are relative to `packages/web/src/`.
 
-| Folder        | What it holds                                                                                                                                                 |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `routes/`     | One file per address ([Pages](#pages))                                                                                                                        |
-| `pages/`      | The Trade and History pages, each put together from features                                                                                                  |
-| `features/`   | One folder per feature, named as in `core`: hooks that read `core`'s streams and requests, and `…Container` components that turn models into `@repo/ui` props |
-| `app/`        | The router, how a pair is written in an address, and the log levels                                                                                           |
-| `components/` | What every page shows: the header, sign-in, system status, and the "not found" and error screens                                                              |
-| `hooks/`      | Hooks that several features or every page use, such as `useStream` and `useAuth`                                                                              |
-| `stores/`     | The app's one instance of each `core` store, and the hook that reads it. The sign-in store saves to `localStorage`                                            |
-| `config/`     | Values set when the app is built, such as the backend's URL                                                                                                   |
+| Folder             | What it holds                                                                                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `routes/`          | One file per address ([Pages](#pages))                                                                                                                        |
+| `pages/`           | The Trade and History pages, each put together from features                                                                                                  |
+| `features/`        | One folder per feature, named as in `core`: hooks that read `core`'s streams and requests, and `…Container` components that turn models into `@repo/ui` props |
+| `app/`             | The router, how a pair is written in an address, the log levels, and what only some builds load (`optional-features.ts`)                                      |
+| `components/`      | What every page shows: the header, sign-in, system status, and the "not found" and error screens                                                              |
+| `hooks/`           | Hooks that several features or every page use, such as `useStream` and `useAuth`                                                                              |
+| `stores/`          | The app's one instance of each `core` store, and the hook that reads it. The sign-in store saves to `localStorage`                                            |
+| `error-reporting/` | Sentry, switched off ([Error reporting](#error-reporting))                                                                                                    |
+| `config/`          | Values set when the app is built, such as the backend's URL                                                                                                   |
 
 `pnpm lint` fails when a feature imports another feature or a page, a page imports another page, or shared code (every folder except `routes/`, `pages/` and `features/`) imports a feature or a page. Why: [T0042-pages-built-from-feature-parts](template/decisions/T0042-pages-built-from-feature-parts.md).
 
@@ -78,6 +80,25 @@ The E2E tests in `packages/e2e` use the same fakes, but answer from Playwright, 
 Off: no deployed build has Sentry's code. A build with `APP_REACT_SENTRY_DSN` set sends React's errors and page load times to that [Sentry](https://sentry.io) project, under the release `rookie-trader@<APP_REACT_VERSION>+<commit>`. How to turn it on: [Report errors to Sentry](template/error-reporting.md).
 
 An error in a page shows an error screen under the header (`RouteError`); one outside the pages shows it in place of the whole app (`AppErrorBoundary`). "Try again" reloads the app on both.
+
+## Checks on each pull request
+
+| Workflow             | What it checks                                                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `Verify: Code`       | Types, lint, unit tests, unused code, format and the workflows themselves                                                    |
+| `Verify: Build`      | Builds each of the three apps twice, without and with error reporting, checks each build's size and runs the E2E tests on it |
+| `Verify: Dev server` | Starts each app's dev server and opens Trade and History on it                                                               |
+| `Verify: Mock`       | The fakes inside the app, when a pull request changes them                                                                   |
+
+`Verify: Perf` runs every Monday and fails when Trade's main content takes more than 2.5 seconds to show. A `/capture-trace` comment on a pull request records a browser trace of it.
+
+## Deploys
+
+A push to `main` deploys to staging on AWS. Production, and Netlify, are started by hand from the Actions tab: [Deploy](template/deploy.md).
+
+- An address with no file, such as `/history`, gets `index.html`, so a page opens directly and on reload. An address whose last part has a dot counts as a file. CloudFront does it in `infra/aws/templates/cloudfront-site.yaml`, Netlify in `infra/netlify/_redirects`.
+- On AWS, files of earlier versions stay for 7 days, so a tab opened before a deploy can still load its pages. On Netlify such a tab shows the error screen, and "Try again" loads the new version.
+- On AWS, the browser may only connect to the addresses in `connect-src`, in `cloudfront-site.yaml`. Add a new backend address there, and deploy the infrastructure before the app.
 
 ## Live data
 
