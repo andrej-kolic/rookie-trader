@@ -64,7 +64,7 @@ const createPair = (
 };
 
 /** Returns a market's ticker at a price, as Kraken sends it. */
-export function createTicker(symbol: string, last: number) {
+function createTicker(symbol: string, last: number) {
   return {
     channel: 'ticker',
     type: 'snapshot',
@@ -87,8 +87,8 @@ export function createTicker(symbol: string, last: number) {
   } satisfies PublicUpdate<'ticker'>;
 }
 
-function createBook(symbol: string, depth: number) {
-  const price = getMockPrice(symbol, Date.now());
+/** Returns a full order book around a price, as Kraken sends it. */
+export function createBook(symbol: string, price: number, depth: number) {
   const createSide = (direction: 1 | -1) =>
     Array.from({ length: depth }, (_, index) => ({
       price: roundPrice(price * (1 + direction * 0.0001 * (index + 1))),
@@ -125,7 +125,9 @@ function createPublicSnapshots({ channel, symbol, depth }: Subscription) {
         createTicker(name, getMockPrice(name, Date.now())),
       );
     case 'book':
-      return symbol.map((name) => createBook(name, depth));
+      return symbol.map((name) =>
+        createBook(name, getMockPrice(name, Date.now()), depth),
+      );
     default:
       throw new Error(`The fake Kraken has no public channel "${channel}".`);
   }

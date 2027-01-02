@@ -17,6 +17,7 @@
     "lint:ui": "dotenv -- turbo run lint --filter ui-storybook...",
     "test": "dotenv -- turbo run test",
     "test:watch": "dotenv -- turbo run test:watch",
+    "e2e": "dotenv -- pnpm --filter @repo/e2e e2e",
     "check:audit": "pnpm audit --audit-level=high",
     "check:dependencies": "dotenv -- syncpack lint --dependency-types prod,dev",
     "check:type": "dotenv -- turbo run check:type",

@@ -6,7 +6,7 @@
 import { createBackendHandlers } from './backend';
 import { createKrakenHandlers } from './kraken';
 
-export { createTicker, krakenPublic } from './kraken';
+export { createBook, krakenPublic } from './kraken';
 
 /**
  * Creates a fake Kraken, and a fake backend at `baseUrl`. Use the same

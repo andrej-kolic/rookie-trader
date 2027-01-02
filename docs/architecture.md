@@ -71,6 +71,8 @@ APP_REACT_KRAKEN_PROXY_URL=mock pnpm dev:app
 
 The fakes are [MSW](https://mswjs.io) handlers in `packages/core/src/mocks/`. Each channel sends one snapshot and then stays silent, so prices don't move. `packages/web/src/app/optional-features.ts` starts them before the app renders, and a build without `"mock"` has none of their code. After updating MSW, run `pnpm --filter @repo/web msw:init`.
 
+The E2E tests in `packages/e2e` use the same fakes, but answer from Playwright, on a build without them. A request or WebSocket to an address the fakes don't know fails the test. `APP_REACT_KRAKEN_PROXY_URL=mock pnpm e2e` tests the fakes inside the app instead.
+
 ## Live data
 
 Live data comes over Kraken's WebSocket v2 API through `ts-kraken`, as RxJS observables. The price chart is the exception: it polls Kraken's REST OHLC endpoint ([Requests](#requests)).
