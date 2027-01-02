@@ -271,8 +271,8 @@ catalogs:
       specifier: 4.3.5
       version: 4.3.5
     ts-kraken:
-      specifier: 4.0.14
-      version: 4.0.14
+      specifier: 6.0.4
+      version: 6.0.4
     tsx:
       specifier: 4.23.16
       version: 4.23.16
@@ -713,7 +713,7 @@ importers:
         version: 7.8.2
       ts-kraken:
         specifier: 'catalog:'
-        version: 4.0.14(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
+        version: 6.0.4(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1004,7 +1004,7 @@ importers:
         version: 1.98.0(oxlint-tsgolint@7.1.2000)
       ts-kraken:
         specifier: 'catalog:'
-        version: 4.0.14(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
+        version: 6.0.4(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@31.3.0)(msw@3.0.12(@types/node@26.6.12)(supports-color@7.2.0)(typescript@7.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
@@ -6142,8 +6142,8 @@ packages:
     resolution: {integrity: sha512-BcDSDW+SIGWVOns1Zm6Yg91q9AEj7eaID0QDY9oIqJD1A8dscNwMcl9Sms2DeuWCNov1X0/oXanHGYQBSLwZsg==}
     engines: {node: ^22.14.0 || >=24.0.0}
 
-  ts-kraken@4.0.14:
-    resolution: {integrity: sha512-T4wrmp7QxID11ZOBE6VpznSP63nSvedIEYlRTgusBuGEN94DUA+kFORCjy6oiaFsr89N7WRp+yOxnQT1X9zcTw==}
+  ts-kraken@6.0.4:
+    resolution: {integrity: sha512-O0+r/L8cJ9lYlMbUPsYbDU6niRC1N9wx9ZprNKPZXD72CqRw1WaqzPyHTy4SKYeUIw/CDfHLMIoiUWiNwNs2vA==}
     engines: {node: '>= 22.20.0'}
     hasBin: true
 
@@ -11135,11 +11135,10 @@ snapshots:
     dependencies:
       punycode: 2.3.1
 
-  ts-kraken@4.0.14(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0):
+  ts-kraken@6.0.4(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0):
     dependencies:
       axios: 1.20.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
       chalk: 4.1.2
-      dotenv: 16.6.1
       node-jq: 6.3.1
       qs: 6.16.0
       rxjs: 7.8.2

@@ -40,7 +40,7 @@ catalog:
 
   # Streams, stores and Kraken's API
   rxjs: 7.8.2
-  ts-kraken: 4.0.14
+  ts-kraken: 6.0.4
   zustand: 5.1.0
 
   # Server state (@repo/core, @repo/web): react-query depends on query-core at
